@@ -1,0 +1,33 @@
+SESSION WORK PACKAGE - FFT / IFFT lecture decks (arena/a7287973-frontend-slides)
+=====================================================
+FINAL DELIVERABLES (repo root, also in this zip):
+  FFT_Lecture.html    39 slides, 110 min, zero-dependency single file
+  FFT_Lecture.pdf     39 pages, 1440x810pt landscape, slide-per-page
+  IFFT_Lecture.html   33 slides, 110 min, zero-dependency single file
+  IFFT_Lecture.pdf    33 pages, 1440x810pt landscape, slide-per-page
+
+SLIDE SOURCE (editable chunks that assemble into the decks):
+  build/parts/fft/01_slides_01-10.html ... 04_slides_30-39.html
+  build/parts/ifft/01_slides_01-09.html ... 04_slides_27-34.html
+
+TOOLCHAIN (written this session):
+  build/deck.css       presentation skin (academic palette, 1920x1080 stage)
+  build/deck.js        slide engine, KaTeX boot, SVG diagram renderer
+  build/assemble.py    assembles parts + assets -> *_Lecture.html
+  build/qa.mjs         headless QA: math errors, notes, overflow, nav
+  build/export-pdf.mjs per-slide screenshot -> landscape PDF
+
+SUPPORTING ARTIFACTS:
+  build/assets/            KaTeX 0.19.1 inlined (css, js, 24 woff2 fonts)
+  build/qa_shots/          23 FFT QA screenshots
+  build/qa_shots_ifft/     20 IFFT QA screenshots
+  .build/original_decks_text.md   pypdf text extraction of the two original decks
+  source-planning/         copies of the 6 uploaded planning docs (syllabi, checklist, audit, original PDFs)
+
+NOT INCLUDED (third-party toolchain, re-creatable, ~464 MB):
+  build/node_modules (playwright + @sparticuz/chromium), build/nssbuild (NSS/NSPR libs),
+  build/raw (npm package extractions)
+
+REBUILD: cd build && python3 -c "import sys; sys.path.insert(0,'.'); import assemble; assemble.build_deck('fft')"
+QA:      cd build && node qa.mjs ../FFT_Lecture.html qa_shots
+PDF:     cd build && node export-pdf.mjs ../FFT_Lecture.html ../FFT_Lecture.pdf
