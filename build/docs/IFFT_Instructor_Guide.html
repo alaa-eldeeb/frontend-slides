@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>IFFT — Instructor Guide</title>
+<style>
+  @page { size: A4; }
+  body { font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; color: #1a1a1a; max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 17pt; border-bottom: 2px solid #123; padding-bottom: 4mm; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; color: #123; border-bottom: 1px solid #9ab; padding-bottom: 1.5mm; margin: 6mm 0 2mm; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #234; margin: 3.5mm 0 1mm; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0 3mm; }
+  th, td { border: 1px solid #9ab; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  .num { text-align: right; white-space: nowrap; }
+  .mono, code { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 8.8pt; }
+  .warn { background: #f8ecec; border-left: 3px solid #a33; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .note { background: #f4f1e8; border-left: 3px solid #b58a2c; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm 5mm; padding: 0; }
+  li { margin: 0.7mm 0; }
+</style></head>
+<body>
+
+<h1>The Inverse Fast Fourier Transform — Instructor Guide</h1>
+<p class="meta">Tanta University · Faculty of Engineering · Electronics &amp; Communications Engineering<br>
+Digital Signal Processing · <b>Lecture 2 of 2</b> · 110 minutes · companion: FFT lecture (Lecture 1)<br>
+Deck: <span class="mono">IFFT_Lecture.html / .pdf</span> (33 slides) · numbers verified by <span class="mono">reproducibility/</span> (8 scripts, all passing).</p>
+
+<h2>1. Position in the course and conventions</h2>
+<p>Everything is inherited from Lecture 1 unchanged: <span class="mono">X[k] = Σ x[n] W_N^{kn}</span>, <span class="mono">W_N = e^{−j2π/N}</span>,
+inverse <span class="mono">x[n] = (1/N) Σ X[k] W_N^{−kn}</span> — the 1/N lives on the inverse (engineering convention). Circular convolution <span class="mono">⊛_N</span>, <span class="mono">[n]_N</span>, bin frequencies as before. The three silent failures this lecture exists to prevent: a 1/N applied twice or skipped; a complex record where a real one was intended; circular convolution where linear was needed.</p>
+
+<h2>2. Learning objectives</h2>
+<ul>
+<li>Derive the inverse DFT from orthogonality in three lines and state where 1/N comes from.</li>
+<li>Compute the inverse with a forward FFT only (conjugate trick), and prove it.</li>
+<li>Recognise Hermitian spectra; predict what zeroing one bin does to a real record.</li>
+<li>Edit a spectrum (mask, phase, magnitude) consistently; distinguish magnitude-only from complex edits.</li>
+<li>Carry out overlap-add and overlap-save by hand; state the L + M − 1 rule and the crossover of direct vs FFT filtering.</li>
+<li>Run the N = 4 OFDM example end to end: IFFT, cyclic prefix, channel, equalisation.</li>
+<li>Quote LTE-style numerology and PAPR only as flagged, unverified parameter sets.</li>
+</ul>
+
+<h2>3. The 110-minute schedule</h2>
+<table>
+<tr><th>min</th><th>§</th><th>slides</th><th>content and board work</th></tr>
+<tr><td class="num">0–13</td><td>§0–§1</td><td>1–4</td><td>Round trip; the transform pair; where analysis and synthesis appear in a chain; two readings of one record. <b>Board:</b> the pair, side by side, with the 1/N circled.</td></tr>
+<tr><td class="num">13–27</td><td>§2</td><td>5–10</td><td>Orthogonality; derivation of the inverse; term-by-term construction; the 4-point inverse; summary. <b>Board:</b> three-line derivation; then x = [1,2,3,4] recovered from X = [10, −2+2j, −2, −2−2j].</td></tr>
+<tr><td class="num">27–37</td><td>§3</td><td>11–12</td><td>Matrix form (conjugate transpose over N); normalisation conventions; symptoms of a scale mistake. <b>Board:</b> F^H F = N·I in one line.</td></tr>
+<tr><td class="num">37–48</td><td>§4</td><td>13–16</td><td>Conjugate trick; cost of the three routes (4 % overhead, not 40 %); worked check on the anchor spectrum.</td></tr>
+<tr><td class="num">48–59</td><td>§5</td><td>17–19</td><td>Hermitian symmetry and real signals; degrees of freedom; zeroing one bin. <b>Board:</b> the pair-preservation rule.</td></tr>
+<tr><td class="num">59–73</td><td>§6</td><td>20–22</td><td>Editing a spectrum; masks and ringing; magnitude vs phase.</td></tr>
+<tr><td class="num">73–99</td><td>§7–§8</td><td>23–27</td><td>Circular convolution theorem; the wrap written out; zero padding to L + M − 1; overlap-add/save; block costs and latency.</td></tr>
+<tr><td class="num">99–110</td><td>§9</td><td>28–33</td><td>OFDM worked example (N = 4); numerology and PAPR (flagged); exercises; appendix for office hours.</td></tr>
+</table>
+
+<h2>4. Board derivations (in order)</h2>
+<h3>4.1 The inverse from orthogonality (three lines)</h3>
+<p><span class="mono">Σ_k X[k] W_N^{−kn} = Σ_k Σ_m x[m] W_N^{k(m−n)} = Σ_m x[m] · N δ[m−n] = N x[n]</span>, hence <span class="mono">x[n] = (1/N) Σ_k X[k] W_N^{−kn}</span>. The 1/N is forced by algebra; where you place it is convention.</p>
+<h3>4.2 The 4-point inverse, every term</h3>
+<p>For <span class="mono">X = [10, −2+2j, −2, −2−2j]</span>: each row of the sum is an integer or half-integer multiple of 4 after the j-powers, giving x = [1, 2, 3, 4] exactly — the sums are 4, 8, 12, 16.</p>
+<h3>4.3 Conjugate FFT trick</h3>
+<p><span class="mono">IFFT(X) = conj( FFT( conj(X) ) ) / N</span> — prove by swapping the sign of the exponent. Cost overhead vs a forward FFT: one conjugation pass per direction ≈ 4 % (2 048 vs 51 200 real ops at N = 1 024 — script-verified).</p>
+<h3>4.4 The circular convolution theorem</h3>
+<p><span class="mono">FFT(x ⊛_N h) = X[k]·H[k]</span>. Worked: x = [1,2,3,4], h = [1,−1]: circular = [−3,1,1,1] (the wrap lands −4 at index 0); linear = [1,1,1,1,−4]. Pad to N ≥ L + M − 1 = 5 and the wrap leaves the kept samples.</p>
+<h3>4.5 The N = 4 OFDM chain (rehearse fully before class)</h3>
+<p>X = [1, −1, 1, 1] → <span class="mono">x = [0.5, −0.5j, 0.5, 0.5j]</span> (every term is quarters and halves). CP = last two samples: <span class="mono">s = [0.5, 0.5j | 0.5, −0.5j, 0.5, 0.5j]</span>. Channel <span class="mono">h = [1, 0.5j]</span> → <span class="mono">H = [1+0.5j, 1.5, 1−0.5j, 0.5]</span> (from H[k] = 1 + 0.5j·j^k). Received after CP removal: <span class="mono">r = [0.25, −0.25j, 0.75, 0.75j] = x ⊛₄ h</span>; <span class="mono">Y = X ⊙ H = [1+0.5j, −1.5, 1−0.5j, 0.5]</span>; equalising: <span class="mono">X̂ = [1, −1, 1, 1]</span>. Per-sample power 0.25 under the engineering scale; |x| = 0.5 everywhere, PAPR = 1 for this symbol. Every figure verified in <span class="mono">verify_ofdm.py</span>.</p>
+
+<h2>5. Per-section teaching notes</h2>
+
+<h3>§0–§1 Orientation and the pair (slides 1–4)</h3>
+<p><b>Say:</b> analysis tells you what is there; synthesis builds what you specify — building is what a product does, so it must be exact. <b>Ask:</b> “Where does the customer meet your mathematics — analysis or synthesis?” (synthesis: the output is the product). <b>Misconception:</b> “the inverse is the same algorithm backwards” — same core, different exponent, and one division. <b>Transition:</b> “The inverse exists for one reason — orthogonality. Prove it and you own it.”</p>
+
+<h3>§2 The derivation (slides 5–10)</h3>
+<p>Do the three-line derivation on the board; then the 4-point example term by term (the numbers are integers — no calculator excuses). <b>Ask:</b> “Why does the n = 0 row of the construction equal the sum of X/N?” (it is the mean of the spectrum). <b>Misconceptions:</b> “the 1/N could go anywhere” (placement is convention, total scale is not); “the inverse needs a new orthogonality proof” (same geometric series, read backwards). <b>Transition:</b> “Same facts in matrix clothes — and then the conventions war.”</p>
+
+<h3>§3 Matrix form and normalisation (slides 11–12)</h3>
+<p>F^H F = N·I; unitary form divides by √N. The three conventions table (engineering / unitary / “forward-scaled”) with MATLAB and NumPy footnotes. Symptom drill: 20·log10(16/0.5) = 30.1 dB is exactly the step between conventions. <b>Transition:</b> “One core, two directions — sign flip and a division.”</p>
+
+<h3>§4 One core, two directions (slides 13–16)</h3>
+<p>Conjugate trick + proof; cost honesty (4 % overhead — the old 40 % figures were wrong); index-reversal caveat in real libraries. Worked check on the anchor spectrum closes the loop with Lecture 1. <b>Transition:</b> “When is a spectrum legal? When it is Hermitian.”</p>
+
+<h3>§5 Hermitian symmetry (slides 17–19)</h3>
+<p>Real ⇔ Hermitian. Degrees of freedom: N real numbers in, N out. Zeroing one bin removes half a tone's amplitude and adds a quadrature companion — the record turns complex (worked example with c[n] values shown). <b>Ask:</b> “The last FFT of a 1 024-point record showed 100 Hz on one side only — what appears in the record?” (a quadrature component ≈ half the tone's amplitude). <b>Transition:</b> “Now edit spectra on purpose.”</p>
+
+<h3>§6 Spectral modification (slides 20–22)</h3>
+<p>Edit in conjugate pairs; DC and Nyquist alone. A hard mask rings — a longer kernel is the price of a sharper cut. Magnitude-only edits change phase relationships: the same |X| can be two very different records. <b>Transition:</b> “Multiplying spectra is convolution — on a circle.”</p>
+
+<h3>§7–§8 Convolution and blocks (slides 23–27)</h3>
+<p>The wrap written out (x = [1,2,3,4], h = [1,−1]); pad to L + M − 1; OLA and OLS by hand (answer record [1,3,5,7,9,11,13,7]). Costs: at L = 1 536, M = 512 the FFT route is 124 928 vs 786 432 direct (6.3×); at L = 32 direct is 16 384 vs 57 344 (direct wins 3.5×); crossover ≈ L = 250. Latency = block duration + filter span (32 ms + 10.7 ms at 48 kHz). All script-verified. <b>Misconceptions:</b> “N ≥ L + M suffices” (−1!); “latency is just the block”. <b>Transition:</b> “Everything in the lecture, in one transmitter.”</p>
+
+<h3>§9 OFDM (slides 28–33)</h3>
+<p>Rehearse the N = 4 chain (§4.5 above) before class — it is the lecture's capstone. Explain the CP as making the channel circular: the wrap becomes the feature. LTE-style numerology (66.67 µs, 30.72 MHz, 32.55 ns, 4.6875/5.208 µs) is arithmetic from 15 kHz spacing and 2 048-point transforms, but the exact symbol structure must be checked against 3GPP TS 36.211 — say so out loud. PAPR “8–10 dB” is unsourced: present it as a rule of thumb, not a figure. <b>Close:</b> assign problems 7–11; point at the verification appendix.</p>
+
+<h2>6. Questions worth asking in class (with expected answers)</h2>
+<ul>
+<li>“Why does the CP turn linear convolution into circular?” The tail copy makes each kept output depend only on the periodic symbol.</li>
+<li>“Why does a frequency offset hurt OFDM more than single carrier?” It destroys the orthogonality between carriers — interference across all subcarriers.</li>
+<li>“Your equaliser echoes 32 ms late per block — is that the FFT?” No: block collection + filter span; the transform costs microseconds.</li>
+<li>“One FFT run backwards in time?” No — conjugate and reverse the index; naive reversal is wrong.</li>
+</ul>
+
+<h2>7. Expected misconceptions (checklist)</h2>
+<ul>
+<li>1/N twice or not at all. · Unitary vs engineering scale mixing. · “IFFT = FFT run backwards in time”.</li>
+<li>Circular ⊛ is what spectra multiply; linear needs padding to L + M − 1. · OLA and OLS differ in bookkeeping, not arithmetic.</li>
+<li>Hermitian edits or the record turns complex. · Magnitude spectrum ≠ the signal.</li>
+<li>“The CP is a useless guard interval” — it is the condition for one-tap equalisation.</li>
+</ul>
+
+<h2>8. What is verified, what is open</h2>
+<p>All numeric chains are script-verified (<span class="mono">verify_ofdm.py</span>, <span class="mono">verify_convolution.py</span>, <span class="mono">verify_normalisation.py</span>, etc.). Open/flagged: LTE parameter mapping vs TS 36.211; PAPR 8–10 dB; round-trip ε order-of-magnitude only; hard-mask ringing anecdotes. They live on the appendix slide and in <i>DSP_Technical_Verification_and_References.pdf</i>. Never upgrade a flag without a source.</p>
+
+</body></html>

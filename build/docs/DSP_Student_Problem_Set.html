@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DSP — Student Problem Set</title>
+<style>
+  @page { size: A4; }
+  body { font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; color: #1a1a1a; max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 17pt; border-bottom: 2px solid #123; padding-bottom: 4mm; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; color: #123; border-bottom: 1px solid #9ab; padding-bottom: 1.5mm; margin: 6mm 0 2mm; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #234; margin: 3.5mm 0 1mm; page-break-after: avoid; }
+  .meta { font-size: 9.5pt; color: #444; }
+  .mono, code { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 8.8pt; }
+  .prob { border-left: 3px solid #123; padding: 1.5mm 3mm; margin: 2.5mm 0; page-break-inside: avoid; }
+  .prob b { color: #123; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm 5mm; padding: 0; }
+  li { margin: 0.7mm 0; }
+</style></head>
+<body>
+
+<h1>Digital Signal Processing — Student Problem Set</h1>
+<p class="meta">Tanta University · Faculty of Engineering · Electronics &amp; Communications Engineering<br>
+Companion to Lectures 1 (FFT) and 2 (IFFT). Show all steps; numerical answers without derivation earn no credit.<br>
+<b>No answers are given in this document.</b> Complete solutions are in <i>Worked_Examples_and_Solutions.pdf</i> (instructor copy).</p>
+
+<h2>Part A — FFT lecture (Lecture 1)</h2>
+
+<div class="prob"><b>A1.</b> Compute the DFT of <span class="mono">x = [2, 0, −2, 0]</span> (N = 4) (a) directly from the definition, (b) with the two-stage radix-2 FFT: write the bit-reversed input and the output of every stage. Compare.</div>
+
+<div class="prob"><b>A2.</b> For N = 8, count (a) butterflies, (b) twiddle-factor occurrences and how many of them are multiplier-free (W = 1, W = −j) or genuinely complex, (c) real flops under three models: all butterflies uniform; trivial twiddles removed; the 1/√2 structure exploited. Explain why the three answers differ.</div>
+
+<div class="prob"><b>A3.</b> A record of 8 samples is taken at f_s = 8 kHz (x = 1, 2, …, 8 as the sample values). (a) What is Δf? (b) Which bins carry the record's energy? (c) Give the one-sided synthesis amplitude of bin 1 and the DC term.</div>
+
+<div class="prob"><b>A4.</b> A 1 000-sample record at f_s = 8 000 Hz is zero-padded to 8 192 before the DFT. (a) What is the new grid spacing, and what was it unpadded? (b) Does the resolving power improve? State the rule you use.</div>
+
+<div class="prob"><b>A5.</b> Prove the quarter-wave identity <span class="mono">W_N^{N/4−k} = −j·(W_N^k)*</span> and explain how quarter-wave twiddle tables exploit it.</div>
+
+<div class="prob"><b>A6.</b> Starting from the DFT sum, split the summation at N/2 and derive the decimation-in-frequency recursions
+<span class="mono">X[2r] = DFT_{N/2}{x[n] + x[n+N/2]}</span>, <span class="mono">X[2r+1] = DFT_{N/2}{(x[n] − x[n+N/2]) W_N^n}</span>.
+Where does the twiddle sit relative to the add/subtract?</div>
+
+<h2>Part B — IFFT lecture (Lecture 2)</h2>
+
+<div class="prob"><b>B1.</b> Re-derive the inverse DFT in three lines from the orthogonality of the complex exponentials. State precisely where the 1/N comes from and why its placement is a convention.</div>
+
+<div class="prob"><b>B2.</b> Invert <span class="mono">X = [10, −2+2j, −2, −2−2j]</span> by hand — write every row of the sum. Check the imaginary cancellations explicitly.</div>
+
+<div class="prob"><b>B3.</b> You zero bin 5 of a real 1 024-point spectrum and the output record becomes complex. Explain why, and give two distinct remedies.</div>
+
+<div class="prob"><b>B4.</b> Express the inverse DFT using only calls to a forward-FFT routine (and conjugations/division). Prove your identity.</div>
+
+<div class="prob"><b>B5.</b> Prove: x is real if and only if X is Hermitian. Which two bins of an even-N spectrum are necessarily real, and why?</div>
+
+<div class="prob"><b>B6.</b> A tone of amplitude 1 sits exactly on bin k₀ of a 1 024-point record. What is |X[k₀]| under (a) the engineering convention, (b) the unitary convention, (c) a forward-scaled convention? State the one-sided amplitude rule in each case.</div>
+
+<div class="prob"><b>B7.</b> Compute <span class="mono">[1, 2, 3, 4] ⊛ [1, −1]</span> (a) as a linear convolution, (b) as a circular convolution with N = 4. Explain the difference sample by sample; state an N that makes the two agree.</div>
+
+<div class="prob"><b>B8.</b> You must filter a 1 536-sample block with a 512-tap FIR using FFTs. What transform length N do you need and why? What happens if you use a smaller N?</div>
+
+<div class="prob"><b>B9.</b> Walk <span class="mono">x = [1, 2, 3, 4, 5, 6, 7]</span> and <span class="mono">h = [1, 1]</span> through overlap-add with block length 4: give every block output and the assembled record. State which samples overlap-save would discard.</div>
+
+<div class="prob"><b>B10.</b> OFDM worked example, N = 4, engineering scale (IFFT carries 1/N): <span class="mono">X = [1, −1, 1, 1]</span>, channel <span class="mono">h = [1, 0.5j]</span> (zero-padded to 4). Find (a) the time-domain symbol x, (b) the transmitted record with a cyclic prefix of 2 samples, (c) the channel DFT H computed directly from h, (d) the received spectrum Y, (e) the equalised output. Verify that the samples after CP removal equal the circular convolution of x and h.</div>
+
+<div class="prob"><b>B11.</b> An 8 000 Hz record is filtered with a 2 048-point block FFT. What frequency spacing does the grid give? Which bin holds a 5 000 Hz tone?</div>
+
+<h2>Part C — open questions (no settled answer — argue from evidence)</h2>
+<div class="prob"><b>C1.</b> Two sinusoids of equal amplitude are 2 bins apart, 1 bin apart, 0.5 bin apart in an N = 512 rectangular-window record. For each case, explain what the DFT output shows and what additional information (phase, prior knowledge) would be needed to separate them.</div>
+<div class="prob"><b>C2.</b> A colleague quotes a “200× speed-up” for the FFT and another quotes “204.8×”. Both can be right — explain, using matched units and a stated baseline.</div>
+<div class="prob"><b>C3.</b> The hard-mask ringing example in Lecture 2 slides shows a Gibbs-type transient. Propose a measurement that would quantify the ringing (overshoot %, energy outside the band) and state what data you would need.</div>
+
+<p class="small">Conventions used throughout: <span class="mono">X[k] = Σ x[n] W_N^{kn}</span>, <span class="mono">W_N = e^{−j2π/N}</span>, forward unscaled, inverse carries 1/N (engineering convention); <span class="mono">f_k = k f_s/N</span>; circular convolution <span class="mono">⊛_N</span>.</p>
+
+</body></html>

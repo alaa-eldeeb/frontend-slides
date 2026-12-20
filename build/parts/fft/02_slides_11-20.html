@@ -1,0 +1,473 @@
+<!-- ==================== FFT SLIDES 11–20 ==================== -->
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> Roots of unity</div>
+      <h2 class="s-title">The twiddle factor W_N</h2>
+      <div class="s-sub">Five facts, each proved in a line. Nothing in the algorithm uses anything else.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols-4060">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="roots8" width="620" height="520"></svg></div>
+          <figcaption><b>Figure 6</b> The eight values of <span class="m">W_8^k</span>. Going k + 8 steps lands on the same mark; k + 4 lands opposite.</figcaption>
+        </figure>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The five facts</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">W_N^{k+N} = W_N^{k}</span><span class="dnote">periodicity: e^{-j2\pi(k+N)/N} = e^{-j2\pi k/N}e^{-j2\pi} = W_N^k</span></div>
+              <div class="drow"><span class="m">W_N^{k+N/2} = -W_N^{k}</span><span class="dnote">half-period: e^{-j\pi} = -1</span></div>
+              <div class="drow"><span class="m">W_N^{2} = W_{N/2}</span><span class="dnote">halving — the hinge: a long DFT contains shorter ones</span></div>
+              <div class="drow"><span class="m">W_N^{N-k} = (W_N^{k})^{*}</span><span class="dnote">conjugate: opposite marks mirror across the real axis</span></div>
+              <div class="drow"><span class="m">\sum_{n} W_N^{(k-\ell)n} = \begin{cases} N, &amp; k \equiv \ell \\ 0, &amp; \text{else} \end{cases}</span><span class="dnote">orthogonality, by the geometric series (next slide)</span></div>
+            </div>
+          </div>
+          <div class="cols-3" style="flex:0 0 auto">
+            <div class="card tight reveal"><div class="h3">Physical meaning</div><p class="small">Every twiddle in every stage is one of these N marks. <strong>Nothing new is ever generated.</strong></p></div>
+            <div class="card tight reveal"><div class="h3">Quarter-wave tables</div><p class="small">Only a quarter of the table is stored; the rest are negations, conjugations and swaps (257 words at N = 1024).</p></div>
+            <div class="qbox tight reveal"><div class="q">Q · Which <span class="m">W_8^k</span> need no real multiplications?</div><div class="a"><b>A.</b> k = 0, 2, 4, 6 → 1, −j, −1, j. For k = 1, 3, 5, 7 the parts have equal magnitude 1/√2.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §2 Roots of Unity</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Draw the clock face before the slide if you can. Prove each fact "in one line" as shown — the halving fact W_N² = W_{N/2} is the one to underline: it says a length-N problem contains length-N/2 problems, which is §3. The orthogonality line is proved on the next slide. Physical point: the twiddle table has N entries and the algorithm never invents a new complex number — everything is recombination. The Q&A answer previews trivial-twiddle counting in §6. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> Orthogonality</div>
+      <h2 class="s-title">Orthogonality of the complex exponentials</h2>
+      <div class="s-sub">One geometric series does all the work — here and again in the IFFT lecture.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The claim</div>
+            <p>Sum N unit vectors equally spaced round the circle and they close: the sum is zero. Sum N copies of the same vector and the sum is N times it.</p>
+            <div class="mb tight">\sum_{n=0}^{N-1} W_N^{(k-\ell)n} = \begin{cases} N, &amp; k \equiv \ell \pmod{N} \\ 0, &amp; \text{otherwise} \end{cases}</div>
+          </div>
+          <div class="card reveal">
+            <div class="h3">The proof, in two lines</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">r = W_N^{k-\ell} \neq 1</span><span class="dnote">if k ≢ ℓ; note r^N = 1</span></div>
+              <div class="drow"><span class="m">\sum_{n=0}^{N-1} r^{n} = \frac{1-r^{N}}{1-r} = 0</span><span class="dnote">numerator vanishes</span></div>
+              <div class="drow"><span class="m">k \equiv \ell: \sum_n 1 = N</span><span class="dnote">every term is 1</span></div>
+            </div>
+            <p class="small dim" style="margin-top:10px">δ<sub>kℓ</sub> is what turns a sum over every sample into a single surviving term — the same mechanism the inverse uses in the companion lecture.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Why this is the whole engine</div>
+            <ul class="clean">
+              <li>It is what makes the transform <strong>invertible</strong>: each basis function is measured without cross-talk.</li>
+              <li>It is what makes the even/odd split <strong>exact</strong>: the half-length transforms are complete spectra of their subsequences.</li>
+              <li>It is the only fact used in the inverse derivation later.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“Each stage brings new twiddles.” Each stage only reuses the same N marks at other exponents — that is what <span class="m">W_N^{2} = W_{N/2}</span> means.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · What would a non-orthogonal basis do to us?</div>
+            <div class="a"><b>A.</b> The inner sums no longer cancel; the inverse becomes a least-squares problem. Orthogonality is why the pair is computable at all.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §2 Roots of Unity</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Prove the geometric series on the board with ratio r = W_N^{k−ℓ}: r^N = e^{−j2π(k−ℓ)} = 1 always, but r = 1 only when k ≡ ℓ. The picture: 8 vectors at 45° spacing close into a polygon. Tell students this exact sum reappears (reversed) as the inverse derivation — one proof, two lectures. The "misconception" card kills the idea that stages create new twiddle values, which matters when we count nontrivial multiplies in §6. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> Exercise</div>
+      <h2 class="s-title">Half-period and quarter-wave symmetry</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Prove: <span class="m">W_N^{N/4 - k} = -j \cdot (W_N^{k})^{*}</span></span></div>
+            <div class="deriv">
+              <div class="drow"><span class="m">W_N^{N/4-k} = e^{-j2\pi(N/4-k)/N}</span><span class="dnote">expand the exponent</span></div>
+              <div class="drow"><span class="m">= e^{-j\pi/2}\, e^{+j 2\pi k/N}</span><span class="dnote">split the two factors</span></div>
+              <div class="drow"><span class="m">= (-j)\cdot \overline{e^{-j2\pi k/N}}</span><span class="dnote">since e^{-j\pi/2} = −j and e^{+jθ} = conj(e^{−jθ})</span></div>
+              <div class="drow"><span class="m">= -j \cdot (W_N^{k})^{*} \qquad \blacksquare</span><span class="dnote">done</span></div>
+            </div>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">The sign matters </div>
+            <p class="small">An earlier deck stated “<span class="m">j</span> times the conjugate”. With <span class="m">W_N = e^{-j2\pi/N}</span> the factor is <strong><span class="m">-j</span></strong>. This identity is the basis of quarter-wave twiddle tables: store ¼ of the table, recover the rest by conjugation and ±j swaps.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card reveal">
+            <div class="h3">Why engineers care</div>
+            <ul class="clean">
+              <li>Storage: N/4 + 1 complex words instead of N.</li>
+              <li>Hardware: the ±1, ±j multiplies cost sign flips and swaps — <strong>no real multipliers</strong>.</li>
+              <li>Counting: trivial occurrences dominate the early stages (§4 counts them exactly for N = 8).</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Work it at N = 8, k = 1: what does the identity say?</div>
+            <div class="a"><b>A.</b> <span class="m">W_8^{2-1} = W_8^{1} = -j \cdot (W_8^{1})^{*}</span>. Check numerically: (1−j)/√2 on both sides. The identity relates two of the four nontrivial marks.</div>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“All twiddle values need multipliers.” Only the genuinely complex ones; at N = 8 that is two occurrences out of twelve butterflies (§4).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §2 Roots of Unity</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Have the class attempt the expansion for 60 seconds before you do it. Emphasise the corrected sign — this is an audit fix (deck defect F6) and worth stating explicitly: with W = e^{−j2π/N} the quarter-wave relation carries −j, not +j. The N=8 check: W₈¹ = (1−j)/√2; conj = (1+j)/√2; −j·(1+j)/√2 = (−j − j²)/√2 = (1 − j)/√2 ✓. Close with the practical punchline: tables shrink to a quarter, and trivial multiplies disappear from the flop count. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> The even/odd split</div>
+      <h2 class="s-title">The radix-2 split</h2>
+      <div class="s-sub">Problem: can a size-N job become two size-N/2 jobs plus a cheap combine?</div>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The intuition</div>
+            <p>Deal eight cards into even and odd piles. Summarise each pile with a half-length transform, then combine the two summaries with one rotation per output.</p>
+          </div>
+          <div class="eq-plate reveal">
+            <div class="h3">Step 1 · split n into 2r and 2r+1</div>
+            <div class="mb tight">X[k] = \sum_{r=0}^{N/2-1} x[2r]\, W_N^{2rk} \;+\; \sum_{r=0}^{N/2-1} x[2r+1]\, W_N^{(2r+1)k}</div>
+          </div>
+          <div class="eq-plate reveal">
+            <div class="h3">Step 2 · use W<sub>N</sub><sup>2rk</sup> = W<sub>N/2</sub><sup>rk</sup></div>
+            <div class="mb tight">X[k] = \underbrace{\sum_{r} x[2r]\, W_{N/2}^{rk}}_{G[k]} \;+\; W_N^{k}\, \underbrace{\sum_{r} x[2r+1]\, W_{N/2}^{rk}}_{H[k]}</div>
+            <div class="mb tight">\boxed{\,X[k] = G[k] + W_N^{k}\, H[k]\,}</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">What we have just built</div>
+            <ul class="clean">
+              <li><span class="m">G[k]</span> — the N/2-point DFT of the <strong>even</strong> samples.</li>
+              <li><span class="m">H[k]</span> — the N/2-point DFT of the <strong>odd</strong> samples.</li>
+              <li>Each is a complete half-length spectrum — not “half of X”.</li>
+              <li>One twiddle product <span class="m">W_N^{k}H[k]</span> ties them together per output.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“G gives the first half of X and H the second.” False: both G and H contribute to <em>every</em> output through the butterfly. G and H each have N/2 outputs of their own.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why the letters G and H?</div>
+            <div class="a"><b>A.</b> E and O collide with the electric-field symbol used elsewhere in this programme. Notation is fixed here and in the companion lecture.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
+  <!-- NOTES: 5 min of the 20-min section. Do the algebra on the board with the class supplying the substitution W_N^{2rk} = W_{N/2}^{rk} — that line is the "one idea" of the entire algorithm. Box the final equation; everything in §4 is this equation drawn as a graph. Say explicitly: this is N = 4 or N = 8, never both at once (the old deck mixed them — audit defect F2). Ask: "what is missing to finish the job?" (Answer: computing X[k+N/2] without redoing the work — next slide.) -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> The even/odd split</div>
+      <h2 class="s-title">The butterfly from the half-period identity</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="h3">Step 3 · G and H repeat; the twiddle flips sign</div>
+            <div class="mb tight">G[k+\tfrac{N}{2}] = G[k], \quad H[k+\tfrac{N}{2}] = H[k], \quad W_N^{k+N/2} = -W_N^{k}</div>
+            <div class="mb tight">X[k+\tfrac{N}{2}] = G[k] - W_N^{k}\, H[k]</div>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Step 4 · the recurrence</div>
+            <div class="mb tight">T(N) = 2\,T(N/2) + O(N) \;\;\Longrightarrow\;\; T(N) = O(N \log_2 N)</div>
+            <p class="small">The recursion halts at N = 2: one addition, one subtraction, twiddle 1. The stopping rule is what makes the flow graph of §4 finite.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card reveal">
+            <div class="h3">Where each fact was used</div>
+            <div class="kv">
+              <div class="r"><div class="k">halving</div><div class="v"><span class="m">W_N^{2rk} = W_{N/2}^{rk}</span> — step 2 (§2 fact 3)</div></div>
+              <div class="r"><div class="k">half-period</div><div class="v"><span class="m">W_N^{k+N/2} = -W_N^{k}</span> — step 3 (§2 fact 2)</div></div>
+              <div class="r"><div class="k">periodicity</div><div class="v">G, H have period N/2 — step 3 (§2 fact 1)</div></div>
+            </div>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Stages for N = 8</div>
+            <table class="tbl compact">
+              <tr><th>level</th><th>problem size</th><th class="num">how many</th></tr>
+              <tr><td>0</td><td>N = 8</td><td class="num">1</td></tr>
+              <tr><td>1</td><td>N = 4</td><td class="num">2</td></tr>
+              <tr><td>2</td><td>N = 2</td><td class="num">4</td></tr>
+              <tr><td>3</td><td>stopping rule</td><td class="num">—</td></tr>
+            </table>
+            <p class="small" style="margin-top:10px">Three halvings → 3 stages × N/2 butterflies = <span class="m">\frac{N}{2}\log_2 N</span> butterflies. <strong>One split does not give N log N</strong> — the recursion does.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. The second boxed equation is the butterfly itself — have students write both boxed equations next to each other. "Where did we use half-period?" is the section's Q&A (answer: step 3 only). The recurrence: master theorem territory, but the tree argument suffices — N log₂N because there are log₂N levels and O(N) work per level. Misconception to kill: "one split gives N log N". The stage table previews the graph on the next slides. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Cost accounting</div>
+      <h2 class="s-title">Cost of one split</h2>
+      <div class="s-sub">Corrected count: the twiddle product W<sup>k</sup>H[k] is reused for both outputs.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Before and after, at N = 8</div>
+            <table class="tbl">
+              <tr><th></th><th>before</th><th>after one split</th></tr>
+              <tr><td>transform length</td><td class="mono-cell">N = 8</td><td class="mono-cell">N/2 = 4, twice</td></tr>
+              <tr><td>complex multiplies</td><td class="num">N² = 64</td><td class="num">N²/2 + N/2 = 36</td></tr>
+              <tr><td>structure</td><td>one matrix</td><td>two matrices + ½N twiddle products</td></tr>
+            </table>
+            <div class="mb tight" style="margin-top:12px">2\left(\tfrac{N}{2}\right)^2 \;+\; \frac{N}{2} \;=\; \frac{N^2}{2} + \frac{N}{2} \;=\; 32 + 4 = 36</div>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">The correction </div>
+            <p class="small">An earlier count of <span class="m">N^2/2 + N</span> applied only if each twiddle product were used once. But <span class="m">W_N^{k}H[k]</span> serves <em>both</em> <span class="m">X[k]</span> and <span class="m">X[k+N/2]</span> — the sums and differences share it. Reuse halves the twiddle term to N/2.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Meaning</div>
+            <ul class="clean">
+              <li>G and H are each a complete half-length spectrum, each used twice.</li>
+              <li>64 → 36 at N = 8 is real progress — and one split is not the end.</li>
+              <li>Recurse: the halves split again, all the way to N = 2.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“One split already gives N log N.” It gives <span class="m">N^2/2 + N/2</span>; recursion gives the order.</li>
+              <li>“The halves are cheaper because they are half the data.” They are cheaper because they are <em>shorter transforms</em>: (N/2)² not N²/2 per output count.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why stop the recursion at N = 2?</div>
+            <div class="a"><b>A.</b> A 2-point DFT is one add and one subtract with twiddle 1 — there is nothing left to decompose. (Real cores often stop at radix 4 or 8 to reduce memory passes.)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Write 2(N/2)² + N/2 = 36 next to the old N²/2 + N = 36+4=40 (wait: 32+8 = 40 for N=8 — the old formula gives 40, the corrected 36). Say: the old deck's table said N²/2 + N; the correction exploits the reuse of W^k H[k] and gets 36 against 64. This is a good moment to teach how to count honestly: name the unit, state whether reuse is exploited. That discipline is exactly what §6 polices at scale. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Warm-up</div>
+      <h2 class="s-title">Worked example: the split at N = 4</h2>
+      <div class="s-sub">x = [1, 2, 3, 4]. This is the N = 4 example (not N = 8 — the old deck mixed the two).</div>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Two 2-point transforms</div>
+            <div class="kv">
+              <div class="r"><div class="k">evens [1, 3]</div><div class="v"><span class="m">G[0] = 1+3 = 4</span>, &nbsp; <span class="m">G[1] = 1-3 = -2</span></div></div>
+              <div class="r"><div class="k">odds [2, 4]</div><div class="v"><span class="m">H[0] = 2+4 = 6</span>, &nbsp; <span class="m">H[1] = 2-4 = -2</span></div></div>
+            </div>
+            <p class="small" style="margin-top:8px">A 2-point DFT is literally a sum and a difference — no multiplies. (G, H = [4, −2] and [6, −2].)</p>
+          </div>
+          <div class="eq-plate reveal">
+            <div class="h3">Combine with one rotation per output</div>
+            <div class="mb tight">X[0] = G[0] + W_4^{0} H[0] = 4 + 6 = 10</div>
+            <div class="mb tight">X[1] = G[1] + W_4^{1} H[1] = -2 + (-j)(-2) = -2 + 2j</div>
+            <div class="mb tight">X[2] = G[0] - W_4^{0} H[0] = 4 - 6 = -2</div>
+            <div class="mb tight">X[3] = G[1] - W_4^{1} H[1] = -2 - 2j</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">The result, checked</div>
+            <div class="mb tight">X = [10,\; -2+2j,\; -2,\; -2-2j]</div>
+            <p class="small">Identical to the direct computation of §1 — as it must be. The split computes the same transform by a different route.</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">The two butterfly equations, previewed</div>
+            <div class="mb tight">X[k] = G[k] + W_N^{k} H[k], \qquad X[k+\tfrac{N}{2}] = G[k] - W_N^{k} H[k]</div>
+            <p class="small">Two outputs, one twiddle product, one add and one subtract. §4 draws exactly this as a graph and counts it exactly.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · How much did the split save here?</div>
+            <div class="a"><b>A.</b> Direct: 16 complex multiplies. After split: 2·(2²) + 2 = 10. At N = 4 the saving is modest — the point is the pattern, not this instance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Do this ENTIRELY on the board if time permits — it is the anchor example of both lectures. Use W₄ = −j explicitly: (−j)(−2) = 2j. The check against §1's direct result is the first concrete demonstration that the fast route is not a different transform. Mention the audit note out loud (old slide 20 called these values an N=8 example; they are N=4) so students learn to sanity-check textbook slides. Ask before moving on: "which number here is the rotation?" (−j). -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Worked example</div>
+      <h2 class="s-title">Worked example: N = 8, the two halves</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Even samples → G (4-point)</div>
+            <div class="mb tight">[1, 3, 5, 7] \;\Longrightarrow\; G = [16,\; -4+4j,\; -4,\; -4-4j]</div>
+            <p class="small">By the same 4-point routine as the warm-up: e.g. <span class="m">G[1] = 1 + 3(-j) + 5(-1) + 7(j) = -4+4j</span>.</p>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Odd samples → H (4-point)</div>
+            <div class="mb tight">[2, 4, 6, 8] \;\Longrightarrow\; H = [20,\; -4+4j,\; -4,\; -4-4j]</div>
+            <p class="small"><span class="m">H[1] = 2 + 4(-j) + 6(-1) + 8(j) = -4+4j</span>. Note H is G + [4,0,0,0] — the ramp's shift structure.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="h3">The easy outputs first</div>
+            <div class="mb tight">X[0] = G[0] + H[0] = 16 + 20 = 36</div>
+            <div class="mb tight">X[4] = G[0] - H[0] = 16 - 20 = -4</div>
+          </div>
+          <div class="card reveal">
+            <div class="h3">And the first butterfly with a real twiddle</div>
+            <div class="mb tight">X[1] = (-4+4j) + \tfrac{1-j}{\sqrt{2}}(-4+4j) = -4 + 4j + \tfrac{8j}{\sqrt{2}} = -4 + 9.657j</div>
+            <p class="small">Because <span class="m">(1-j)(-4+4j)/\sqrt2 = 8j/\sqrt{2}</span>: the product of two 45° numbers is a pure rotation by 90°.</p>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Watch the units</div>
+            <p class="small">9.657… is <span class="m">4 + 4\sqrt{2} \cdot \sqrt{2}/\sqrt{2}</span> in exact form: <span class="m">4 + 8/\sqrt{2} = 4 + 4\sqrt{2} \approx 9.6569</span>. Keep the exact form on the board; use decimals only to compare with the closed form on the next slide.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Build G and H live from the 4-point routine of the warm-up — students should recognise their own earlier work. Common slip: sign errors in (−j)(−4) etc. The X[1] computation is the first genuine twiddle multiply of the lecture; do it slowly: (1−j)/√2 × (−4+4j) = [(-4+4) + j(4+4)]/√2 = 8j/√2 = 4√2·j·(√2/√2)... simplest exact: 8j/√2 = 4√2 j ≈ 5.657j → X[1] = −4 + (4+4√2)j = −4+9.6569j ✓ (checklist #5). The exact-value discipline here sets up the cot closed form next. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Worked example</div>
+      <h2 class="s-title">Worked example: N = 8, the full spectrum</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">All eight outputs</div>
+            <table class="tbl compact">
+              <tr><th>k</th><th>X[k]</th><th>route</th></tr>
+              <tr><td class="num">0</td><td class="mono-cell">36</td><td>G[0] + H[0]</td></tr>
+              <tr><td class="num">1</td><td class="mono-cell">−4 + 9.657j</td><td>G[1] + W₈¹H[1]</td></tr>
+              <tr><td class="num">2</td><td class="mono-cell">−4 + 4j</td><td>G[2] + (−j)H[2]</td></tr>
+              <tr><td class="num">3</td><td class="mono-cell">−4 + 1.657j</td><td>G[3] + W₈³H[3]</td></tr>
+              <tr><td class="num">4</td><td class="mono-cell">−4</td><td>G[0] − H[0]</td></tr>
+              <tr><td class="num">5–7</td><td class="mono-cell">conj of X[3], X[2], X[1]</td><td>real input → Hermitian</td></tr>
+            </table>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Intermediates for X[2] and X[3]</div>
+            <div class="mb tight">X[2] = -4 + (-j)(-4) = -4 + 4j</div>
+            <div class="mb tight">X[3] = (-4-4j) + \tfrac{-1-j}{\sqrt{2}}(-4-4j) = -4 + \left(4 - \tfrac{8}{\sqrt2}\right)j = -4 + 1.657j</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Independent check — closed form</div>
+            <div class="mb tight">X[k] = -4 + 4j \cot\!\left(\frac{\pi k}{8}\right), \qquad k \neq 0</div>
+            <p class="small">The exact spectrum of a finite ramp: <span class="m">\cot(\pi/8) = 1+\sqrt2 = 2.414</span> gives 4 × 2.414 = 9.657 ✓; <span class="m">\cot(3\pi/8) = \sqrt2-1 = 0.414</span> gives 1.657 ✓. The algorithm's decimals match a formula it never saw.</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Why the conjugates must appear</div>
+            <p class="small">x is real ⇒ <span class="m">X[8-k] = X[k]^{*}</span> (§1). The upper half carries no new numbers — the outputs are consistent with the structure, not just with each other.</p>
+          </div>
+          <div class="chips reveal">
+            <span class="chip">Σx² = 204</span>
+            <span class="chip">Σ|X|² = 1 632</span>
+            <span class="chip ok">Parseval: 1632 / 8 = 204 ✓</span>
+            <span class="chip gold">check = arithmetic, not code</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Fill the table top-down; let students predict row 2 from row 1's pattern. The closed form is the honest independent check: X[k] = −4 + 4j·cot(πk/8) for k≠0 (checklist #5). Values: X[1] = −4+9.6569j, X[2] = −4+4j, X[3] = −4+1.6569j, X[4] = −4. Energy: Σx² = 204 and (1/8)Σ|X|² = 204 (1632/8). Repeat the mantra: Parseval confirms the arithmetic; it does not test code. Hermitian row is free — say why. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Recap questions</div>
+      <h2 class="s-title">Summary of the radix-2 decomposition</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="qbox reveal">
+            <div class="q">Q1 · Where, exactly, did we use the half-period fact?</div>
+            <div class="a"><b>A.</b> Only in step 3, to convert <span class="m">X[k+N/2]</span> into the same G and H with a minus sign. Everywhere else needed only halving and periodicity.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q2 · G and H are reused how many times each?</div>
+            <div class="a"><b>A.</b> Twice per entry: once in the sum for X[k], once in the difference for X[k+N/2]. That reuse is why the twiddle count is N/2, not N.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q3 · Does the split change the bin spacing or the noise?</div>
+            <div class="a"><b>A.</b> Nothing observable changes. The split is an exact rearrangement of the same N numbers — leakage, resolution and noise are properties of the record, not of the algorithm (§7).</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The section in one box</div>
+            <div class="mb tight">\boxed{\;X[k] = G[k] + W_N^{k} H[k], \qquad X[k+\tfrac{N}{2}] = G[k] - W_N^{k} H[k]\;}</div>
+            <p class="small" style="margin-top:10px">A size-N transform became two size-N/2 transforms and one rotation per output pair. Recursion turns this into <span class="m">O(N\log_2 N)</span>.</p>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">Not yet delivered</div>
+            <ul class="clean">
+              <li>An <em>organisation</em>: how to run the recursion without recursion, without extra arrays, in place. That is §4.</li>
+              <li>An exact <em>count</em>: how many butterflies, how many real multiplies. §4 counts occurrences; §6 counts units.</li>
+            </ul>
+          </div>
+          <div class="def reveal">“In practice this is the only mathematical idea in the whole algorithm. Everything else is bookkeeping.”</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min — end of the 20-minute derivation block. Run the three questions as a verbal quiz; Q3 is the bridge to §7 and to the IFFT lecture's "the algorithm changes nothing observable". The quote is the lecture's thesis for §4–§5: butterflies, flow graphs, bit reversal are engineering, not mathematics. Give the class 30 silent seconds to write the boxed pair from memory before you clear the board. -->
+</section>

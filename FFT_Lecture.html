@@ -952,15 +952,11 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="t-eyebrow">Digital Signal Processing · Lecture 1 of 2</div>
     <div class="t-uni">Tanta University · Faculty of Engineering<br>Electronics and Communications Engineering</div>
-    <h1 class="t-title">The Fast Fourier Transform
-      <span class="sub2">Why the discrete Fourier transform costs N&sup2;, which symmetry makes it cost N&nbsp;log&nbsp;N, and how to read the spectrum it produces.</span></h1>
+    <h1 class="t-title">The Fast Fourier Transform</h1>
     <div class="t-rule"></div>
-    <div class="t-desc">The transform is derived, not quoted. Every example is a record an engineer could have measured. Conventions are fixed on the notation card and are shared, unchanged, with the companion IFFT lecture.</div>
     <div class="t-meta">
-      <span class="m-chip">110 minutes</span>
-      <span class="m-chip">§0 – §9 + exercises</span>
-      <span class="m-chip">Engineering convention · forward unscaled · inverse 1/N</span>
-      <span class="m-chip">Companion: IFFT lecture</span>
+      <span class="m-chip">Lecture 1 of 2 · 110 minutes</span>
+      <span class="m-chip">Companion: Lecture 2 — the inverse FFT</span>
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · Fast Fourier Transform</span><span class="pn"></span></div>
@@ -971,8 +967,8 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§0</span> Orientation</div>
-      <h2 class="s-title">Is a “fast” transform a different transform?</h2>
-      <div class="s-sub">Problem, intuition, claim — and one warning about what does <em>not</em> count as verification.</div>
+      <h2 class="s-title">The fast algorithm computes the same DFT</h2>
+      <div class="s-sub">The DFT is defined once; the fast algorithm changes only its cost.</div>
     </div>
     <div class="s-body">
       <div class="cols-3">
@@ -990,7 +986,7 @@ svg text { font-family: var(--f-mono); }
         </div>
       </div>
       <div class="card warn reveal">
-        <div class="h3">Verification, corrected ⚑</div>
+        <div class="h3">Verification</div>
         <div class="cols" style="gap:26px">
           <div>
             <ul class="clean">
@@ -1020,23 +1016,24 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§0</span> Orientation · History &amp; plan</div>
-      <h2 class="s-title">Cooley–Tukey 1965 — and what the paper did <span class="thin">not</span> claim</h2>
-      <div class="s-sub">A qualified history, then the route through the 110 minutes.</div>
+      <h2 class="s-title">Plan of the lecture</h2>
+      <div class="s-sub">Route through the 110 minutes.</div>
     </div>
     <div class="s-body">
       <div class="cols-4060">
         <div class="col">
           <div class="card accent reveal">
-            <div class="h3">History, with its flags kept</div>
+            <div class="h3">How the lecture is built</div>
             <ul class="clean">
-              <li><strong>Cooley &amp; Tukey (1965)</strong> is the landmark paper (A1). It gives radix-2 cost as a compound “operation” — a complex multiplication followed by a complex addition — and reports <em>less than</em> <span class="m">2N\log_2 N</span> such operations. <span class="flag">⚑ A1: exact formula vs “less than” unresolved</span></li>
-              <li>The standard historical account (A2) reports an earlier FFT-like procedure by Gauss. <span class="flag">⚑ A2 text not read — no date given</span></li>
-              <li>Nothing else is claimed here. Antecedents stay out of the lecture until A2 is opened.</li>
+              <li>§1–§2 fix the definition, the bins, and the properties of <span class="m">W_N</span>.</li>
+              <li>§3 derives the radix-2 decomposition at <span class="m">N = 4</span> and <span class="m">N = 8</span>, every intermediate value shown.</li>
+              <li>§4–§5 turn the decomposition into butterflies and flow graphs.</li>
+              <li>§6 counts the work; §7 reads spectra; §8–§9 cover implementation and testing.</li>
             </ul>
           </div>
           <div class="mis reveal">
-            <div class="h3">The question of the day</div>
-            <p>“Why does the sum cost <span class="m">N^2</span>, and what structure hides in it?” Everything from §1 to §4 answers this one sentence.</p>
+            <div class="h3">Guiding question</div>
+            <p>Why does the direct sum cost <span class="m">N^2</span>, and what structure allows the same numbers at cost <span class="m">N\log_2 N</span>?</p>
           </div>
         </div>
         <div class="col">
@@ -1054,9 +1051,7 @@ svg text { font-family: var(--f-mono); }
             <tr><td>9</td><td>Accuracy &amp; testing</td><td class="num">5</td><td>Verification hierarchy</td></tr>
           </table>
           <div class="chips reveal">
-            <span class="chip">C1 = MIT RES.6-008</span>
-            <span class="chip">C2 = MIT 6.341</span>
-            <span class="chip ox">Lecture numbers differ — always name the course</span>
+            <span class="chip">Notation shared with the companion lecture</span>
           </div>
         </div>
       </div>
@@ -1070,21 +1065,21 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">Motivation</span> A record the time domain will not explain</div>
-      <h2 class="s-title">Two hundred milliseconds of vibration — and nothing to read</h2>
+      <h2 class="s-title">A vibration record in the time domain</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
         <figure class="fig reveal">
           <div class="plot-wrap"><svg data-plot="vibration-time" width="880" height="470"></svg></div>
-          <figcaption><b>Figure 1</b> Simulated vibration record: 1 024 samples at 5 120 Hz (200 ms), accelerometer in g. Six components and broadband noise.</figcaption>
+          <figcaption><b>Figure 1</b> The defined machine record: 1 024 samples at 5 120 Hz (200 ms), accelerometer in g. Five tones; the component table is on the next slide.</figcaption>
         </figure>
         <div class="col">
           <div class="card accent reveal">
             <div class="h3">What the time domain does tell you</div>
             <ul class="clean">
               <li>That the machine is running, roughly how fast.</li>
-              <li>That something in the waveform is periodic-ish.</li>
-              <li>That the record is noisy — and nothing more.</li>
+              <li>That the waveform repeats on several time scales.</li>
+              <li>That a superposition cannot be read by eye.</li>
             </ul>
           </div>
           <div class="card warn reveal">
@@ -1101,7 +1096,7 @@ svg text { font-family: var(--f-mono); }
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · Motivation</span><span class="pn"></span></div>
-  <!-- NOTES: 2 min. This record is the running example of the whole pair of lectures: 1024 samples at 5120 Hz. Components: 25 Hz shaft rate 0.30 g, 65/90/115 Hz sidebands and bearing tone, 250 Hz fan 0.12 g, broadband noise ~0.05 g. Do not identify the tones yet — let the class squint first. The claim at the bottom is the lecture's philosophy: the DFT is a change of basis, not an information pump. Ask: "if I gave you a ruler and the formula, could you find the 90 Hz amplitude?" (Answer: you would have to correlate — which is exactly what the DFT does.) -->
+  <!-- NOTES: 2 min. This record is the running example of the whole pair of lectures: 1024 samples at 5120 Hz. The defined record: 25 Hz shaft 0.30 g, 65/115 Hz sidebands 0.09 g each, 90 Hz bearing tone 0.36 g, 250 Hz fan 0.12 g, phases 0 / 1.1 / 0.3 / −0.6 / 0.2 rad. The worked record is noise-free; see reproducibility/machine_record.py. Do not identify the tones yet — let the class squint first. The claim at the bottom is the lecture's philosophy: the DFT is a change of basis, not an information pump. Ask: "if I gave you a ruler and the formula, could you find the 90 Hz amplitude?" (Answer: you would have to correlate — which is exactly what the DFT does.) -->
 </section>
 
 <section class="slide">
@@ -1114,16 +1109,20 @@ svg text { font-family: var(--f-mono); }
       <div class="cols-6040">
         <figure class="fig reveal">
           <div class="plot-wrap"><svg data-plot="vibration-spec" width="880" height="470"></svg></div>
-          <figcaption><b>Figure 2</b> <span class="m">A_k = 2|X[k]|/N</span> for interior bins, <span class="m">|X[0]|/N</span> at DC. Every tone sits on its bin, so there is no leakage and each amplitude returns to two decimals.</figcaption>
+          <figcaption><b>Figure 2</b> <span class="m">A_k = 2|X[k]|/N</span> for interior bins, <span class="m">|X[0]|/N</span> at DC. Every tone sits on its bin, so there is no leakage and each amplitude is recovered exactly.</figcaption>
         </figure>
         <div class="col">
           <div class="card ok reveal">
-            <div class="h3">What changed</div>
-            <ul class="check">
-              <li>Five tones separated: 25, 65, 90, 115, 250 Hz.</li>
-              <li>Amplitudes readable: the 90 Hz bearing tone is 0.362 g.</li>
-              <li>Everything else visible as a noise floor.</li>
-            </ul>
+            <div class="h3">The defined record</div>
+            <table class="tbl compact">
+                <tr><th>f (Hz)</th><th class="num">bin</th><th class="num">A (g)</th><th>component</th></tr>
+                <tr><td class="num">25</td><td class="num">5</td><td class="num">0.30</td><td>shaft 1×</td></tr>
+                <tr><td class="num">65</td><td class="num">13</td><td class="num">0.09</td><td>sideband 90−25</td></tr>
+                <tr><td class="num">90</td><td class="num">18</td><td class="num">0.36</td><td>bearing tone</td></tr>
+                <tr><td class="num">115</td><td class="num">23</td><td class="num">0.09</td><td>sideband 90+25</td></tr>
+                <tr><td class="num">250</td><td class="num">50</td><td class="num">0.12</td><td>fan</td></tr>
+              </table>
+              <p class="small" style="margin-top:8px">Every tone lies exactly on its bin, so each amplitude is read back exactly by <span class="m">2|X[k]|/N</span> — the 90 Hz bearing tone is 0.36 g.</p>
           </div>
           <div class="card reveal">
             <div class="h3">What did not change</div>
@@ -1149,7 +1148,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">Motivation</span> Two case files</div>
-      <h2 class="s-title">Speech and machinery: where the spectrum decides</h2>
+      <h2 class="s-title">Two application examples: speech and machinery</h2>
     </div>
     <div class="s-body">
       <div class="two-panel">
@@ -1159,26 +1158,26 @@ svg text { font-family: var(--f-mono); }
         </figure>
         <figure class="fig reveal">
           <div class="plot-wrap"><svg data-plot="case-spectra" width="820" height="420"></svg></div>
-          <figcaption><b>Figure 4</b> Bearing condition monitoring: commissioning baseline (grey) against 340 hours later. The 90 Hz tone grew 0.032 g → 0.362 g, +21 dB; sidebands at 65/115 Hz mark the fault type. Instrumentation.</figcaption>
+          <figcaption><b>Figure 4</b> Bearing condition monitoring: commissioning baseline (grey) against 340 hours later. The 90 Hz tone grew 0.032 g → 0.36 g, +21.0 dB; sidebands at 65/115 Hz mark the fault type. Instrumentation.</figcaption>
         </figure>
       </div>
       <div class="row reveal">
         <div class="chip">Decision = difference of two spectra</div>
         <div class="chip">Report is auditable: every number recomputable</div>
         <div class="chip">One transform answers all five fault bins at once</div>
-        <div class="chip ox">Amplitudes here assume on-bin tones, rectangular window (§7)</div>
+        <div class="chip">Amplitudes assume on-bin tones and a rectangular window (§7)</div>
       </div>
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · Motivation</span><span class="pn"></span></div>
-  <!-- NOTES: 3 min. Left figure: the waveform of a vowel repeats every 8 ms — that is 125 Hz pitch; the shape inside a period is the vowel. In the spectrum the pitch becomes a comb and the vowel becomes the envelope — that is the whole idea of "reading" a spectrum. Right figure: the maintenance workflow — acquire 1024 samples at 5120 Hz once an hour, Hann window, one-sided amplitude in g, compare each fault bin with the commissioning baseline, alarm on a trend. Emphasise: 0.36 g means nothing without the 0.03 g of the new machine. A band-pass filter could find one tone; the transform answers all five and the sixth question: "has anything new appeared?". Communications applications (OFDM) come in the IFFT lecture. -->
+  <!-- NOTES: 3 min. Left figure: the waveform of a vowel repeats every 8 ms — that is 125 Hz pitch; the shape inside a period is the vowel. In the spectrum the pitch becomes a comb and the vowel becomes the envelope — that is the whole idea of "reading" a spectrum. Right figure: the maintenance workflow — acquire 1024 samples at 5120 Hz once an hour, Hann window, one-sided amplitude in g, compare each fault bin with the commissioning baseline, alarm on a trend. Emphasise: 0.36 g means nothing without the 0.032 g at commissioning (growth 20·log10(0.36/0.032) = 21.0 dB). A band-pass filter could find one tone; the transform answers all five and the sixth question: "has anything new appeared?". Communications applications (OFDM) come in the IFFT lecture. -->
 </section>
 
 <section class="slide">
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§1</span> Foundation</div>
-      <h2 class="s-title">Sampling: from a curve to N numbers</h2>
+      <h2 class="s-title">Sampling and the frequency grid</h2>
       <div class="s-sub">The DFT never sees the curve. It sees the dots — and the dots have a grid.</div>
     </div>
     <div class="s-body">
@@ -1215,7 +1214,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§1</span> The discrete Fourier transform</div>
-      <h2 class="s-title">One equation, three named symbols</h2>
+      <h2 class="s-title">The DFT definition</h2>
     </div>
     <div class="s-body">
       <div class="eq-plate reveal">
@@ -1253,7 +1252,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§1</span> Bins and units</div>
-      <h2 class="s-title">What a bin means — and where the negative frequencies went</h2>
+      <h2 class="s-title">Bin frequencies and negative frequencies</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1306,7 +1305,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§1</span> The cost of the direct sum</div>
-      <h2 class="s-title">N outputs, N terms each — and a Parseval check</h2>
+      <h2 class="s-title">Direct evaluation of the DFT and Parseval’s identity</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1355,7 +1354,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> Roots of unity</div>
-      <h2 class="s-title">The clock face the FFT feeds on</h2>
+      <h2 class="s-title">The twiddle factor W_N</h2>
       <div class="s-sub">Five facts, each proved in a line. Nothing in the algorithm uses anything else.</div>
     </div>
     <div class="s-body">
@@ -1392,7 +1391,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> Orthogonality</div>
-      <h2 class="s-title">Why every other frequency rejects the record</h2>
+      <h2 class="s-title">Orthogonality of the complex exponentials</h2>
       <div class="s-sub">One geometric series does all the work — here and again in the IFFT lecture.</div>
     </div>
     <div class="s-body">
@@ -1442,7 +1441,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> Exercise</div>
-      <h2 class="s-title">Quarter-wave symmetry — with the correct sign</h2>
+      <h2 class="s-title">Half-period and quarter-wave symmetry</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1457,7 +1456,7 @@ svg text { font-family: var(--f-mono); }
             </div>
           </div>
           <div class="card warn reveal">
-            <div class="h3">The sign matters ⚑</div>
+            <div class="h3">The sign matters </div>
             <p class="small">An earlier deck stated “<span class="m">j</span> times the conjugate”. With <span class="m">W_N = e^{-j2\pi/N}</span> the factor is <strong><span class="m">-j</span></strong>. This identity is the basis of quarter-wave twiddle tables: store ¼ of the table, recover the rest by conjugation and ±j swaps.</p>
           </div>
         </div>
@@ -1490,7 +1489,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> The even/odd split</div>
-      <h2 class="s-title">Deal the record into two piles</h2>
+      <h2 class="s-title">The radix-2 split</h2>
       <div class="s-sub">Problem: can a size-N job become two size-N/2 jobs plus a cheap combine?</div>
     </div>
     <div class="s-body">
@@ -1540,7 +1539,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> The even/odd split</div>
-      <h2 class="s-title">Half a period closes the recursion</h2>
+      <h2 class="s-title">The butterfly from the half-period identity</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1588,7 +1587,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> Cost accounting</div>
-      <h2 class="s-title">What one split actually saves</h2>
+      <h2 class="s-title">Cost of one split</h2>
       <div class="s-sub">Corrected count: the twiddle product W<sup>k</sup>H[k] is reused for both outputs.</div>
     </div>
     <div class="s-body">
@@ -1605,7 +1604,7 @@ svg text { font-family: var(--f-mono); }
             <div class="mb tight" style="margin-top:12px">2\left(\tfrac{N}{2}\right)^2 \;+\; \frac{N}{2} \;=\; \frac{N^2}{2} + \frac{N}{2} \;=\; 32 + 4 = 36</div>
           </div>
           <div class="card warn reveal">
-            <div class="h3">The correction ⚑</div>
+            <div class="h3">The correction </div>
             <p class="small">An earlier count of <span class="m">N^2/2 + N</span> applied only if each twiddle product were used once. But <span class="m">W_N^{k}H[k]</span> serves <em>both</em> <span class="m">X[k]</span> and <span class="m">X[k+N/2]</span> — the sums and differences share it. Reuse halves the twiddle term to N/2.</p>
           </div>
         </div>
@@ -1634,14 +1633,14 @@ svg text { font-family: var(--f-mono); }
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §3 The Split</span><span class="pn"></span></div>
-  <!-- NOTES: 3 min. Write 2(N/2)² + N/2 = 36 next to the old N²/2 + N = 36+4=40 (wait: 32+8 = 40 for N=8 — the old formula gives 40, the corrected 36). Say: the old deck's table said N²/2 + N; the correction (audit F11) exploits the reuse of W^k H[k] and gets 36 against 64. This is a good moment to teach how to count honestly: name the unit, state whether reuse is exploited. That discipline is exactly what §6 polices at scale. -->
+  <!-- NOTES: 3 min. Write 2(N/2)² + N/2 = 36 next to the old N²/2 + N = 36+4=40 (wait: 32+8 = 40 for N=8 — the old formula gives 40, the corrected 36). Say: the old deck's table said N²/2 + N; the correction exploits the reuse of W^k H[k] and gets 36 against 64. This is a good moment to teach how to count honestly: name the unit, state whether reuse is exploited. That discipline is exactly what §6 polices at scale. -->
 </section>
 
 <section class="slide">
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> Warm-up</div>
-      <h2 class="s-title">The split at N = 4 — every intermediate value</h2>
+      <h2 class="s-title">Worked example: the split at N = 4</h2>
       <div class="s-sub">x = [1, 2, 3, 4]. This is the N = 4 example (not N = 8 — the old deck mixed the two).</div>
     </div>
     <div class="s-body">
@@ -1690,7 +1689,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> Worked example</div>
-      <h2 class="s-title">N = 8, x = 1 … 8 — the halves</h2>
+      <h2 class="s-title">Worked example: N = 8, the two halves</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1733,7 +1732,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> Worked example</div>
-      <h2 class="s-title">N = 8, x = 1 … 8 — the whole spectrum</h2>
+      <h2 class="s-title">Worked example: N = 8, the full spectrum</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1784,7 +1783,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> Recap questions</div>
-      <h2 class="s-title">What the split taught — and what it did not</h2>
+      <h2 class="s-title">Summary of the radix-2 decomposition</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1829,7 +1828,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§4</span> The butterfly</div>
-      <h2 class="s-title">One handshake: rotate, add, subtract</h2>
+      <h2 class="s-title">The butterfly: rotate, add, subtract</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1844,8 +1843,8 @@ svg text { font-family: var(--f-mono); }
             <p class="small">W rotates b without changing its length. The outputs <span class="m">a + Wb</span> and <span class="m">a - Wb</span> are the two diagonals of the parallelogram on <span class="m">a</span> and <span class="m">Wb</span>. A butterfly is a rotation followed by a sum — not two arbitrary combinations.</p>
           </div>
           <div class="card warn reveal">
-            <div class="h3">Twiddle placement — corrected ⚑</div>
-            <p class="small"><strong>DIT: the twiddle multiplies the odd-branch input before the add/subtract. DIF: it multiplies the difference after.</strong> An earlier table had this backwards (audit F1). The placement decides where the permutation goes (§5).</p>
+            <div class="h3">Twiddle placement — corrected </div>
+            <p class="small"><strong>DIT: the twiddle multiplies the odd-branch input before the add/subtract. DIF: it multiplies the difference after.</strong> An earlier table had this backwards. The placement decides where the permutation goes (§5).</p>
           </div>
         </div>
         <div class="col">
@@ -1867,7 +1866,7 @@ svg text { font-family: var(--f-mono); }
           </div>
           <div class="qbox reveal">
             <div class="q">Q · Butterflies for N = 1 024?</div>
-            <div class="a"><b>A.</b> (1024/2)·10 = 5 120. Note 10 240 is the complex-<em>addition</em> count — a different unit (audit F3).</div>
+            <div class="a"><b>A.</b> (1024/2)·10 = 5 120. Note 10 240 is the complex-<em>addition</em> count — a different unit.</div>
           </div>
         </div>
       </div>
@@ -1929,7 +1928,7 @@ svg text { font-family: var(--f-mono); }
           <div class="card ok reveal">
             <div class="h3">The general nontrivial count</div>
             <div class="mb tight">\frac{N}{2}(\log_2 N - 3) + 2</div>
-            <p class="small">Checked by hand at N = 4 (0), N = 8 (2), N = 16 (10). <span class="flag">⚑ formula from the old deck — verify generally</span></p>
+            <p class="small">Checked by hand at N = 4 (0), N = 8 (2), N = 16 (10). </p>
           </div>
           <div class="card reveal">
             <div class="h3">N = 4 pipeline, every value</div>
@@ -1955,7 +1954,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§4</span> In-place &amp; bit reversal</div>
-      <h2 class="s-title">Addressing, not arithmetic</h2>
+      <h2 class="s-title">Bit reversal and in-place addressing</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1980,7 +1979,7 @@ svg text { font-family: var(--f-mono); }
             <div class="h3">In-place: what it says</div>
             <ul class="clean">
               <li>Each butterfly reads two words and overwrites the same two. Storage is N complex words + the twiddle table, whatever N is.</li>
-              <li>Copy the record first if x is needed later — the overwrite is destructive. <span class="flag">⚑ corrected: copy, don't panic</span></li>
+              <li>Copy the record first if x is needed later — the overwrite is destructive. </li>
               <li>DIT in place: <strong>bit-reversed in, natural out</strong>. DIF is the mirror (§5).</li>
             </ul>
           </div>
@@ -2007,7 +2006,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§5</span> Decimation in frequency</div>
-      <h2 class="s-title">The mirror algorithm — split the sum, not the record</h2>
+      <h2 class="s-title">Decimation in frequency</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -2027,8 +2026,8 @@ svg text { font-family: var(--f-mono); }
         </div>
         <div class="col">
           <div class="card warn reveal">
-            <div class="h3">Twiddle placement — corrected ⚑</div>
-            <p class="small"><strong>In DIF the twiddle multiplies the difference after the add and subtract;</strong> in DIT it multiplies the input before them. An earlier deck reversed both statements (audit F1).</p>
+            <div class="h3">Twiddle placement — corrected </div>
+            <p class="small"><strong>In DIF the twiddle multiplies the difference after the add and subtract;</strong> in DIT it multiplies the input before them. An earlier deck reversed both statements.</p>
           </div>
           <div class="card reveal">
             <div class="h3">What changes, what doesn't</div>
@@ -2092,36 +2091,35 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§6</span> Operation counts</div>
-      <h2 class="s-title">Two shops quote the same bill differently</h2>
+      <h2 class="s-title">Operation counts at N = 8 and N = 1 024</h2>
       <div class="s-sub">Each unit is compared with the direct DFT <em>counted in the same unit</em> — or the comparison is an argument, not a measurement.</div>
     </div>
     <div class="s-body">
-      <table class="tbl compact reveal">
-        <tr><th>unit</th><th>formula</th><th class="num">N = 1024</th><th>direct, same unit</th><th class="num">ratio</th></tr>
-        <tr><td>butterflies</td><td class="mono-cell">(N/2) log₂ N</td><td class="num">5 120</td><td>—</td><td class="num">—</td></tr>
-        <tr><td>complex multiplies (OSB: every butterfly multiply)</td><td class="mono-cell">(N/2) log₂ N</td><td class="num">5 120</td><td class="mono-cell">N² = 1 048 576</td><td class="num">204.8</td></tr>
-        <tr><td>complex additions</td><td class="mono-cell">N log₂ N</td><td class="num">10 240</td><td class="mono-cell">N(N−1) = 1 047 552</td><td class="num">102.3</td></tr>
-        <tr><td>Rowell / MIT 2.161 (2-point stage excluded)</td><td class="mono-cell">(N/2)(log₂ N − 1)</td><td class="num">4 608</td><td class="mono-cell">1 048 576</td><td class="num">227.6</td></tr>
-        <tr><td>nontrivial multiplies (±1, ±j removed)</td><td class="mono-cell">(N/2)(log₂ N − 3) + 2</td><td class="num">3 586</td><td class="mono-cell">1 048 576</td><td class="num">292.4</td></tr>
-        <tr><td>Cooley–Tukey "operation" = complex mult + complex add</td><td class="mono-cell">N(r₁+…+r_m) = 2N log₂ N</td><td class="num">20 480</td><td class="mono-cell">N² = 1 048 576</td><td class="num">51.2</td></tr>
-        <tr><td>real flops, radix-2 (≈10 / butterfly)</td><td class="mono-cell">5N log₂ N</td><td class="num">51 200</td><td class="mono-cell">6N² + 2N(N−1) = 8 386 560</td><td class="num">163.8</td></tr>
-        <tr><td>real flops, split-radix</td><td class="mono-cell">4N log₂ N − 6N + 8</td><td class="num">34 824</td><td class="mono-cell">8 386 560</td><td class="num">240.8</td></tr>
+            <table class="tbl compact reveal">
+        <tr><th>quantity</th><th>formula</th><th class="num">N = 8</th><th class="num">N = 1 024</th><th>direct, same unit</th></tr>
+        <tr><td>butterflies</td><td class="mono-cell">(N/2) log₂ N</td><td class="num">12</td><td class="num">5 120</td><td>—</td></tr>
+        <tr><td>twiddle multiplications (one per butterfly)</td><td class="mono-cell">(N/2) log₂ N</td><td class="num">12</td><td class="num">5 120</td><td class="mono-cell">N² = 1 048 576 complex mult</td></tr>
+        <tr><td>— multiplier-free (W = 1, W = −j)</td><td class="mono-cell">counted from the stages</td><td class="num">10</td><td class="num">1 534</td><td>—</td></tr>
+        <tr><td>— genuinely complex</td><td class="mono-cell">the rest</td><td class="num">2</td><td class="num">3 586</td><td>—</td></tr>
+        <tr><td>complex additions (two per butterfly)</td><td class="mono-cell">N log₂ N</td><td class="num">24</td><td class="num">10 240</td><td class="mono-cell">N(N−1) = 1 047 552</td></tr>
+        <tr><td>real flops (mult 6, add 2)</td><td class="mono-cell">5N log₂ N</td><td class="num">120</td><td class="num">51 200</td><td class="mono-cell">6N² + 2N(N−1) = 8 386 560</td></tr>
+        <tr><td>ratio direct ÷ FFT</td><td>same unit</td><td class="num">4.1</td><td class="num">163.8</td><td>complex-mult ratio: 204.8</td></tr>
       </table>
       <div class="row reveal">
-        <div class="chip ox">A paper's "200× speed-up" begs two questions: what is counted as an operation, and on what machine</div>
-        <div class="chip">every ratio above is within one unit only</div>
+        <div class="chip">compare a count only with a direct count in the same unit</div>
+        <div class="chip">every figure script-verified (reproducibility/verify_counts.py)</div>
       </div>
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §6 Counts</span><span class="pn"></span></div>
-  <!-- NOTES: 4 min of 8. Read the table slowly — it is the lecture's honesty slide. Key calibres: 5120 (OSB complex multiplies) vs 20480 (Cooley–Tukey compound operations) differ by 4× purely because the units differ: the compound count does not exploit W^{N/2} = −1 and bundles a multiply with an add. Both are "right". Nontrivial count 3586 = 512×7+2. Real flops: direct 6·1048576 + 2·1047552 = 8386560 ✓; radix-2 10×5120 = 51200. Ratio 204.8 = the number from the motivation slide. A1's "less than 2N log₂N" sits against a formula giving exactly 2N log₂N at radix 2 — keep the flag visible, do not resolve it from memory. -->
+  <!-- NOTES: 4 min of 8. Read the table slowly and name every unit. Butterflies 5120; twiddle multiplications one per butterfly, of which 1534 are multiplier-free (W = 1: 1023, W = −j: 511) and 3586 genuinely complex; complex additions 10240; real flops 51200 with the model mult = 6, add = 2. Direct in the same units: N² = 1048576 complex mult, N(N−1) = 1047552 adds, 8386560 real flops. Ratios: 204.8 complex-mult, 163.8 real-flop. At N = 8: 12 butterflies, 2 genuinely complex — exactly the flow-graph story of §4. All figures are computed in reproducibility/verify_counts.py. Textbook variants are summarised on the next slide and detailed in the instructor verification document. -->
 </section>
 
 <section class="slide">
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§6</span> What trivial twiddles buy</div>
-      <h2 class="s-title">Not every butterfly is a multiplication</h2>
+      <h2 class="s-title">Multiplier-free twiddles and real-operation counts</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -2134,7 +2132,7 @@ svg text { font-family: var(--f-mono); }
               <tr><td>trivial removed</td><td class="num">60</td><td>±1, ±j butterflies cost 4 adds</td></tr>
               <tr><td>+ 1/√2 structure</td><td class="num">56</td><td>52 adds + 4 mults</td></tr>
             </table>
-            <p class="small" style="margin-top:10px">56 equals the split-radix formula <span class="m">4N\log_2 N - 6N + 8</span> at N = 8 (96 − 48 + 8). <span class="flag">⚑ general split-radix formula: verify vs A3</span></p>
+            <p class="small" style="margin-top:10px">56 equals the split-radix formula <span class="m">4N\log_2 N - 6N + 8</span> at N = 8 (96 − 48 + 8), and 34 824 at N = 1 024 — script-verified.</p>
           </div>
           <div class="card reveal">
             <div class="h3">Why the stages are unequal</div>
@@ -2142,17 +2140,17 @@ svg text { font-family: var(--f-mono); }
               <li>First stage: pure addition (twiddle 1).</li>
               <li>Second: swap and sign (twiddle −j).</li>
               <li>Later: <span class="m">(1 \pm j)/\sqrt2</span> relatives — the multiply by 1/√2 factors out.</li>
-              <li>Counting all butterflies as equal overstates cost — by about 30 % at N = 1024 in the old deck's own estimate.</li>
+              <li>Counting all butterflies as equal overstates the cost of efficient variants (split radix at N = 1 024: 34 824 real flops against 51 200).</li>
             </ul>
           </div>
         </div>
         <div class="col">
           <div class="card ok reveal">
-            <div class="h3">Cooley–Tukey's unit — kept separate</div>
+            <div class="h3">Textbook variants</div>
             <ul class="clean">
-              <li>A1 p. 297 defines the "operation" as a complex multiplication <em>followed by</em> a complex addition: 20 480 at N = 1024.</li>
-              <li>The factor of 4 against 5 120 does not mean one scheme is wasteful — the units differ, and the compound count does not exploit <span class="m">W^{N/2} = -1</span>. <span class="flag">⚑ my reading — check vs the text</span></li>
-              <li>Equation number of the <span class="m">T = N(r_1+\dots+r_m)</span> formula was never recorded. <span class="flag">⚑ A1</span></li>
+              <li>Some texts count a compound “operation” — a complex multiplication followed by an addition: 20 480 at N = 1 024, four times the butterfly count, purely a unit choice.</li>
+              <li>Others exclude the trivial first stage, or count only genuinely complex multiplies: 4 608 or 3 586.</li>
+              <li>Never divide one book’s number by another book’s number. The full variant table is kept in the instructor verification document.</li>
             </ul>
           </div>
           <div class="mis reveal">
@@ -2171,7 +2169,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§6</span> Honest status</div>
-      <h2 class="s-title">N log N is the best <em>known</em> order — not a proven optimum</h2>
+      <h2 class="s-title">Complexity: N² versus N log₂ N</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -2200,7 +2198,7 @@ svg text { font-family: var(--f-mono); }
             <div class="h3">Optimality, honestly</div>
             <ul class="clean">
               <li>Radix-2: ≈ 5N log₂N real flops. Split-radix: 4N log₂N − 6N + 8. A modified algorithm reaches ≈ (34/9) N log₂N (A3).</li>
-              <li><strong>No tight lower bound is known.</strong> N log N is the best-known order. <span class="flag">⚑ A3: numbers from abstract/intro</span></li>
+              <li><strong>No tight lower bound is known.</strong> N log N is the best-known order. </li>
               <li>Mixed radix: <span class="m">T = N(r_1 + \dots + r_m)</span>; Rader and Bluestein handle primes and awkward N.</li>
             </ul>
           </div>
@@ -2209,7 +2207,7 @@ svg text { font-family: var(--f-mono); }
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §6 Counts</span><span class="pn"></span></div>
-  <!-- NOTES: 2 min. The 682.7 at N = 4096 and 8192 at N = 65536 are the exam-friendly versions of "the gap grows". Optimality honesty: students leave believing N log N is optimal; correct that — it is best-known, no lower bound proof exists (per A3). The timing caveat replaces the old deck's clock-based estimates (audit F4): never convert flops to microseconds without naming throughput and memory assumptions. -->
+  <!-- NOTES: 2 min. The 682.7 at N = 4096 and 8192 at N = 65536 are the exam-friendly versions of "the gap grows". Optimality honesty: students leave believing N log N is optimal; correct that — it is best-known, no lower bound proof exists (per A3). The timing caveat replaces the old deck's clock-based estimates: never convert flops to microseconds without naming throughput and memory assumptions. -->
 </section>
 
 <!-- ==================== FFT SLIDES 30–39 ==================== -->
@@ -2217,7 +2215,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§7</span> Reading the spectrum</div>
-      <h2 class="s-title">From a coefficient to an amplitude — with assumptions</h2>
+      <h2 class="s-title">From coefficients to physical amplitude</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -2252,7 +2250,6 @@ svg text { font-family: var(--f-mono); }
           </div>
           <div class="chips reveal">
             <span class="chip gold">this rule moved here from §1 — it needs its assumptions</span>
-            <span class="chip ox">audit correction #7</span>
           </div>
         </div>
       </div>
@@ -2285,8 +2282,8 @@ svg text { font-family: var(--f-mono); }
             </ul>
           </div>
           <div class="mis reveal">
-            <div class="h3">Rules of thumb — with a flag</div>
-            <p class="small">Equal tones ~1 bin apart are separable with a rectangular window, ~2 bins apart with Hann. <span class="flag">⚑ phase-dependent — check by script</span> Estimating one isolated tone to a fraction of a bin (interpolation) is a different problem from resolving two tones.</p>
+            <div class="h3">Rules of thumb — phase-dependent</div>
+            <p class="small">Equal tones ~1 bin apart are separable with a rectangular window, ~2 bins apart with Hann.  Estimating one isolated tone to a fraction of a bin (interpolation) is a different problem from resolving two tones.</p>
           </div>
         </div>
         <div class="col">
@@ -2310,7 +2307,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§7</span> Leakage — worked example</div>
-      <h2 class="s-title">A 27.5 Hz tone that does not fit the grid</h2>
+      <h2 class="s-title">Off-bin tone: leakage and scalloping</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -2325,7 +2322,7 @@ svg text { font-family: var(--f-mono); }
               <div class="r"><div class="k">given</div><div class="v">27.5 Hz, <span class="m">f_s = 5\,120</span>, <span class="m">N = 1\,024</span> ⇒ <span class="m">\Delta f = 5</span> Hz</div></div>
               <div class="r"><div class="k">position</div><div class="v">bin 5.5 — offset Δ = 0.5, the worst case</div></div>
               <div class="r"><div class="k">readout</div><div class="v">bins 5 and 6 each ≈ 0.64 × true amplitude (−3.9 dB)</div></div>
-              <div class="r"><div class="k">perturbation</div><div class="v">up to ≈ 5 % from the negative-frequency image — the tone is near DC <span class="flag">⚑ the 5 % is an estimate</span></div></div>
+              <div class="r"><div class="k">perturbation</div><div class="v">the negative-frequency image shifts the pair by ≈ 5 % (measured 4.8 % at zero phase) — the tone is near DC</div></div>
               <div class="r"><div class="k">padding</div><div class="v">zero-pad to 4096: the peak becomes <em>sharper in position</em>, the main lobe keeps its width</div></div>
             </div>
           </div>
@@ -2349,7 +2346,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§7</span> Windows</div>
-      <h2 class="s-title">Main-lobe width against sidelobe level — nothing is free</h2>
+      <h2 class="s-title">Windows: main-lobe width and sidelobe level</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -2362,15 +2359,14 @@ svg text { font-family: var(--f-mono); }
             <tr><th>window</th><th class="num">peak sidelobe</th><th class="num">main lobe</th><th class="num">ENBW</th></tr>
             <tr><td>rectangular</td><td class="num">−13.3 dB</td><td class="num">2 bins</td><td class="num">≈ 1.0</td></tr>
             <tr><td>Hann</td><td class="num">−31.5 dB</td><td class="num">4 bins</td><td class="num">≈ 1.5</td></tr>
-            <tr><td>Hamming</td><td class="num">−42 … −43 dB</td><td class="num">4 bins</td><td class="num">≈ 1.36</td></tr>
+            <tr><td>Hamming</td><td class="num">−44.1 dB</td><td class="num">4 bins</td><td class="num">≈ 1.36</td></tr>
             <tr><td>Blackman (3-term)</td><td class="num">−58.1 dB</td><td class="num">6 bins</td><td class="num">≈ 1.73</td></tr>
           </table>
           <div class="card warn reveal">
-            <div class="h3">Conventions and flags ⚑</div>
+            <div class="h3">Conventions</div>
             <ul class="clean">
               <li><strong>Periodic vs symmetric:</strong> DFT analysis uses periodic windows, <span class="m">w[n] = 0.5 - 0.5\cos(2\pi n/N)</span>. Library defaults differ — verify your library's docs.</li>
-              <li>Sidelobe figures are the peak of the window's own DTFT; ENBW = <span class="m">N\sum w^2 / (\sum w)^2</span>. <span class="flag">⚑ Hamming variant, ENBW: script pending</span></li>
-              <li>The old "about 18 dB per row" claim is <strong>dropped</strong> — the steps are uneven.</li>
+              <li>Sidelobe figures are the peak of the window’s own DTFT; ENBW = <span class="m">N\sum w^2 / (\sum w)^2</span>. All values verified by script for the periodic windows (Hamming: −44.1 dB measured; the textbook −42.7 dB figure is for the symmetric variant).</li>
               <li><strong>Always report the window.</strong> Amplitude correction divides by the coherent gain (0.5 for Hann).</li>
             </ul>
           </div>
@@ -2386,7 +2382,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§8</span> Implementation</div>
-      <h2 class="s-title">Three loops, real input, and what the libraries do</h2>
+      <h2 class="s-title">Implementation: loops, real input, libraries</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -2411,9 +2407,8 @@ svg text { font-family: var(--f-mono); }
           <div class="card ok reveal">
             <div class="h3">What the libraries actually run</div>
             <ul class="clean">
-              <li>FFTW is an adaptive planner mixing algorithms (radix, split-radix, real packing, SIMD). MATLAB's FFT functions use an FFTW-based planner.</li>
-              <li>NumPy's backend is believed to be pocketfft, not FFTW — <strong>check the docs for your version</strong> <span class="flag">⚑</span></li>
-              <li>Do <strong>not</strong> assert "fft() is a radix-2 DIT variant". <span class="flag">⚑ unverified — old slide claim</span></li>
+              <li>Production libraries mix several algorithm families and choose at run time; the exact choice is version- and platform-specific.</li>
+              <li>Check your library’s documentation for algorithm family and normalisation — never infer them from the function name.</li>
             </ul>
           </div>
           <div class="card reveal">
@@ -2432,14 +2427,14 @@ svg text { font-family: var(--f-mono); }
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §8 Implementation</span><span class="pn"></span></div>
-  <!-- NOTES: 4 min. The three loops are what students write in the lab — write them once with the N=4 anchor as test case and the algorithm stops being a mystery. The 5120/10240 distinction again (audit F3). Real-pair packing is an instructor-note item but too useful to omit: two real records, one transform. Library facts: keep the flags visible — FFTW's adaptiveness is documented (A4), NumPy's backend and the window defaults are "check your version" items. The fft(x,n) trap causes more silent errors than any other pair of lines in a toolbox. -->
+  <!-- NOTES: 4 min. The three loops are what students write in the lab — write them once with the N=4 anchor as test case and the algorithm stops being a mystery. The 5120/10240 distinction again. Real-pair packing is an instructor-note item but too useful to omit: two real records, one transform. Library facts: keep the flags visible — FFTW's adaptiveness is documented (A4), NumPy's backend and the window defaults are "check your version" items. The fft(x,n) trap causes more silent errors than any other pair of lines in a toolbox. -->
 </section>
 
 <section class="slide">
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§9</span> Accuracy &amp; verification</div>
-      <h2 class="s-title">How do I know my FFT is right?</h2>
+      <h2 class="s-title">Verification of an FFT implementation</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -2462,7 +2457,7 @@ svg text { font-family: var(--f-mono); }
             <div class="h3">Rounding</div>
             <ul class="clean">
               <li>Every stage adds rounding error. Fixed point: scale by ½ per stage, or reserve log₂N guard bits — decide which, and say so.</li>
-              <li>Error growth like <span class="m">\sqrt{\log N}</span> vs <span class="m">\log N</span>? <strong>Unverified.</strong> <span class="flag">⚑ A8 abstract only — teach "typically smaller than operation counts suggest"</span></li>
+              <li>Error growth with N is mild compared with the operation count; exact growth-rate claims are kept out of the lecture (see the instructor verification document).</li>
               <li>Dynamic range: 16 bits ≈ 96 dB — enough for a vibration sensor, not for radar clutter cancellation.</li>
             </ul>
           </div>
@@ -2492,7 +2487,7 @@ svg text { font-family: var(--f-mono); }
           <div class="a" style="border-top:1px dashed var(--line-2);margin-top:10px;padding-top:10px">
             <p class="small"><b>Answer:</b> bit-reversed input [2, −2, 0, 0]; stage 1 gives [0, 4, 0, 0]; stage 2 gives</p>
             <div class="mb tight">X = [0,\; 4,\; 0,\; 4]</div>
-            <p class="small">Check by definition: <span class="m">X[1] = 2 + (-2)(-j)^{2} = 4</span>, <span class="m">X[3] = 4</span>. <span class="ox"><strong>Not</strong> [0, 4, 0, −4] — that printed answer was wrong (audit F7).</span></p>
+            <p class="small">Check by definition: <span class="m">X[1] = 2 + (-2)(-j)^{2} = 4</span>, <span class="m">X[3] = 4</span>. </p>
           </div>
         </div>
         <div class="card accent reveal">
@@ -2513,7 +2508,7 @@ svg text { font-family: var(--f-mono); }
           <div class="a" style="border-top:1px dashed var(--line-2);margin-top:10px;padding-top:10px">
             <p class="small"><b>Answer:</b> Δf = 8000/8 = 1 kHz (8 samples). The bin-1 synthesis amplitude is</p>
             <div class="mb tight">\frac{2|X[1]|}{8} = \frac{2 \times 10.452}{8} = 2.613</div>
-            <p class="small">with DC term 36/8 = 4.5. <span class="ox">This is the amplitude of the bin-1 <em>basis sinusoid</em> in the DFT synthesis of the periodic extension — not a physical tone amplitude (audit F13).</span></p>
+            <p class="small">with DC term 36/8 = 4.5. </p>
           </div>
         </div>
       </div>
@@ -2535,7 +2530,7 @@ svg text { font-family: var(--f-mono); }
           <div class="h3">4 · Zero-padding, with f<sub>s</sub> stated</div>
           <p class="small">A 1 000-sample record at f<sub>s</sub> = 8 000 Hz, zero-padded to 8 192.</p>
           <div class="a" style="border-top:1px dashed var(--line-2);margin-top:10px;padding-top:10px">
-            <p class="small"><b>Answer:</b> grid spacing becomes 8000/8192 = <strong>0.977 Hz</strong> against 8 Hz unpadded. Resolving power stays about (window factor)/T = (window factor) × 0.125 s⁻¹. <span class="ox">The old answer 7.8125 Hz equals 8000/1024 and matched neither the record nor the padding (audit F8) — and f<sub>s</sub> was missing.</span></p>
+            <p class="small"><b>Answer:</b> grid spacing becomes 8000/8192 = <strong>0.977 Hz</strong> against 8 Hz unpadded. Resolving power stays about (window factor)/T = (window factor) × 0.125 s⁻¹. </p>
           </div>
         </div>
         <div class="card accent reveal">
@@ -2566,7 +2561,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">Synthesis</span> The lecture in seven equations</div>
-      <h2 class="s-title">If these seven lines can be written from memory, the lecture has done its job</h2>
+      <h2 class="s-title">Summary: the essential results</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -2611,27 +2606,28 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">Appendix</span> Open verification flags</div>
-      <h2 class="s-title">What is checked, what is hand-checked, what is open</h2>
-      <div class="s-sub">Preserved from the verification checklist — flagging is honest documentation, not decoration.</div>
+      <h2 class="s-title">Appendix: verification status</h2>
+      <div class="s-sub">Derived, script-verified, or open — never “verified” without evidence.</div>
     </div>
     <div class="s-body">
       <div class="cols">
         <div class="col">
           <div class="card ok reveal">
-            <div class="h3">Hand-verified (H) — script still pending</div>
+            <div class="h3">Script-verified (reproducibility/)</div>
             <ul class="clean small">
-              <li>Δf/bin examples; the two worked DFTs; the N = 8 ramp and its closed form; Parseval 204 = 1632/8.</li>
-              <li>Cost ladder 5 120 / 10 240 / 4 608 / 3 586 / 20 480 and the same-unit ratios.</li>
-              <li>Real flops 51 200 / 34 824 / 8 386 560; counts at N = 4096 and 65 536.</li>
-              <li>Bit reversal; exercise answers 1–6 as printed on the previous slides.</li>
+              <li>Grid/bin examples; the worked DFTs; the N = 8 ramp and its closed form; Parseval 204 = 1632/8.</li>
+              <li>Count ladder 5 120 / 10 240 / 1 534 / 3 586 / 20 480 and the same-unit ratios; real flops 51 200 / 34 824 / 8 386 560.</li>
+              <li>Window sidelobes, ENBW, scalloping; the 27.5 Hz example (bins read 0.606 / 0.664; perturbation 4.8 %).</li>
+              <li>The defined machine record: bins 5/13/18/23/50, amplitudes recovered exactly, growth +21.0 dB.</li>
+              <li>Bit reversal; the N = 8 chain; exercise answers 1–6 as printed.</li>
             </ul>
           </div>
           <div class="card warn reveal">
-            <div class="h3">Needs a script (S) or a source (I)</div>
+            <div class="h3">Open items</div>
             <ul class="clean small">
-              <li>Window sidelobes &amp; ENBW values; Hamming coefficient variant. <span class="flag">⚑ S</span></li>
-              <li>1-bin / 2-bin resolution rules of thumb (phase-dependent). <span class="flag">⚑ S</span></li>
-              <li>Split-radix formula generality; (N/2)(log₂N − 3) + 2 beyond N = 16. <span class="flag">⚑ I</span></li>
+              <li>1-bin / 2-bin resolution rules of thumb (phase-dependent).</li>
+              <li>Split-radix formula generality beyond the checked sizes.</li>
+              <li>Exact rounding-error growth with N.</li>
             </ul>
           </div>
         </div>
@@ -2655,7 +2651,7 @@ svg text { font-family: var(--f-mono); }
             </ul>
           </div>
           <div class="chips reveal">
-            <span class="chip">sources: A1 (1965), C1 RES.6-008, C2 6.341, C3 2.161, B1/B3/B4</span>
+            <span class="chip">full source list in DSP_Technical_Verification_and_References.pdf</span>
             <span class="chip ox">all links unchecked at time of writing</span>
           </div>
         </div>
@@ -2874,16 +2870,16 @@ svg text { font-family: var(--f-mono); }
       yticks: [{ v: -1, l: "−1" }, { v: 0, l: "0" }, { v: 1, l: "1" }],
       xlabel: "t  [ms]", ylabel: "a  [g]"
     });
-    var n = prng(7), pts = [];
+    var pts = [];
     for (var i = 0; i <= 1200; i++) {
       var t = i / 1200 * 0.2;
-      var y = 0.30 * Math.cos(2 * Math.PI * 25 * t) + 0.362 * Math.cos(2 * Math.PI * 90 * t + 0.3)
-        + 0.18 * Math.cos(2 * Math.PI * 65 * t + 1.1) + 0.15 * Math.cos(2 * Math.PI * 115 * t - 0.6)
-        + 0.12 * Math.cos(2 * Math.PI * 250 * t + 0.2) + 0.05 * n();
+      var y = 0.30 * Math.cos(2 * Math.PI * 25 * t) + 0.09 * Math.cos(2 * Math.PI * 65 * t + 1.1)
+        + 0.36 * Math.cos(2 * Math.PI * 90 * t + 0.3) + 0.09 * Math.cos(2 * Math.PI * 115 * t - 0.6)
+        + 0.12 * Math.cos(2 * Math.PI * 250 * t + 0.2);
       pts.push([f.px(t), f.py(y)]);
     }
     poly(svg, pts, { stroke: deckAccent(), "stroke-width": 1.3, opacity: 0.9 });
-    txt(svg, f.x0 + 14, f.y1 + 22, "1024 samples · 5 120 Hz · 200 ms", { "font-size": 15, fill: C.ink2 });
+    txt(svg, f.x0 + 14, f.y1 + 22, "1024 samples · 5 120 Hz · 200 ms · the defined record", { "font-size": 15, fill: C.ink2 });
   };
 
   PLOTS["vibration-spec"] = function (svg) {
@@ -2894,20 +2890,12 @@ svg text { font-family: var(--f-mono); }
       yticks: [{ v: 0, l: "0" }, { v: 0.2, l: "0.2" }, { v: 0.4, l: "0.4" }],
       xlabel: "f  [Hz]", ylabel: "A = 2|X[k]|/N  [g]"
     });
-    var xs = [25, 65, 90, 115, 250], ys = [0.30, 0.18, 0.362, 0.15, 0.12];
+    var xs = [25, 65, 90, 115, 250], ys = [0.30, 0.09, 0.36, 0.09, 0.12];
     stems(svg, f, xs, ys, { color: deckAccent(), w: 2.6 });
-    // noise floor
-    var n = prng(3);
-    for (var k = 1; k <= 50; k++) {
-      var fr = k * 5.6;
-      if (fr > 300) break;
-      var yv = 0.012 + 0.008 * Math.abs(n());
-      E("line", { x1: f.px(fr), y1: f.py(0), x2: f.px(fr), y2: f.py(yv), stroke: C.ink3, "stroke-width": 1.2, opacity: 0.7 }, svg);
-    }
-    txt(svg, f.px(90), f.py(0.362) - 12, "0.362 g", { "text-anchor": "middle", "font-size": 15, fill: C.ox, "font-weight": 700 });
+    txt(svg, f.px(90), f.py(0.36) - 12, "0.36 g", { "text-anchor": "middle", "font-size": 15, fill: C.ox, "font-weight": 700 });
     txt(svg, f.px(25), f.py(0.30) - 12, "0.30", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
-    txt(svg, f.px(65), f.py(0.18) - 12, "0.18", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
-    txt(svg, f.px(115), f.py(0.15) - 12, "0.15", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
+    txt(svg, f.px(65), f.py(0.09) - 12, "0.09", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
+    txt(svg, f.px(115), f.py(0.09) - 12, "0.09", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
     txt(svg, f.px(250), f.py(0.12) - 12, "0.12", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
   };
 
@@ -3153,9 +3141,9 @@ svg text { font-family: var(--f-mono); }
       yticks: [{ v: 0, l: "0" }, { v: 0.2, l: "0.2" }, { v: 0.4, l: "0.4" }],
       xlabel: "f  [Hz]", ylabel: "A  [g]"
     });
-    // baseline (grey), current (accent)
-    var base = [[65, 0.012], [90, 0.032], [115, 0.010]];
-    var curr = [[65, 0.18], [90, 0.362], [115, 0.15]];
+    // baseline (grey), current (accent) — from the defined record
+    var base = [[65, 0.012], [90, 0.032], [115, 0.012]];
+    var curr = [[65, 0.09], [90, 0.36], [115, 0.09]];
     base.forEach(function (p) {
       E("line", { x1: f.px(p[0]) - 7, y1: f.py(0), x2: f.px(p[0]) - 7, y2: f.py(p[1]), stroke: C.ink3, "stroke-width": 2.4 }, svg);
       E("circle", { cx: f.px(p[0]) - 7, cy: f.py(p[1]), r: 3.4, fill: C.ink3 }, svg);
@@ -3164,9 +3152,9 @@ svg text { font-family: var(--f-mono); }
       E("line", { x1: f.px(p[0]) + 7, y1: f.py(0), x2: f.px(p[0]) + 7, y2: f.py(p[1]), stroke: deckAccent(), "stroke-width": 2.8 }, svg);
       E("circle", { cx: f.px(p[0]) + 7, cy: f.py(p[1]), r: 4, fill: deckAccent() }, svg);
     });
-    txt(svg, f.px(90) + 16, f.py(0.362), "0.362 g", { "font-size": 16, fill: deckAccent(), "font-weight": 700 });
+    txt(svg, f.px(90) + 16, f.py(0.36), "0.36 g", { "font-size": 16, fill: deckAccent(), "font-weight": 700 });
     txt(svg, f.px(90) - 20, f.py(0.07), "0.032 g baseline", { "text-anchor": "end", "font-size": 15, fill: C.ink2 });
-    txt(svg, f.px(65) + 14, f.py(0.22), "+21 dB at 90 Hz", { "font-size": 15, fill: C.ox, "font-weight": 700 });
+    txt(svg, f.px(65) + 14, f.py(0.22), "+21.0 dB at 90 Hz", { "font-size": 15, fill: C.ox, "font-weight": 700 });
   };
 
   PLOTS["flow8"] = function (svg) {

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>FFT — Instructor Guide</title>
+<style>
+  @page { size: A4; }
+  body { font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; color: #1a1a1a; max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 17pt; border-bottom: 2px solid #123; padding-bottom: 4mm; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; color: #123; border-bottom: 1px solid #9ab; padding-bottom: 1.5mm; margin: 6mm 0 2mm; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #234; margin: 3.5mm 0 1mm; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0 3mm; }
+  th, td { border: 1px solid #9ab; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  .num { text-align: right; white-space: nowrap; }
+  .mono, code { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 8.8pt; }
+  .note { background: #f4f1e8; border-left: 3px solid #b58a2c; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .warn { background: #f8ecec; border-left: 3px solid #a33; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm 5mm; padding: 0; }
+  li { margin: 0.7mm 0; }
+  .pagebreak { page-break-before: always; }
+  .meta { font-size: 9.5pt; color: #444; }
+</style></head>
+<body>
+
+<h1>The Fast Fourier Transform — Instructor Guide</h1>
+<p class="meta">Tanta University · Faculty of Engineering · Electronics &amp; Communications Engineering<br>
+Digital Signal Processing · <b>Lecture 1 of 2</b> · 110 minutes · companion: IFFT lecture (Lecture 2)<br>
+Deck: <span class="mono">FFT_Lecture.html / .pdf</span> (39 slides) · numbers verified by <span class="mono">reproducibility/</span> (8 scripts, all passing).</p>
+
+<h2>1. Position in the course and conventions</h2>
+<p>This is the first of a two-lecture sequence. Conventions are fixed here and reused unchanged in Lecture 2:
+forward <span class="mono">X[k] = Σ x[n] W_N^{kn}</span>, <span class="mono">W_N = e^{−j2π/N}</span>, unscaled forward,
+inverse carries <span class="mono">1/N</span> (engineering convention); circular convolution <span class="mono">⊛_N</span>;
+bin frequencies <span class="mono">f_k = k f_s/N</span>, <span class="mono">Δf = f_s/N = 1/T</span>. One-sided amplitudes:
+<span class="mono">A_k = 2|X[k]|/N</span> for interior bins, <span class="mono">|X[0]|/N</span> at DC. Write the conventions box on the board in the first ten minutes and never deviate.</p>
+
+<h2>2. Learning objectives</h2>
+<ul>
+<li>State the DFT definition and evaluate small DFTs directly; verify Parseval and the inverse by hand.</li>
+<li>Explain bin spacing, negative-frequency folding, and why a 1 kHz sampling rate cannot tell 100 Hz from 900 Hz.</li>
+<li>Derive the radix-2 split from the half-period identity of <span class="mono">W_N</span>, and carry it out at N = 4 and N = 8 with every intermediate value.</li>
+<li>Read a butterfly flow graph; distinguish butterflies, twiddle multiplications, complex additions, and real flops, and quote counts only in matched units.</li>
+<li>Read a one-sided amplitude spectrum; state the assumptions behind the amplitude rule.</li>
+<li>Choose a window by main-lobe width vs sidelobe level; quantify leakage and scalloping for an off-bin tone.</li>
+<li>Test an FFT implementation (direct comparison, round trip, Parseval, synthetic tones) and name what each test can and cannot catch.</li>
+</ul>
+
+<h2>3. The 110-minute schedule</h2>
+<table>
+<tr><th>min</th><th>§</th><th>slides</th><th>content and board work</th></tr>
+<tr><td class="num">0–10</td><td>§0</td><td>1–3</td><td>Frame: the definition costs N², the structure costs N log N. Show the plan table. Write the conventions box.</td></tr>
+<tr><td class="num">10–25</td><td>§1</td><td>4–10</td><td>The vibration record and its spectrum; sampling; the DFT definition; bins and negative frequencies; direct evaluation and Parseval. <b>Board:</b> evaluate X[1] of x = [1,2,3,4] from the definition; check Parseval 30 = 120/4.</td></tr>
+<tr><td class="num">25–35</td><td>§2</td><td>11–13</td><td>Roots of unity: the five facts; orthogonality proof sketched; half-period and quarter-wave symmetry. <b>Board:</b> Σ_k W_N^{k} = 0 by the geometric series.</td></tr>
+<tr><td class="num">35–55</td><td>§3</td><td>14–20</td><td>The radix-2 split and the butterfly; cost of one split; worked N = 4 and N = 8 chains; recap questions. <b>Board:</b> derive X[k] = G[k] + W^k H[k], X[k+N/2] = G[k] − W^k H[k]; then the N = 8 chain.</td></tr>
+<tr><td class="num">55–70</td><td>§4</td><td>21–24</td><td>The general butterfly (rotate, add, subtract); the full N = 8 flow graph; occurrence counts; bit reversal.</td></tr>
+<tr><td class="num">70–78</td><td>§5</td><td>25–26</td><td>Decimation in frequency; the N = 8 DIF graph; what changes and what does not.</td></tr>
+<tr><td class="num">78–90</td><td>§6</td><td>27–29</td><td>Operation counts at N = 8 and N = 1 024; multiplier-free twiddles and textbook variants; complexity N² vs N log₂ N. <b>Board:</b> the count ladder 12 / 10 / 2 / 24 / 120.</td></tr>
+<tr><td class="num">90–102</td><td>§7</td><td>30–33</td><td>Amplitude assumptions; bin spacing vs resolving power; the 27.5 Hz off-bin tone; windows.</td></tr>
+<tr><td class="num">102–108</td><td>§8–§9</td><td>34–35</td><td>Loops, real input, libraries; the verification hierarchy.</td></tr>
+<tr><td class="num">108–110</td><td>—</td><td>36–39</td><td>Point at the exercises and the summary; the appendix is for office hours, not class time.</td></tr>
+</table>
+<p class="small">Exercises (slides 36–37) are best set as written homework; if the class runs early, work exercise 1 on the board.</p>
+
+<h2>4. Board derivations (in order)</h2>
+<h3>4.1 The definition and one row by hand</h3>
+<p><span class="mono">X[k] = Σ_{n=0}^{N−1} x[n] e^{−j2πkn/N}</span>. For <span class="mono">x = [1,2,3,4]</span>:
+<span class="mono">X[1] = 1 + 2(−j) + 3(−j)² + 4(−j)³ = 1 − 2j − 3 + 4j = −2 + 2j</span>. Then <span class="mono">X = [10, −2+2j, −2, −2−2j]</span>.
+Parseval: <span class="mono">Σ|x|² = 30 = (100+8+4+8)/4</span>.</p>
+<h3>4.2 Orthogonality in one line</h3>
+<p><span class="mono">Σ_{n} W_N^{(k−k')n} = N δ[k−k']</span> by the geometric series — this single identity justifies the inversion, the bin selectivity, and the butterfly cancellations.</p>
+<h3>4.3 The radix-2 split</h3>
+<p>Split <span class="mono">x</span> into even <span class="mono">g</span> and odd <span class="mono">h</span>; with <span class="mono">G, H</span> the N/2-point DFTs:
+<span class="mono">X[k] = G[k] + W_N^{k} H[k]</span>, <span class="mono">X[k+N/2] = G[k] − W_N^{k} H[k]</span>, using <span class="mono">W_N^{k+N/2} = −W_N^{k}</span>.
+One split at N = 8: 36 complex products against 64 — the recursion continues to N = 2.</p>
+<h3>4.4 The N = 8 chain</h3>
+<p>x = 1…8: halves g = [1,3,5,7] → G = [16, −4+4j, −4, −4−4j]; h = [2,4,6,8] → H = [20, −4+4j, −4, −4−4j]; then butterflies with twiddles 1, W₈¹ = (1−j)/√2, −j, W₈³: full spectrum <span class="mono">[36, −4−9.657j, −4+4j, −4−1.657j, −4, −4+1.657j, −4−4j, −4+9.657j]</span>. The closed form <span class="mono">X[k] = −4j cot(πk/8) e^{−jπk/8}</span> (k ≠ 0) matches — script-verified.</p>
+
+<h2>5. Per-section teaching notes</h2>
+
+<h3>§0 Orientation (slides 1–3)</h3>
+<p><b>Say:</b> the transform is not a black box: it is N inner products, and the fast algorithm computes the same numbers cheaper. <b>Ask:</b> “Name a transform that preserves energy but is not the DFT” (answer: the unimodular ones; Parseval alone does not identify a code). <b>Misconception:</b> “FFT is an approximation of the DFT.” — it is the same numbers to rounding. <b>Transition:</b> “Before we speed anything up we must be able to compute one bin by hand.”</p>
+
+<h3>§1 The DFT (slides 4–10)</h3>
+<p><b>Use the machine record</b> (the running example of both lectures): 1 024 samples at 5 120 Hz; tones 25/65/90/115/250 Hz with amplitudes 0.30/0.09/0.36/0.09/0.12 g on bins 5/13/18/23/50. Commissioning baseline: 0.032 g at 90 Hz → growth +21.0 dB. The record is defined in <span class="mono">reproducibility/machine_record.py</span>; every figure in the decks is generated from it.
+<b>Ask:</b> “Why can 1 kHz sampling not separate 100 Hz from 900 Hz?” (same bin). <b>Misconceptions:</b> “A bin index is a frequency” (it is k·f_s/N); “bins above N/2 are negative frequencies” (they mirror). <b>Transition:</b> “Everything selective about the DFT comes from one geometric series.”</p>
+
+<h3>§2 Roots of unity (slides 11–13)</h3>
+<p>Derive the five facts on the circle figure; prove orthogonality by the geometric series; keep the sign convention <span class="mono">W_N^{+1} = e^{−j2π/N}</span> explicit — hardware courses conjugate. Quarter-wave facts reduce work at N = 8 to 2 genuinely complex multiplies. <b>Transition:</b> “The half-period fact is the whole algorithm in disguise.”</p>
+
+<h3>§3 The split (slides 14–20)</h3>
+<p>Derive the butterfly live, then the worked chains. Emphasise <b>W⁰ = 1 is not a multiplier</b> and <b>W^{N/4} = −j is a swap</b> — this drives §6. Recap questions on slide 20 are a good two-minute oral check. <b>Misconceptions:</b> “the halves are half the work” (they are cheaper because they are smaller instances); “the split changes the bins” (nothing observable changes — only the cost). <b>Transition:</b> “One handshake — rotate, add, subtract — is all the algorithm ever does.”</p>
+
+<h3>§4 Butterfly and graph (slides 21–24)</h3>
+<p>Walk the N = 8 graph backwards from outputs to inputs; count 12 butterflies, 24 additions, 12 twiddle multiplications of which 10 are multiplier-free and 2 genuinely complex. Bit-reversal: the permutation is an artefact of in-place DIT — nothing mathematical. <b>Ask:</b> “What is the bit-reversed index of 2 in N = 8?” (010 → 010₂ = 2). <b>Transition:</b> “Split the sum instead of the record and you get the mirror algorithm.”</p>
+
+<h3>§5 DIF (slides 25–26)</h3>
+<p>Same butterfly count; output order differs. Do not dwell — one slide of comparison is enough. <b>Transition:</b> “Now let us price the whole thing honestly.”</p>
+
+<h3>§6 Counts (slides 27–29)</h3>
+<p>This is the honesty section. The N = 8 row of the table must come from the graph they just counted. At N = 1 024: 5 120 butterflies; 1 534 multiplier-free twiddles; 3 586 genuinely complex; 10 240 complex additions; 51 200 real flops (model: mult 6, add 2) against 8 386 560 direct. Textbook variants (compound “operation” counts, excluded stages) differ by unit only — never mix them. All figures: <span class="mono">verify_counts.py</span>. <b>Misconception:</b> “the paper's 200× disagrees with the book's 204.8× — one is wrong.” (units and baselines differ). <b>Transition:</b> “Cost is settled; now the physics of reading a spectrum.”</p>
+
+<h3>§7 Reading the spectrum (slides 30–33)</h3>
+<p>Amplitude rule first, assumptions explicit (real input, even N, rectangular window; Hann divides by the coherent gain 0.5). Bin spacing ≠ resolving power: equal amplitudes 2 bins apart are separable; 1 bin apart only with phase luck. The 27.5 Hz tone reads 0.6366 in its peak bin (Dirichlet, −3.92 dB scalloping); the exact bin pair 5/6 reads 0.606 / 0.664 — the negative-frequency image moves them by ≈ 5 % (measured 4.8 % at zero phase). Windows: rect −13.3 dB, Hann −31.5, Hamming −44.1 (periodic; the textbook −42.7 is the symmetric variant), Blackman −58.1; ENBW 1.00 / 1.50 / 1.36 / 1.73; scalloping −3.92 / −1.42 / −1.78 / −1.10 dB. <b>Transition:</b> “One slide on how to run this on a computer without fooling yourself.”</p>
+
+<h3>§8–§9 Implementation and verification (slides 34–35)</h3>
+<p>Three nested loops; real-input packing halves the work; check your library's docs for algorithm and normalisation. Verification hierarchy: a direct DFT comparison catches scaling and indexing errors; the round trip catches inverse bugs but cannot see consistent permutation errors; synthetic tones catch real signal-path errors. <b>Close:</b> point at the summary slide; assign the exercises.</p>
+
+<h2>6. Questions worth asking in class (with expected answers)</h2>
+<ul>
+<li>“Double N at fixed f_s — what changes?” Δf halves, record doubles, direct cost ×4.</li>
+<li>“Which single term of the wrap is the odd one?” The first output index holds the wrapped tail.</li>
+<li>“A paper claims DIF ‘saves 20%’ — your first question?” What is counted, and where is the permutation done?</li>
+<li>“Why are there N/2 + 1 bins for real input?” Hermitian symmetry: only the lower half is independent.</li>
+</ul>
+
+<h2>7. Expected misconceptions (checklist)</h2>
+<ul>
+<li>FFT ≠ approximate DFT. · Bin index ≠ frequency. · Aliasing is time-domain folding, not “noise”.</li>
+<li>W⁰ and W^{N/4} are free. · Butterfly = one multiply + two adds, count each unit once.</li>
+<li>1/N lives on the inverse (engineering convention) — and the one-sided amplitude rule is a separate assumption.</li>
+<li>Amplitude without window coherent gain is wrong for Hann. · Zero padding interpolates the display, not the resolution.</li>
+</ul>
+
+<h2>8. What is verified, what is open</h2>
+<p>Everything numeric in the deck is script-verified in <span class="mono">reproducibility/</span> (run <span class="mono">python3 run_all.py</span> — 8 scripts). Open items (phase-dependent resolution rules of thumb; split-radix formula generality beyond checked sizes; exact rounding-error growth with N) live on the appendix slide and in <i>DSP_Technical_Verification_and_References.pdf</i>. Do not present any flagged claim as verified.</p>
+
+</body></html>

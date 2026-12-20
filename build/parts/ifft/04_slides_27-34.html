@@ -1,0 +1,390 @@
+<!-- ==================== IFFT SLIDES 27–34 ==================== -->
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§8</span> Block processing</div>
+      <h2 class="s-title">Overlap-add and overlap-save</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Worked example</div>
+            <div class="kv">
+              <div class="r"><div class="k">x</div><div class="v">[1, 2, 3, 4, 5, 6, 7]</div></div>
+              <div class="r"><div class="k">h</div><div class="v">[1, 1], &nbsp; linear result [1, 3, 5, 7, 9, 11, 13, 7]</div></div>
+            </div>
+            <div class="h3" style="margin-top:12px">Overlap-add · blocks of L = 4, N = 5</div>
+            <div class="kv">
+              <div class="r"><div class="k">block 0</div><div class="v">[1, 2, 3, 4] ⊛ [1, 1, 0, 0, 0] = [1, 3, 5, 7, 4]</div></div>
+              <div class="r"><div class="k">block 1</div><div class="v">[5, 6, 7, 0] ⊛ h = [5, 11, 13, 7, 0]</div></div>
+              <div class="r"><div class="k">add the tails</div><div class="v">positions 4–7: 4 + 5 = 9, 11, 13, 7 ✓</div></div>
+            </div>
+            <div class="h3" style="margin-top:12px">Overlap-save · blocks of N = 4, wrap the previous input</div>
+            <div class="kv">
+              <div class="r"><div class="k">block 0</div><div class="v">[0, 1, 2, 3] → keep [3, 5] (index 0 is wrapped)</div></div>
+              <div class="r"><div class="k">block 1</div><div class="v">[4, 5, 6, 7] → keep [9, 11, 13]</div></div>
+              <div class="r"><div class="k">block 2</div><div class="v">[7, 0, 0, 0] → keep [7]</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">The arrangement, not the arithmetic</div>
+            <table class="tbl compact">
+              <tr><th></th><th>overlap-add</th><th>overlap-save</th></tr>
+              <tr><td>input blocks</td><td>disjoint, zero-padded</td><td>overlap by M − 1</td></tr>
+              <tr><td>inverse length</td><td>L + M − 1 per block</td><td>N per block</td></tr>
+              <tr><td>output</td><td>sum the tails</td><td>discard the wrapped head</td></tr>
+              <tr><td>cost</td><td colspan="2">identical: one N-point FFT, N products, one inverse per block</td></tr>
+            </table>
+            <p class="small" style="margin-top:10px">Both give the linear convolution of the whole record. The inverse's job per block is always the same: build N time samples from N coefficients.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Which samples does overlap-save discard, and why?</div>
+            <div class="a"><b>A.</b> The first M − 1 of each block: those outputs were corrupted by the wrapped input. Keeping only the valid tail yields the exact linear convolution.</div>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“Overlap-add needs a smaller FFT.” Both need the same N ≥ L + M − 1. The difference is bookkeeping — and the inverse scale, which stays 1/N in both.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §8 Block Processing</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min of 13. Walk BOTH worked examples on the board — the numbers are small and exact. In overlap-add the tail-adding step is where students lose the last samples; in overlap-save the wrapped first output (value 1 in block 0) is the one to discard. Point at the cost row: same N, same three transforms — the algorithms differ only in where the pieces go. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§8</span> Costs &amp; latency</div>
+      <h2 class="s-title">Cost of block convolution in the frequency domain</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <table class="tbl reveal">
+            <tr><th>per block of L = 1 536 samples (h: 512 taps @ 48 kHz)</th><th>real mults</th></tr>
+            <tr><td>direct convolution</td><td class="num mono">L·M = 786 432</td></tr>
+            <tr><td>FFT of the block</td><td class="num mono">2.5 N log₂N = 56 320</td></tr>
+            <tr><td>spectrum product</td><td class="num mono">4N = 8 192</td></tr>
+            <tr><td>inverse + scaling</td><td class="num mono">56 320 + 4 096</td></tr>
+            <tr><td><strong>frequency-domain total</strong></td><td class="num mono"><strong>124 928</strong></td></tr>
+            <tr><td><strong>ratio</strong></td><td class="num mono"><strong>6.3×</strong></td></tr>
+            <tr><td>per block of L = 32 (small block)</td><td class="num mono">16 384 direct vs 57 344 freq — direct wins 3.5×</td></tr>
+          </table>
+          <div class="card ok reveal">
+            <div class="h3">Latency — corrected</div>
+            <ul class="clean">
+              <li>Latency ≈ <strong>the block duration + the filter’s own span</strong> (M samples here): 32 ms + 10.7 ms at 48 kHz, not just 32 ms.</li>
+              <li>Required FFT length: <span class="m">N \ge L + M - 1 = 2 047</span> → 2 048-point. Forgetting the −1 gives the old 1 024-point shortcut — and aliasing.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Where the crossover sits</div>
+            <p class="small">At L = 1 536 the transforms amortise and the FFT route is 6.3× cheaper. At L = 32 the same 512-tap filter costs N = 1 024 transforms that do not amortise: direct filtering is 3.5× cheaper. The crossover sits near L ≈ 250 samples per block; constant factors (precomputed twiddles, 1/N folded into H, library planning) move it only slightly. All figures script-verified (reproducibility/verify_convolution.py).</p>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“N ≥ L + M suffices.” It is L + M − 1; a ≥ L + M habit wastes half the block.</li>
+              <li>“Latency is just the block length.” The filter's own delay adds.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Your streaming equaliser echoes 32 ms late per block. Is that the FFT?</div>
+            <div class="a"><b>A.</b> It is the block duration (collecting 32 ms of audio) plus the filter span (512 samples ≈ 10.7 ms). The transform itself adds microseconds.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §8 Block Processing</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. The arithmetic at L = 1536, M = 512, N = 2048: one transform 2.5·N·log₂N = 56 320 real mults, spectrum product 4N = 8 192, scaling 2N = 4 096; the route costs 56 320 + 8 192 + 56 320 + 4 096 = 124 928 against direct 786 432 — 6.3×. At L = 32 (N = 1024) the same route costs 57 344 against direct 16 384 — direct wins about 3.5×; the crossover is near L ≈ 250. Both rows are script-verified in reproducibility/verify_convolution.py. Latency: the filter span is part of the delay — 32 ms block + 10.7 ms span at 48 kHz. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§9</span> OFDM</div>
+      <h2 class="s-title">The inverse transform as a transmitter</h2>
+    </div>
+    <div class="s-body">
+      <div class="chain reveal">
+        <div class="step"><div class="t">bits</div><div class="d">mapping</div></div>
+        <div class="arr">→</div>
+        <div class="step hot"><div class="t">IFFT</div><div class="d">N carriers → one symbol</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">+ CP</div><div class="d">copy the tail</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">channel</div><div class="d">multipath</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">− CP</div><div class="d">discard</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">FFT</div><div class="d">analysis</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">÷ H[k]</div><div class="d">one-tap equaliser</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">bits</div><div class="d">decisions</div></div>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The synthesis step</div>
+            <p class="small">Map bits to complex constellation points <span class="m">X[k]</span> — one per carrier. The transmitter emits the time record <span class="m">x = \operatorname{IFFT}\{X\}</span>: N carriers synthesised in one operation. The receiver's FFT undoes it, and the channel becomes N independent sub-channels.</p>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Why the cyclic prefix — the payoff of §7</div>
+            <ul class="clean">
+              <li>A multipath channel is a convolution; in frequency, <span class="m">Y[k] = H[k] X[k]</span> — but only <em>circularly</em>.</li>
+              <li>Copying the last N<sub>CP</sub> samples onto the front makes the channel <strong>look circular</strong> — exactly the wrap the theorem predicts.</li>
+              <li>Then equalisation is one complex divide per bin: <span class="m">\hat{X}[k] = Y[k]/H[k]</span>.</li>
+              <li>The CP must exceed the channel's delay spread; it costs power and bandwidth.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card warn reveal">
+            <div class="h3">The constraint</div>
+            <ul class="clean">
+              <li><strong>Hermitian inputs give real outputs</strong> — for baseband transmission over a real medium, the constellation must respect the pairing (§5), or you transmit an analytic signal.</li>
+              <li>Power depends on N under the engineering scale (§3): per-sample power <span class="m">\sum|X|^{2}/N^{2}</span> — OFDM defines its scaling by convention.</li>
+              <li><strong>PAPR:</strong> a sum of N random phases can peak N times the mean power. </li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“OFDM uses a different transform.” It uses exactly this one — the inverse at the transmitter, the forward at the receiver.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why does the CP turn linear convolution into circular convolution?</div>
+            <div class="a"><b>A.</b> The tail copy makes every output within the symbol depend only on samples of the current (periodic) symbol — the linear convolution of the extended symbol equals the circular convolution of the symbol, at the kept indices.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §9 OFDM</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min of 11. The chain diagram is the whole system — walk it once with the worked example of the next slide in hand. The CP explanation is the intellectual payoff of §7: the wrap is a bug for filters and a feature for OFDM. The equaliser's one divide per bin is what makes multipath affordable. Keep the PAPR flag visible; do not quote dB figures as established. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§9</span> OFDM worked example</div>
+      <h2 class="s-title">Worked example: N = 4 OFDM through one channel tap</h2>
+      <div class="s-sub">Engineering scale: IFFT carries 1/4. Every number below is exact in quarters and halves.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Transmitter</div>
+            <div class="kv">
+              <div class="r"><div class="k">constellation</div><div class="v">X = [1, −1, 1, 1] (BPSK on 4 carriers)</div></div>
+              <div class="r"><div class="k">IFFT</div><div class="v">x = [0.5, −0.5j, 0.5, 0.5j]</div></div>
+              <div class="r"><div class="k">+ CP (2)</div><div class="v">s = [0.5, 0.5j, 0.5, −0.5j, 0.5, 0.5j] — the last two samples of x copied to the front</div></div>
+            </div>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Receiver</div>
+            <div class="kv">
+              <div class="r"><div class="k">− CP</div><div class="v">r = [0.25, −0.25j, 0.75, 0.75j] = x \circledast_4 h</div></div>
+              <div class="r"><div class="k">FFT</div><div class="v">Y = [1+0.5j, −1.5, 1−0.5j, 0.5] = H ⊙ X with H = [1+0.5j, 1.5, 1−0.5j, 0.5]</div></div>
+              <div class="r"><div class="k">÷ H[k]</div><div class="v"><strong>X̂ = [1, −1, 1, 1] ✓</strong> — constellation recovered</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="ofdm-stems" width="820" height="340"></svg></div>
+            <figcaption><b>Figure 9</b> The transmitted symbol: |x| = 0.5 at every sample (PAPR = 1 for this constellation — random phases would not behave this well).</figcaption>
+          </figure>
+          <div class="card accent reveal">
+            <div class="h3">Channel &amp; equalisation</div>
+            <div class="mb tight">h = [1,\; 0.5j], \quad H[k] = 1 + 0.5j\, W_4^{-k} = 1 + 0.5j\, j^{k}</div>
+            <p class="small">One complex tap per bin: y[n] = x ⊛ h followed by a 4-point FFT collapses the multipath into N independent equations.</p>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Scaling note</div>
+            <p class="small">Per-sample power here is <span class="m">\sum|X|^{2}/N^{2} = 4/16 = 0.25</span>. If you expected 1, you are thinking in unitary scale (§3).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §9 OFDM</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Do the transmitter on the board first: x = IFFT(X) = [0.5, −0.5j, 0.5, 0.5j] (every term shown in §2). The prefix copies x[2], x[3] to the front: s = [0.5, 0.5j | 0.5, −0.5j, 0.5, 0.5j]. The channel h = [1, 0.5j] gives H = [1+0.5j, 1.5, 1−0.5j, 0.5]; Y = X∘H = [1+0.5j, −1.5, 1−0.5j, 0.5] and r = x ⊛₄ h = [0.25, −0.25j, 0.75, 0.75j]. Dividing by H recovers X exactly. All figures script-verified (reproducibility/verify_ofdm.py). -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§9</span> Parameters &amp; reality</div>
+      <h2 class="s-title">OFDM numerology and the costs of synthesis</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card warn reveal">
+            <div class="h3">LTE parameters — derived from TS 36.211 numerology </div>
+            <div class="kv">
+              <div class="r"><div class="k">symbol</div><div class="v">66.67 µs (normal CP) — 1/15 kHz</div></div>
+              <div class="r"><div class="k">sample clock</div><div class="v">30.72 MHz = 2 048 × 15 kHz</div></div>
+              <div class="r"><div class="k">sample period</div><div class="v">32.55 ns</div></div>
+              <div class="r"><div class="k">normal CP</div><div class="v">4.6875 µs (first symbol; 5.208 µs for the long CP)</div></div>
+              <div class="r"><div class="k">IFFT</div><div class="v">2 048 points, one per symbol — <strong>confirm against the standard before quoting</strong></div></div>
+            </div>
+            <p class="small" style="margin-top:8px">The derivations are arithmetic from 15 kHz subcarrier spacing and 2 048-point transforms; the exact symbol structure must be checked against the specification document. (D6)</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">PAPR and the transmitter chain</div>
+            <ul class="clean">
+              <li>Peak-to-average power ratio grows with N — random phases can align at one sample.</li>
+              <li>Clipping and crest-factor reduction distort constellation points; the equaliser does not fix self-distortion.</li>
+              <li>The CP costs power and bandwidth; its length trades overhead against the channel's delay spread.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“The CP is a guard interval that does nothing.” It is the condition for one-tap equalisation.</li>
+              <li>“More carriers is always better.” More carriers, more PAPR, more sensitivity to frequency offset.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why does a frequency offset hurt OFDM more than a single-carrier link?</div>
+            <div class="a"><b>A.</b> It rotates carriers into each other — inter-carrier interference — because the carriers are orthogonal only at exactly their nominal frequencies (the same orthogonality as §0's refresher).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §9 OFDM</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Present the LTE row as an exercise in sourcing: the numbers follow from the numerology, but the standard is the authority; the flag says we have not verified against TS 36.211 directly. If asked about 5G NR: same structure, scalable numerology — same derivations at 15/30/60 kHz spacing. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§10</span> Exercises</div>
+      <h2 class="s-title">Problems 1–6 · derivation and reconstruction</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="qbox reveal">
+            <div class="q">1 · Re-derive the inverse in three lines.</div>
+            <div class="a"><b>A.</b> Substitute X[k] into <span class="m">\sum_k X[k] W_N^{-kn}</span>, swap the sums, evaluate the geometric series: N·δ, hence divide by N.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">2 · Invert [10, −2+2j, −2, −2−2j] by hand (show all rows).</div>
+            <div class="a"><b>A.</b> [1, 2, 3, 4]. Row sums 4, 8, 12, 16, divided by 4; imaginary parts cancel pairwise.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">3 · Zero bin 5 of a real 1 024-point spectrum; the output is complex. Two fixes?</div>
+            <div class="a"><b>A.</b> (a) Also zero bin 1 019 to restore Hermitian symmetry; (b) keep the complex output deliberately as a one-sided spectrum — or take the real part and accept half the tone removed.</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="qbox reveal">
+            <div class="q">4 · Compute the inverse with a forward FFT only.</div>
+            <div class="a"><b>A.</b> <span class="m">x = \overline{\operatorname{FFT}(\overline{X})}/N</span>. For real x the outer conjugation is optional.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">5 · Prove: x real ⇔ X Hermitian. Which two bins of an even-N spectrum must be real?</div>
+            <div class="a"><b>A.</b> Forward: conjugation passes inside the sum. Backward: substitute <span class="m">X[k]^{*} = X[N-k]</span> and reindex. X[0] and X[N/2] are unpaired, hence real.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">6 · A tone of amplitude 1 sits exactly on bin k₀ of a 1 024-point record. What is |X[k₀]| in each convention, and the one-sided rule?</div>
+            <div class="a"><b>A.</b> Engineering 512 (rule <span class="m">A = 2|X|/N</span>); unitary 16; forward-scaled 0.5. The amplitude rule changes with the scale.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §10 Assessment</span><span class="pn"></span></div>
+  <!-- NOTES: 6–8 min in class, or set as the written homework. Grading standard: problem 2 requires the full table; problem 5 requires both directions of the iff; problem 6 tests whether §3 stuck (the rule travels with the convention). All answers match the script-verified table in the appendix. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§10</span> Exercises</div>
+      <h2 class="s-title">Problems 7–11 · convolution, blocks and OFDM</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="qbox reveal">
+            <div class="q">7 · [1, 2, 3, 4] ⊛ [1, −1]: write both the linear and the circular N = 4 results.</div>
+            <div class="a"><b>A.</b> Linear: [1, 1, 1, 1, −4]. Circular: [−3, 1, 1, 1] — the −4 wraps to n = 0. With N = 5 the two agree.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">8 · x is 1 536 samples, h is 512. Which N and why?</div>
+            <div class="a"><b>A.</b> 2 048 ≥ 1 536 + 512 − 1 = 2 047. Smaller N wraps output samples onto the front — time aliasing.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">9 · Walk x = [1, 2, 3, 4, 5, 6, 7] and h = [1, 1] through overlap-add.</div>
+            <div class="a"><b>A.</b> Blocks [1,2,3,4] and [5,6,7,0]; block outputs [1,3,5,7,4] and [5,11,13,7,0]; tails add at positions 4–7 → [1,3,5,7,9,11,13,7].</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="qbox reveal">
+            <div class="q">10 · OFDM, N = 4: X = [1, −1, 1, 1], channel h = [1, 0.5j]. Find x, the transmitted symbol with CP = 2, and the equalised output.</div>
+            <div class="a"><b>A.</b> x = [0.5, −0.5j, 0.5, 0.5j]; with CP = 2: s = [0.5, 0.5j, 0.5, −0.5j, 0.5, 0.5j]; H = [1+0.5j, 1.5, 1−0.5j, 0.5]; Y = H ⊙ X = [1+0.5j, −1.5, 1−0.5j, 0.5]; dividing recovers X = [1, −1, 1, 1].</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">11 · An 8 000 Hz record is filtered with a 2 048-point block FFT. What Δf does the grid give, and which bin holds 5 000 Hz?</div>
+            <div class="a"><b>A.</b> Δf = f<sub>s</sub>/N = 3.90625 Hz; 5 000 Hz falls in bin round(5 000/3.90625) = 1 280. (For one-sided display: bin 1 280 of 1 025.)</div>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Standards</div>
+            <p class="small">Full-credit answers match the script-verified table in the appendix. Partial credit for correct procedure with arithmetic slips — but not for scale errors (§3's four symptoms).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §10 Assessment</span><span class="pn"></span></div>
+  <!-- NOTES: 6–8 min. Problem 10 is the lecture in one problem — synthesis, CP, circular channel, equalisation. Problem 11's numbers are the machine record's sampling story (Δf 3.90625 Hz from the audit's worked case); the bin arithmetic is exact: 5000/3.90625 = 1280. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§11</span> Verification ledger</div>
+      <h2 class="s-title">Appendix: verification status</h2>
+    </div>
+    <div class="s-body">
+      <table class="tbl compact reveal">
+        <tr><th>claim or number</th><th>status</th><th>where</th></tr>
+        <tr><td>Inverse formula + 1/N · FF<sup>H</sup> = NI · conjugate trick · Hermitian ⇔ real · circ. conv. theorem</td><td>derived</td><td>§2–§7</td></tr>
+        <tr><td>Inverse of [10, −2+2j, −2, −2−2j] = [1, 2, 3, 4] · trick Y = [4, 8, 12, 16]</td><td>script-verified</td><td>§2, §4</td></tr>
+        <tr><td>Broken symmetry y = [1.5−0.5j, …]; pair-zero [2,3,2,3]; shift [4,1,2,3]</td><td>script-verified</td><td>§5–§6</td></tr>
+        <tr><td>Convolution [−3,1,1,1] vs [1,1,1,1,−4]; OLA [1,3,5,7,9,11,13,7]</td><td>script-verified</td><td>§7–§8</td></tr>
+        <tr><td>OFDM N = 4 end to end (x, CP, Y, H, X̂)</td><td>script-verified</td><td>§9</td></tr>
+        <tr><td>Normalisation 512/16/0.5 at N = 1 024 · 60.2 dB / 30.1 dB</td><td>arithmetic</td><td>§3</td></tr>
+        <tr><td>Real-flop overhead 4 % (2 048/51 200) — old 40/45 % wrong</td><td>arithmetic</td><td>§4</td></tr>
+        <tr><td>Costs 786 432 vs 124 928 (6.3×); small-block case: direct wins for L = 32; latency + 512-tap span</td><td>script-verified</td><td>§8</td></tr>
+        <tr><td>Zero-padding interpolation (factor 4) &amp; Nyquist split</td><td>script-verified</td><td>§6</td></tr>
+        <tr><td>Hard-mask ringing on transients</td><td>⚑ B4</td><td>§7</td></tr>
+        <tr><td>LTE 66.67 µs / 30.72 MHz / 32.55 ns / 4.6875 µs / 5.208 µs</td><td>⚑ Tier E — check TS 36.211</td><td>§9</td></tr>
+        <tr><td>PAPR 8–10 dB typical · round-trip error ≈ 1e−15 (order only)</td><td>⚑ unsourced</td><td>§3, §9</td></tr>
+      </table>
+      <div class="cols" style="margin-top:6px">
+        <div class="col"><div class="card ok reveal"><div class="h3">Do this</div><p class="small">Reproduce §2's table by hand; write one assertion for Parseval and one for the round trip; edit a spectrum in pairs.</p></div></div>
+        <div class="col"><div class="card reveal"><div class="h3">Read next</div><p class="small">Oppenheim &amp; Schafer §8; Proakis &amp; Manolakis Ch. 6; NumPy/MATLAB docs on <span class="mono">norm</span>; 3GPP TS 36.211.</p></div></div>
+        <div class="col"><div class="card warn reveal"><div class="h3">Say this</div><p class="small">“Derived, script-verified, or flagged.” Never: “verified” without the evidence.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §11 Ledger</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Close by reading the ledger's three groups aloud — this is the professional habit the lecture sells. Every flagged item keeps its flag; none of them is claimed as verified. The 'do this' column is the minimum homework: the hand table, the two assertions, one pair edit. Point out the companion lecture's ledger has the same structure: the two decks share a notation and an honesty policy. -->
+</section>

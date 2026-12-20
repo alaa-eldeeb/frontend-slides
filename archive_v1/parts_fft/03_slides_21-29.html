@@ -1,0 +1,387 @@
+<!-- ==================== FFT SLIDES 21–29 ==================== -->
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§4</span> The butterfly</div>
+      <h2 class="s-title">One handshake: rotate, add, subtract</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="h3">The DIT butterfly</div>
+            <div class="mb">y_0 = a + W\cdot b, \qquad y_1 = a - W\cdot b</div>
+            <p class="small center dim">The twiddle multiplies the odd-branch input b <strong>before</strong> the add and subtract — exactly what X[k] = G[k] + W<sup>k</sup>H[k] states.</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Geometry</div>
+            <p class="small">W rotates b without changing its length. The outputs <span class="m">a + Wb</span> and <span class="m">a - Wb</span> are the two diagonals of the parallelogram on <span class="m">a</span> and <span class="m">Wb</span>. A butterfly is a rotation followed by a sum — not two arbitrary combinations.</p>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">Twiddle placement — corrected ⚑</div>
+            <p class="small"><strong>DIT: the twiddle multiplies the odd-branch input before the add/subtract. DIF: it multiplies the difference after.</strong> An earlier table had this backwards (audit F1). The placement decides where the permutation goes (§5).</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">What a general butterfly costs</div>
+            <table class="tbl">
+              <tr><th>operation</th><th class="num">count</th></tr>
+              <tr><td>complex multiplication</td><td class="num">1</td></tr>
+              <tr><td>complex additions</td><td class="num">2</td></tr>
+              <tr><td>real ops (4 mult + 2 add) + 4 add</td><td class="num">≈ 10</td></tr>
+              <tr><td>twiddle = ±1 or ±j</td><td class="num">4 real adds only</td></tr>
+              <tr><td>reads / writes, in place</td><td class="num">2 / 2</td></tr>
+            </table>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">How many butterflies?</div>
+            <div class="mb tight">\log_2 N \text{ stages} \;\times\; \frac{N}{2} \text{ per stage} \;=\; \frac{N}{2}\log_2 N</div>
+            <p class="small">At N = 8: 12 butterflies. At N = 1 024: 10 × 512 = 5 120. The count is per butterfly occurrence, not per unique twiddle (§6 keeps the units apart).</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Butterflies for N = 1 024?</div>
+            <div class="a"><b>A.</b> (1024/2)·10 = 5 120. Note 10 240 is the complex-<em>addition</em> count — a different unit (audit F3).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §4 Butterfly &amp; Graph</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Draw the parallelogram: a and Wb as sides, a+Wb and a−Wb as diagonals — the picture makes the ± pair obvious. State the twiddle placement TWICE and point at the audit flag: an earlier deck's table put the twiddle after the sum in DIT (defect F1); the equation X[k] = G[k] + W^k H[k] proves placement before. Cost model: name the unit! ~10 real ops per general butterfly is the model used in §6; trivial twiddles cost 4. The 5120-vs-10240 trap is worth a laugh — additions are twice the butterfly count. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§4</span> The flow graph</div>
+      <h2 class="s-title">The complete N = 8 decimation-in-time graph</h2>
+      <div class="s-sub">12 butterflies · 3 stages · one array of eight complex words · input bit-reversed, output natural.</div>
+    </div>
+    <div class="s-body">
+      <figure class="fig reveal" style="flex:1 1 auto">
+        <div class="plot-wrap"><svg data-plot="flow8" data-mode="dit" width="1440" height="600"></svg></div>
+        <figcaption><b>Figure 7</b> The twiddle multiplies the lower input before the add and subtract (DIT). Stage 1 needs no multiplies at all; stage 2 needs only ±j; the first genuinely complex multiply appears in stage 3.</figcaption>
+      </figure>
+      <div class="row reveal" style="flex:0 0 auto">
+        <div class="chip">stage 1 · 4 butterflies · twiddles 1,1,1,1</div>
+        <div class="chip">stage 2 · twiddles 1, −j, 1, −j</div>
+        <div class="chip">stage 3 · twiddles 1, W₈¹, W₈² = −j, W₈³</div>
+        <div class="chip ox">only 2 genuinely complex multiplies in the whole graph</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §4 Butterfly &amp; Graph</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Walk the graph left to right, one stage at a time. Rows are positions: the input labels are bit-reversed (x[0],x[4],x[2],x[6],x[1],x[5],x[3],x[7]) and outputs land in natural order. Point at each stage's twiddle row: stage 1 pure addition, stage 2 swap-and-sign (−j), stage 3 the first real multiplies W₈¹ and W₈³. "Counting all butterflies as equal overstates cost" — that nuance returns in §6 (120/60/56 at N=8). If the class looks lost, re-draw ONE butterfly on the board beside the boxed equations from §3 and say: the whole graph is just that box, tiled. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§4</span> Counting by occurrence</div>
+      <h2 class="s-title">Twelve butterflies, four unique twiddles</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Occurrence count, N = 8</div>
+            <table class="tbl">
+              <tr><th>stage</th><th class="num">butterflies</th><th>twiddle occurrences, top to bottom</th></tr>
+              <tr><td>1 · 2-point</td><td class="num">4</td><td class="mono-cell">1, 1, 1, 1</td></tr>
+              <tr><td>2 · 4-point</td><td class="num">4</td><td class="mono-cell">1, −j, 1, −j</td></tr>
+              <tr><td>3 · 8-point</td><td class="num">4</td><td class="mono-cell">1, W₈¹, W₈² = −j, W₈³</td></tr>
+              <tr><td><strong>total</strong></td><td class="num"><strong>12</strong></td><td class="mono-cell"><strong>7 × 1, &nbsp; 3 × (−j), &nbsp; 2 nontrivial</strong></td></tr>
+            </table>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">Occurrence ≠ unique</div>
+            <p class="small">The <em>unique</em> twiddle values appearing are four: 1, −j, W₈¹, W₈³. For the nontrivial ones, occurrence count and unique count coincide (2 and 2) — easy to confuse. Also: W₈² and W₄¹ are the same number, −j.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">The general nontrivial count</div>
+            <div class="mb tight">\frac{N}{2}(\log_2 N - 3) + 2</div>
+            <p class="small">Checked by hand at N = 4 (0), N = 8 (2), N = 16 (10). <span class="flag">⚑ formula from the old deck — verify generally</span></p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">N = 4 pipeline, every value</div>
+            <div class="kv">
+              <div class="r"><div class="k">input</div><div class="v">x = [1,2,3,4] → bit-reversed [1,3,2,4]</div></div>
+              <div class="r"><div class="k">stage 1</div><div class="v">[4, −2, 6, −2] — sums and differences, no multiplies</div></div>
+              <div class="r"><div class="k">stage 2</div><div class="v">X = [10, −2+2j, −2, −2−2j] — twiddles 1 and −j</div></div>
+            </div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · What is the bit-reversed index of 3 at N = 8?</div>
+            <div class="a"><b>A.</b> 011 → 110 = 6. Reverse the bits; that is the whole permutation (next slide).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §4 Butterfly &amp; Graph</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Make the class tally along: 4 ones + 2 ones + 1 one = 7; −j appears twice in stage 2 and once in stage 3 = 3; nontrivial = W₈¹, W₈³ only = 2. Then the distinction: FOUR unique values, of which two are nontrivial. Real-flop consequence (§6): 120 uniform → 60 trivial-removed → 56 exploiting 1/√2. The N=4 pipeline is the warm-up example re-run through the graph machinery — same numbers, now with labels "bit-reversed input". Keep the flag honest: the (N/2)(log₂N−3)+2 formula is hand-checked at three sizes only. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§4</span> In-place &amp; bit reversal</div>
+      <h2 class="s-title">Addressing, not arithmetic</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Bit reversal</div>
+            <p class="small">Splitting by parity, then by parity again, sorts samples by their binary indices read backwards. For N = 8:</p>
+            <div class="mb tight">0,\; 4,\; 2,\; 6,\; 1,\; 5,\; 3,\; 7</div>
+            <p class="small">The rule: write the index in k bits, reverse the bit order, read it back — 001 → 100 = 4, 011 → 110 = 6.</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Why it appears</div>
+            <ul class="clean">
+              <li>Stage 1 consumes pairs 1 apart in bit-reversed order; stage 2 pairs 2 apart; stage 3 pairs 4 apart.</li>
+              <li>The recursion never needs to be written: the permutation is known in advance, so the stages run in three nested loops (§8).</li>
+              <li>It is a wire shuffle in an FPGA and a table lookup on a processor — <strong>free if the memory map cooperates, expensive if not</strong>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">In-place: what it says</div>
+            <ul class="clean">
+              <li>Each butterfly reads two words and overwrites the same two. Storage is N complex words + the twiddle table, whatever N is.</li>
+              <li>Copy the record first if x is needed later — the overwrite is destructive. <span class="flag">⚑ corrected: copy, don't panic</span></li>
+              <li>DIT in place: <strong>bit-reversed in, natural out</strong>. DIF is the mirror (§5).</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“Bit reversal is arithmetic.” It is addressing.</li>
+              <li>“In-place means no permutation is needed.” The permutation still happens — it is the <em>order of access</em>.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Where does the permutation go in in-place DIT? And in DIF?</div>
+            <div class="a"><b>A.</b> DIT: the input. DIF: the output. Streaming systems pick whichever end they can afford to permute — usually the output, because samples arrive in order.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §4 Butterfly &amp; Graph</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Write 3 in binary (011) and reverse it (110 = 6) on the board — the whole trick in one gesture. The bit-reversal attribution note: the reviewer maps flow graphs/bit reversal to RES.6-008 lecture 19 while the handoff disagrees — until confirmed on the pages, do not attribute it to a lecture number (flag #8 of the checklist). The "copy first" note replaces an older claim that in-place overwrites are "unrecoverable" — they are recoverable if you copy first. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§5</span> Decimation in frequency</div>
+      <h2 class="s-title">The mirror algorithm — split the sum, not the record</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Derivation</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">X[k] = \sum_{n&lt;N/2} x[n]W_N^{kn} + \sum_{n&lt;N/2} x[n+\tfrac{N}{2}] W_N^{k(n+N/2)}</span><span class="dnote">split the sum's range</span></div>
+              <div class="drow"><span class="m">W_N^{kN/2} = (-1)^{k}</span><span class="dnote">half-period, in the other direction</span></div>
+              <div class="drow"><span class="m">X[k] = \sum_{n&lt;N/2} \big(x[n] + (-1)^{k} x[n+\tfrac{N}{2}]\big) W_N^{kn}</span><span class="dnote">merge</span></div>
+            </div>
+          </div>
+          <div class="eq-plate reveal">
+            <div class="mb tight">X[2r] = \operatorname{DFT}_{N/2}\{ x[n] + x[n+\tfrac{N}{2}] \}</div>
+            <div class="mb tight">X[2r+1] = \operatorname{DFT}_{N/2}\{ (x[n] - x[n+\tfrac{N}{2}])\, W_N^{n} \}</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card warn reveal">
+            <div class="h3">Twiddle placement — corrected ⚑</div>
+            <p class="small"><strong>In DIF the twiddle multiplies the difference after the add and subtract;</strong> in DIT it multiplies the input before them. An earlier deck reversed both statements (audit F1).</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">What changes, what doesn't</div>
+            <ul class="clean">
+              <li>DIF is DIT with the arrows reversed — flow-graph transposition.</li>
+              <li>Identical butterfly counts: <span class="m">\frac{N}{2}\log_2 N</span> complex multiplies, <span class="m">N\log_2 N</span> complex additions (OSB convention).</li>
+              <li>In-place DIF: natural in, bit-reversed out.</li>
+              <li>Autosort variants exist; where the permutation is cheapest is an implementation matter, not a mathematical advantage.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“DIF is faster.” It has the same arithmetic. The choice is plumbing: where does the data arrive, where can the permutation hide?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §5 DIF</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min of 9. Derive on the board: split at N/2, use W^{kN/2} = (−1)^k, read off even and odd outputs. The even outputs are the transform of the SUM; the odd outputs of the TWIDDLED DIFFERENCE — the twiddle sits after the subtract in DIF. Contrast physically: DIT asks for shuffled input; DIF accepts a stream as it arrives, which is why receivers like it. Do NOT say "DIF is faster". Sources: RES.6-008 lecture 19 per the reviewer (to confirm), C2 6.341 lecture 19, OSB Figs 9.10/9.20 for transposition. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§5</span> DIT vs DIF</div>
+      <h2 class="s-title">The N = 8 DIF graph — natural in, bit-reversed out</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="flow8" data-mode="dif" width="1440" height="580"></svg></div>
+          <figcaption><b>Figure 8</b> The mirror of Figure 7: same twelve butterflies, twiddles applied to the difference after the add and subtract. Compare the two figures edge by edge.</figcaption>
+        </figure>
+        <div class="col">
+          <table class="tbl compact reveal">
+            <tr><th>question</th><th>DIT</th><th>DIF</th></tr>
+            <tr><td>what is split</td><td>the input</td><td>the output</td></tr>
+            <tr><td>twiddle multiplies</td><td>odd input, before ±</td><td>difference, after ±</td></tr>
+            <tr><td>input order</td><td>bit-reversed</td><td>natural</td></tr>
+            <tr><td>output order</td><td>natural</td><td>bit-reversed</td></tr>
+            <tr><td>cost</td><td colspan="2" class="center">identical</td></tr>
+          </table>
+          <div class="card ok reveal">
+            <div class="h3">Why both exist</div>
+            <p class="small">Block transforms with data already in memory prefer DIT; streaming receivers prefer DIF. In this course the DIT graph carries the worked examples, because its output is in natural order and can be compared line by line with the direct sum.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · A paper claims DIF "saves 20 %". What is your first question?</div>
+            <div class="a"><b>A.</b> What is counted, and where is the permutation done? The butterfly arithmetic is provably identical.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §5 DIF</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Keep the figure open next to Figure 7 if the room allows; the mirror relation should be visible. Transposition theorem (6.341 lecture 19, OSB figures): reverse all arrows, swap input/output labels, and DIT becomes DIF. The table is the exam version. End the section with the engineering answer: the choice is made by the memory map and the data source, not by the maths. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§6</span> Operation counts</div>
+      <h2 class="s-title">Two shops quote the same bill differently</h2>
+      <div class="s-sub">Each unit is compared with the direct DFT <em>counted in the same unit</em> — or the comparison is an argument, not a measurement.</div>
+    </div>
+    <div class="s-body">
+      <table class="tbl compact reveal">
+        <tr><th>unit</th><th>formula</th><th class="num">N = 1024</th><th>direct, same unit</th><th class="num">ratio</th></tr>
+        <tr><td>butterflies</td><td class="mono-cell">(N/2) log₂ N</td><td class="num">5 120</td><td>—</td><td class="num">—</td></tr>
+        <tr><td>complex multiplies (OSB: every butterfly multiply)</td><td class="mono-cell">(N/2) log₂ N</td><td class="num">5 120</td><td class="mono-cell">N² = 1 048 576</td><td class="num">204.8</td></tr>
+        <tr><td>complex additions</td><td class="mono-cell">N log₂ N</td><td class="num">10 240</td><td class="mono-cell">N(N−1) = 1 047 552</td><td class="num">102.3</td></tr>
+        <tr><td>Rowell / MIT 2.161 (2-point stage excluded)</td><td class="mono-cell">(N/2)(log₂ N − 1)</td><td class="num">4 608</td><td class="mono-cell">1 048 576</td><td class="num">227.6</td></tr>
+        <tr><td>nontrivial multiplies (±1, ±j removed)</td><td class="mono-cell">(N/2)(log₂ N − 3) + 2</td><td class="num">3 586</td><td class="mono-cell">1 048 576</td><td class="num">292.4</td></tr>
+        <tr><td>Cooley–Tukey "operation" = complex mult + complex add</td><td class="mono-cell">N(r₁+…+r_m) = 2N log₂ N</td><td class="num">20 480</td><td class="mono-cell">N² = 1 048 576</td><td class="num">51.2</td></tr>
+        <tr><td>real flops, radix-2 (≈10 / butterfly)</td><td class="mono-cell">5N log₂ N</td><td class="num">51 200</td><td class="mono-cell">6N² + 2N(N−1) = 8 386 560</td><td class="num">163.8</td></tr>
+        <tr><td>real flops, split-radix</td><td class="mono-cell">4N log₂ N − 6N + 8</td><td class="num">34 824</td><td class="mono-cell">8 386 560</td><td class="num">240.8</td></tr>
+      </table>
+      <div class="row reveal">
+        <div class="chip ox">A paper's "200× speed-up" begs two questions: what is counted as an operation, and on what machine</div>
+        <div class="chip">every ratio above is within one unit only</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §6 Counts</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min of 8. Read the table slowly — it is the lecture's honesty slide. Key calibres: 5120 (OSB complex multiplies) vs 20480 (Cooley–Tukey compound operations) differ by 4× purely because the units differ: the compound count does not exploit W^{N/2} = −1 and bundles a multiply with an add. Both are "right". Nontrivial count 3586 = 512×7+2. Real flops: direct 6·1048576 + 2·1047552 = 8386560 ✓; radix-2 10×5120 = 51200. Ratio 204.8 = the number from the motivation slide. A1's "less than 2N log₂N" sits against a formula giving exactly 2N log₂N at radix 2 — keep the flag visible, do not resolve it from memory. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§6</span> What trivial twiddles buy</div>
+      <h2 class="s-title">Not every butterfly is a multiplication</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Three ways to count N = 8</div>
+            <table class="tbl">
+              <tr><th>model</th><th class="num">real flops</th><th>what it assumes</th></tr>
+              <tr><td>uniform, 10 per butterfly</td><td class="num">120</td><td>all 12 butterflies general</td></tr>
+              <tr><td>trivial removed</td><td class="num">60</td><td>±1, ±j butterflies cost 4 adds</td></tr>
+              <tr><td>+ 1/√2 structure</td><td class="num">56</td><td>52 adds + 4 mults</td></tr>
+            </table>
+            <p class="small" style="margin-top:10px">56 equals the split-radix formula <span class="m">4N\log_2 N - 6N + 8</span> at N = 8 (96 − 48 + 8). <span class="flag">⚑ general split-radix formula: verify vs A3</span></p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Why the stages are unequal</div>
+            <ul class="clean">
+              <li>First stage: pure addition (twiddle 1).</li>
+              <li>Second: swap and sign (twiddle −j).</li>
+              <li>Later: <span class="m">(1 \pm j)/\sqrt2</span> relatives — the multiply by 1/√2 factors out.</li>
+              <li>Counting all butterflies as equal overstates cost — by about 30 % at N = 1024 in the old deck's own estimate.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Cooley–Tukey's unit — kept separate</div>
+            <ul class="clean">
+              <li>A1 p. 297 defines the "operation" as a complex multiplication <em>followed by</em> a complex addition: 20 480 at N = 1024.</li>
+              <li>The factor of 4 against 5 120 does not mean one scheme is wasteful — the units differ, and the compound count does not exploit <span class="m">W^{N/2} = -1</span>. <span class="flag">⚑ my reading — check vs the text</span></li>
+              <li>Equation number of the <span class="m">T = N(r_1+\dots+r_m)</span> formula was never recorded. <span class="flag">⚑ A1</span></li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">The rule of the section</div>
+            <p>Never divide one shop's number by another shop's number. 2048 real multiplications of the scaling pass against 5120 complex multiplications of the butterflies is not a percentage — it is a unit error.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §6 Counts</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. The 120/60/56 ladder is the concrete payoff of §2's "which W₈^k need no multiplies". Compute 60 live: 8 trivial butterflies × 4 adds + 2 general × 10 = 32 + 20 = 52? Careful — say it as the deck does: 60 with trivial-removed keeps the 2 general multiplies at 10 and the 10 trivial at 4: 2×10 + 10×4 = 60 ✓. Then 56 with the 1/√2 trick (my derivation). Keep the unit-error warning as the soundbite: the IFFT lecture repeats it for conjugation overhead, where the old decks committed exactly this error. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§6</span> Honest status</div>
+      <h2 class="s-title">N log N is the best <em>known</em> order — not a proven optimum</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Scaling, in the same OSB unit</div>
+            <table class="tbl compact">
+              <tr><th class="num">N</th><th class="num">direct N²</th><th class="num">(N/2) log₂ N</th><th class="num">ratio</th></tr>
+              <tr><td class="num">1 024</td><td class="num">1 048 576</td><td class="num">5 120</td><td class="num">204.8</td></tr>
+              <tr><td class="num">4 096</td><td class="num">16 777 216</td><td class="num">24 576</td><td class="num">682.7</td></tr>
+              <tr><td class="num">65 536</td><td class="num">4 294 967 296</td><td class="num">524 288</td><td class="num">8 192</td></tr>
+            </table>
+            <p class="small" style="margin-top:10px">The gap doubles per doubling of N — the ratio is <span class="m">\frac{N}{\frac{1}{2}\log_2 N} \cdot \frac{1}{1} = \frac{2N}{\log_2 N}\cdot\frac{1}{2}\ldots</span> in short: it grows like <span class="m">N/\log_2 N</span>.</p>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">Timing — deliberately not derived</div>
+            <p class="small">Arithmetic counts do not give execution time: throughput (SIMD, IPC), memory traffic, cache behaviour and the implementation all intervene. If an illustration is wanted, <strong>state the assumption</strong>: at a sustained 1 Gflop/s, 51 200 flops take 51.2 µs and 8 386 560 flops take 8.39 ms. That is a labelled illustration, not a measurement.</p>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="logcost" width="800" height="380"></svg></div>
+            <figcaption><b>Figure 9</b> Direct vs radix-2 counts, log–log. The FFT curve is not "the same curve cheaper" — it is a different slope.</figcaption>
+          </figure>
+          <div class="card reveal">
+            <div class="h3">Optimality, honestly</div>
+            <ul class="clean">
+              <li>Radix-2: ≈ 5N log₂N real flops. Split-radix: 4N log₂N − 6N + 8. A modified algorithm reaches ≈ (34/9) N log₂N (A3).</li>
+              <li><strong>No tight lower bound is known.</strong> N log N is the best-known order. <span class="flag">⚑ A3: numbers from abstract/intro</span></li>
+              <li>Mixed radix: <span class="m">T = N(r_1 + \dots + r_m)</span>; Rader and Bluestein handle primes and awkward N.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §6 Counts</span><span class="pn"></span></div>
+  <!-- NOTES: 2 min. The 682.7 at N = 4096 and 8192 at N = 65536 are the exam-friendly versions of "the gap grows". Optimality honesty: students leave believing N log N is optimal; correct that — it is best-known, no lower bound proof exists (per A3). The timing caveat replaces the old deck's clock-based estimates (audit F4): never convert flops to microseconds without naming throughput and memory assumptions. -->
+</section>

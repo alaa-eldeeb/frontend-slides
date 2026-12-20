@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DSP — Technical Verification and References</title>
+<style>
+  @page { size: A4; }
+  body { font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; color: #1a1a1a; max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 17pt; border-bottom: 2px solid #123; padding-bottom: 4mm; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; color: #123; border-bottom: 1px solid #9ab; padding-bottom: 1.5mm; margin: 6mm 0 2mm; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #234; margin: 3.5mm 0 1mm; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 2mm 0 3mm; }
+  th, td { border: 1px solid #9ab; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  .mono, code { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 8.6pt; }
+  .warn { background: #f8ecec; border-left: 3px solid #a33; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .note { background: #f4f1e8; border-left: 3px solid #b58a2c; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm 5mm; padding: 0; }
+  li { margin: 0.7mm 0; }
+</style></head>
+<body>
+
+<h1>DSP — Technical Verification and References</h1>
+<p class="meta">Companion to both lectures (FFT = Lecture 1, IFFT = Lecture 2). This document records: the verification methodology, the reproducibility suite, every corrected or rejected value with its evidence, the open-claim register (flags), and the source register. <b>Nothing is called “verified” here without a passing script or a checked source.</b></p>
+
+<h2>1. Methodology</h2>
+<ul>
+<li>Every numerical claim in the decks is computed in <span class="mono">reproducibility/</span> — Python scripts with hard assertions (tolerances stated), plus MATLAB mirrors for classroom use.</li>
+<li><span class="mono">python3 run_all.py</span> runs all 8 scripts; the delivered state passes 8/8.</li>
+<li>Figures are generated from the same numbers the slides quote (deck figure code and text patched to one dataset).</li>
+<li>Direct DFT vs radix-2 vs NumPy agree to ≤ 1e−8 on random records; the 1024-point round trip shows ε of order 1e−14 (order of magnitude only — never quoted as a bound).</li>
+<li>Source texts extracted from the uploaded course documents and original decks are preserved in the session files (<span class="mono">.build/original_decks_text.md</span>); claims not found in any source are either dropped or flagged.</li>
+</ul>
+
+<h2>2. Reproducibility suite</h2>
+<table>
+<tr><th>script</th><th>what it asserts</th></tr>
+<tr><td class="mono">machine_record.py</td><td>The defined vibration record: fs 5120, N 1024, tones on bins 5/13/18/23/50, amplitudes recovered exactly, +21.0 dB growth, RMS values; writes the two CSVs.</td></tr>
+<tr><td class="mono">verify_ofdm.py</td><td>The N = 4 OFDM chain end to end (x, CP, r = x⊛₄h, H from the DFT of h, Y = X⊙H, X̂ = X), including PAPR = 1 and power 0.25.</td></tr>
+<tr><td class="mono">verify_counts.py</td><td>Butterflies/twiddles/adds/flops at N = 8 and 1 024; multiplier-free split (W = 1: 1023, W = −j: 511 at N = 1 024); same-unit direct comparisons; split-radix formula.</td></tr>
+<tr><td class="mono">verify_sampling.py</td><td>Grid examples (31.25 / 43.07 / 46.875 / 5 Hz), 100 ≡ 900 Hz at 1 kHz, 5 kHz → bin 1280.</td></tr>
+<tr><td class="mono">verify_anchor_examples.py</td><td>Anchor DFTs ([1,2,3,4], [2,0,−2,0]→[0,4,0,4]), Parseval 30, ramp 204 = 1632/8, shift, pair-zeroing, conjugation, quarter-wave, broken-symmetry complement.</td></tr>
+<tr><td class="mono">verify_convolution.py</td><td>Circular vs linear ([−3,1,1,1] vs [1,1,1,1,−4]), N = 5 agreement, OLA/OLS → [1,3,5,7,9,11,13,7], interpolation x'[m] = cos(πm/4) with the 1/N_orig rule, block costs 124 928 vs 786 432 (6.3×) and 57 344 vs 16 384 (direct wins 3.5×), crossover ≈ L 250.</td></tr>
+<tr><td class="mono">verify_windows.py</td><td>Sidelobes −13.3 / −31.5 / −44.1 / −58.1 dB (periodic windows), ENBW 1.00 / 1.50 / 1.36 / 1.73, scalloping −3.92 / −1.42 / −1.78 / −1.10 dB, the 27.5 Hz example (0.63662 peak; bins 5/6 = 0.60632 / 0.66429; image perturbation 4.8 %; bins 5+6 hold 40.4 % of the energy).</td></tr>
+<tr><td class="mono">verify_normalisation.py</td><td>Conventions table: 512 / 16 / 0.5 answers; 30.1 dB step; Parseval unitary form.</td></tr>
+</table>
+<p class="small">MATLAB mirrors: <span class="mono">matlab/verify_ofdm.m</span>, <span class="mono">verify_counts.m</span>, <span class="mono">verify_windows.m</span>, <span class="mono">verify_convolution.m</span>. Full instructions: <span class="mono">reproducibility/README.md</span>.</p>
+
+<h2>3. Corrected and rejected values (evidence)</h2>
+<h3>3.1 The vibration frequencies 27 / 63 / 126 / 252 Hz — rejected</h3>
+<p>These frequencies appeared in a draft dataset. An exhaustive search of all provided source material (both original deck PDFs' full extracted text, the numerical verification checklist, the original-deck audit, both syllabi) finds <b>no occurrence</b> of 27, 63, 126 or 252 Hz as component frequencies. They also land on off-grid bins (5.4 / 12.6 / 25.2 / 50.4 at Δf = 5 Hz), which contradicts the on-bin amplitude-reading pedagogy. The original decks' Table 1 lists six components 25 / 50 / 65 / 75 / 90 / 115 Hz (source material, not measurement). The v1 revision defined the record used now (25 / 65 / 90 / 115 / 250 Hz on bins 5 / 13 / 18 / 23 / 50) and both decks' text and figures were rebuilt on it. See <i>CORRECTION_LOG.md</i>.</p>
+<h3>3.2 Operation counts — superseded rows</h3>
+<p>The v1 deck's small-block row “16 384 vs 512 freq = 32×” is wrong: N = 512 cannot hold L + M − 1 = 543; the “512 freq” figure is not a computable FFT cost. Verified replacement: at L = 32, M = 512 → N = 1 024: direct 16 384 real mults vs FFT route 57 344 — <b>direct wins 3.5×</b>; at L = 1 536 → N = 2 048: 786 432 vs 124 928 — FFT route 6.3×; crossover ≈ L = 250. The old-deck “N²/2 + N” mislabels and the 24 576-style variant rows were dropped; the published table distinguishes butterflies (5 120), twiddle multiplications (5 120 total; 1 534 multiplier-free; 3 586 genuinely complex), complex additions (10 240) and real flops (51 200), each with its same-unit direct baseline.</p>
+<h3>3.3 Windows</h3>
+<p>Hamming peak sidelobe: <b>−44.1 dB</b> measured on the periodic (DFT-even) window; the textbook −42.7 dB figure corresponds to the symmetric variant (first/last coefficient 0.08 vs 0.08... periodic w[0] = w[N−1] = 0.08). Quote −44.1 for DFT analysis and say which variant you mean. The old “≈ 18 dB per row” sidelobe-decrement claim is dropped (the steps are uneven: 18.2 / 12.6 / 14.0 dB).</p>
+<h3>3.4 The 27.5 Hz example</h3>
+<p>Peak-bin read 0.63662 (Dirichlet at half-bin, −3.92 dB). Exact bin reads 0.60632 / 0.66429 — a 4.8 % image perturbation at zero phase (the deck's “about 5 %” wording stands as an approximation, with the measured value given). Bins 5+6 carry 40.4 % of the tone's energy.</p>
+<h3>3.5 Scaling overhead</h3>
+<p>The conjugate-trick overhead is 4 % (2 048 vs 51 200 real ops at N = 1 024), not the 40/45 % figures that appeared in older material (those confused per-sample and whole-transform counts).</p>
+
+<h2>4. Open-claim register (flags — never present as verified)</h2>
+<table>
+<tr><th>claim</th><th>status</th><th>where it appears</th></tr>
+<tr><td>27.5 Hz pair perturbation “about 5 %”</td><td>measured 4.8 % at zero phase; phase dependence not mapped</td><td>FFT §7</td></tr>
+<tr><td>“fft() is a radix-2 DIT variant” (library claims)</td><td>unverified; libraries are adaptive planners — do not assert</td><td>FFT §8</td></tr>
+<tr><td>Rounding-error growth like √(log N) vs log N</td><td>unverified; abstract-only source</td><td>kept out of the lecture</td></tr>
+<tr><td>Split-radix formula generality (4N log₂N − 6N + 8) beyond checked sizes</td><td>checked at N = 8 and 1 024 only</td><td>FFT §6</td></tr>
+<tr><td>1-bin / 2-bin resolution rules of thumb</td><td>phase-dependent; stated as rules of thumb only</td><td>FFT §7</td></tr>
+<tr><td>Cooley–Tukey “less than 2N log₂N operations” vs the exact compound formula</td><td>exact equation number never recorded; unit definition differs from ours</td><td>FFT appendix</td></tr>
+<tr><td>Gauss antecedents of the FFT (Gauss–Wikipedia anecdote)</td><td>secondary source not opened</td><td>FFT appendix</td></tr>
+<tr><td>MIT lecture-number mapping (RES.6-008 vs 6.341 “lecture 8”)</td><td>course numbering differs; always name the course</td><td>FFT appendix</td></tr>
+<tr><td>LTE numerology 66.67 µs / 30.72 MHz / 32.55 ns / 4.6875 µs / 5.208 µs</td><td>arithmetic from 15 kHz &amp; 2048; symbol structure unverified vs 3GPP TS 36.211</td><td>IFFT §9</td></tr>
+<tr><td>PAPR “8–10 dB typical”</td><td>unsourced rule of thumb</td><td>IFFT §9</td></tr>
+<tr><td>Round-trip error ≈ 1e−15</td><td>order of magnitude only (measured ≈ 1e−14 at N = 1024)</td><td>IFFT ledger</td></tr>
+<tr><td>Hard-mask ringing anecdotes</td><td>qualitative; no measured overshoot figure</td><td>IFFT §7</td></tr>
+</table>
+
+<h2>5. Source register</h2>
+<ul>
+<li><b>A1</b> Cooley &amp; Tukey, “An algorithm for the machine calculation of complex Fourier series”, <i>Math. Comp.</i> 19 (1965), 297–301. (Radix-2 cost as compound operations; “less than 2N log₂N”.)</li>
+<li><b>B1</b> Oppenheim &amp; Schafer, <i>Discrete-Time Signal Processing</i> — DFT, radix-2 FFT (butterfly, operation counts, −42.7 dB Hamming for the symmetric variant).</li>
+<li><b>B3</b> Proakis &amp; Manolakis, <i>Digital Signal Processing</i> — DFT/FFT, windows.</li>
+<li><b>B4</b> Lyons, <i>Understanding Digital Signal Processing</i> — practical FFT, windows, ENBW, streaming examples.</li>
+<li><b>C1</b> MIT RES.6-008 / <b>C2</b> MIT 6.341 / <b>C3</b> MIT 2.161 — lecture notes (operation-count variants: (N/2)(log₂N − 1) etc.).</li>
+<li><b>D6</b> 3GPP TS 36.211 (LTE physical channels and modulation) — <b>not read</b>; parameter mapping flagged.</li>
+<li>Course uploads: Numerical Verification Checklist; Original Deck Audit; Tanta syllabi; the two original deck PDFs (text extracted; original Table 1 preserved as source material).</li>
+</ul>
+<p class="small">All web links in the decks were unchecked at the time of writing — the decks' appendix slides say so explicitly.</p>
+
+<h2>6. How to re-verify</h2>
+<div class="note">From the repository root: <span class="mono">cd reproducibility && python3 run_all.py</span> — expect <b>ALL 8 SCRIPTS PASSED</b>. The decks build with <span class="mono">build/assemble.py</span> (<span class="mono">build_deck('fft'|'ifft')</span>); QA with <span class="mono">build/qa.mjs</span>; PDF export with <span class="mono">build/export-pdf.mjs</span>. The delivered decks passed QA with 0 KaTeX errors, 0 overflow findings, notes on every slide, and every slide visually inspected.</div>
+
+</body></html>

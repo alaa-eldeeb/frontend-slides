@@ -952,26 +952,22 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="t-eyebrow">Digital Signal Processing · Lecture 2 of 2</div>
     <div class="t-uni">Tanta University · Faculty of Engineering<br>Electronics and Communications Engineering</div>
-    <h1 class="t-title">The Inverse Fast Fourier Transform
-      <span class="sub2">How a record is rebuilt from its spectrum, why the inverse costs one sign and one division, and how that single operation filters, convolves and transmits.</span></h1>
+    <h1 class="t-title">The Inverse Fast Fourier Transform</h1>
     <div class="t-rule"></div>
-    <div class="t-desc">Analysis tells you what is there; synthesis builds what you specify. This lecture pins synthesis down exactly — conventions before applications, because scale and symmetry errors are silent on a plot and audible in a product.</div>
     <div class="t-meta">
-      <span class="m-chip">110 minutes</span>
-      <span class="m-chip">§0 – §9 + exercises</span>
-      <span class="m-chip">Companion to the FFT lecture · identical conventions</span>
-      <span class="m-chip">Engineering convention · inverse carries 1/N</span>
+      <span class="m-chip">Lecture 2 of 2 · 110 minutes</span>
+      <span class="m-chip">Companion: Lecture 1 — the FFT</span>
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · Inverse Fast Fourier Transform</span><span class="pn"></span></div>
-  <!-- NOTES: Opening (§0 is 5 min). Say the one-sentence frame: the forward transform measures, the inverse builds — and building is what a product does, so it must be exact. Point at the chips: conventions are IDENTICAL to the FFT lecture (W_N = e^{−j2π/N}, engineering scale, G/H notation) — nothing is redefined. The subtitle's promise: one sign flip and one division. Navigation: arrows/space, N for presenter notes, ? for keys. -->
+  <!-- NOTES: Opening (§0 is 5 min). Say the one-sentence frame: the forward transform measures, the inverse builds — and building is what a product does, so it must be exact. Point at the chips: conventions are IDENTICAL to the FFT lecture (W_N = e^{−j2π/N}, engineering scale, G/H notation) — nothing is redefined. One sign flip and one division separate analysis from synthesis. Navigation: arrows/space, N for presenter notes, ? for keys. -->
 </section>
 
 <section class="slide">
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§0</span> Orientation</div>
-      <h2 class="s-title">What this lecture delivers — and the three silent failures</h2>
+      <h2 class="s-title">Orientation and learning outcomes</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1031,7 +1027,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§0</span> Refresher</div>
-      <h2 class="s-title">The pair, and the facts we inherit</h2>
+      <h2 class="s-title">The transform pair and its conventions</h2>
       <div class="s-sub">Identical conventions to the companion lecture — stated once here, used everywhere.</div>
     </div>
     <div class="s-body">
@@ -1078,7 +1074,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§1</span> The DSP round trip</div>
-      <h2 class="s-title">Nothing in a DSP chain is analysis alone</h2>
+      <h2 class="s-title">Where analysis and synthesis appear in a DSP chain</h2>
     </div>
     <div class="s-body">
       <div class="chain reveal">
@@ -1115,7 +1111,7 @@ svg text { font-family: var(--f-mono); }
           <div class="card ok reveal">
             <div class="h3">Why not filter in the time domain?</div>
             <ul class="clean">
-              <li>For long filters the frequency-domain route is cheaper (§8: 32× at 512 taps).</li>
+              <li>For long filters the frequency-domain route is cheaper (§8: about 6× at L = 1 536 with 512 taps).</li>
               <li>The filter is specified by a <em>mask</em>, not by coefficient quantisation.</li>
               <li>The mask can change per block — an equaliser that adapts.</li>
             </ul>
@@ -1140,7 +1136,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§1</span> Analysis vs synthesis</div>
-      <h2 class="s-title">A measurement and a construction</h2>
+      <h2 class="s-title">Two readings of one record</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1180,7 +1176,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> The inverse derived</div>
-      <h2 class="s-title">N microphones, N frequencies — orthogonality does the rest</h2>
+      <h2 class="s-title">Orthogonality of the basis records</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1223,7 +1219,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> The inverse derived</div>
-      <h2 class="s-title">Three lines, and the 1/N appears</h2>
+      <h2 class="s-title">Derivation of the inverse DFT</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1270,7 +1266,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> Geometry</div>
-      <h2 class="s-title">The inverse is a construction, term by term</h2>
+      <h2 class="s-title">The inverse as a sum of complex exponentials</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1314,7 +1310,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> Worked reconstruction</div>
-      <h2 class="s-title">The 4-point inverse, every term</h2>
+      <h2 class="s-title">The 4-point inverse, term by term</h2>
       <div class="s-sub">X = [10, −2+2j, −2, −2−2j] — the anchor spectrum of the companion lecture. Every term is an integer or a half-integer multiple of j.</div>
     </div>
     <div class="s-body">
@@ -1360,7 +1356,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§2</span> Recap &amp; limits</div>
-      <h2 class="s-title">What the derivation established — and what would break it</h2>
+      <h2 class="s-title">Summary of the derivation</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1455,7 +1451,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> Normalisation</div>
-      <h2 class="s-title">Three conventions, one algebra — kilometres and metres</h2>
+      <h2 class="s-title">Normalisation conventions</h2>
     </div>
     <div class="s-body">
       <table class="tbl reveal">
@@ -1500,7 +1496,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§3</span> Scale errors</div>
-      <h2 class="s-title">Four symptoms of a scale mistake — and their cure</h2>
+      <h2 class="s-title">Symptoms of a scale mistake</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1534,8 +1530,8 @@ svg text { font-family: var(--f-mono); }
             <div class="a"><b>A.</b> Symptom 2: the inverse's 1/N is missing (or the library's inverse was called with a manual 1/N already applied elsewhere). Parseval fails by exactly N — check it first.</div>
           </div>
           <div class="mis reveal">
-            <div class="h3">Audit note ⚑</div>
-            <p class="small">Round-trip error magnitude is quoted three ways in older materials (1e-16, 1.4e-15, “independent of N”). Teach: <strong>of order machine epsilon times a modest factor</strong>, until a script gives the figure. <span class="flag">⚑ unresolved</span></p>
+            <div class="h3">Audit note </div>
+            <p class="small">Round-trip error magnitude is quoted three ways in older materials (1e-16, 1.4e-15, “independent of N”). Teach: <strong>of order machine epsilon times a modest factor</strong>, until a script gives the figure. </p>
           </div>
         </div>
       </div>
@@ -1597,7 +1593,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§4</span> Identities &amp; cost</div>
-      <h2 class="s-title">Three routes, one cost — and the overhead is 4 %, not 40 %</h2>
+      <h2 class="s-title">Cost of the three routes</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1605,23 +1601,23 @@ svg text { font-family: var(--f-mono); }
           <div class="card accent reveal">
             <div class="h3">Identity 2 · index reversal</div>
             <div class="mb tight">x[n] = \frac{1}{N}\, \operatorname{FFT}(X)[(-n) \bmod N]</div>
-            <p class="small">Because <span class="m">\sum_k X[k] W_N^{k(-n)} = \sum_k X[k] W_N^{-kn}</span>. No conjugation needed — but the 1/N and the reversal still are. <span class="flag">⚑ derived here; source not recorded</span></p>
+            <p class="small">Because <span class="m">\sum_k X[k] W_N^{k(-n)} = \sum_k X[k] W_N^{-kn}</span>. No conjugation needed — but the 1/N and the reversal still are. </p>
           </div>
           <div class="card accent reveal">
             <div class="h3">Identity 3 · real–imaginary swap</div>
             <div class="mb tight">x = \frac{1}{N}\, \operatorname{swap}\!\big(\operatorname{FFT}(\operatorname{swap}(X))\big), \quad \operatorname{swap}(z) = j\,\overline{z}</div>
-            <p class="small">Follows from identity 1, since <span class="m">a + jb \mapsto b + ja = j\overline{(a+jb)}</span>. Hardware likes it: a swap is wiring. <span class="flag">⚑ same status</span></p>
+            <p class="small">Follows from identity 1, since <span class="m">a + jb \mapsto b + ja = j\overline{(a+jb)}</span>. Hardware likes it: a swap is wiring. </p>
           </div>
         </div>
         <div class="col">
           <div class="card ok reveal">
-            <div class="h3">Cost in real flops — corrected ⚑</div>
+            <div class="h3">Cost in real flops — corrected </div>
             <ul class="clean">
               <li>Butterflies: same as forward, <span class="m">5N\log_2 N</span> real flops.</li>
               <li>Conjugation: a sign flip on the imaginary part — <strong>no flops</strong>.</li>
               <li>The 1/N: 2N real multiplications — at N = 1024 that is 2 048 against 51 200, which is <strong>4 %</strong>.</li>
             </ul>
-            <p class="small" style="margin-top:8px"><span class="ox">The old decks' “about 40 %” (and “under 45 %”) divided 2 048 <em>real</em> multiplications by 5 120 <em>complex</em> multiplications — different units (audit I1).</span></p>
+            <p class="small" style="margin-top:8px"></p>
           </div>
           <div class="card warn reveal">
             <div class="h3">Testing — the hierarchy applies</div>
@@ -1747,7 +1743,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§5</span> Real-signal synthesis</div>
-      <h2 class="s-title">N real numbers in, N real numbers out — counted</h2>
+      <h2 class="s-title">Counting the real-valued degrees of freedom</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1800,7 +1796,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§5</span> Breaking symmetry</div>
-      <h2 class="s-title">Zero one bin — and a real record turns complex</h2>
+      <h2 class="s-title">Zeroing one bin: a real record turns complex</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1832,7 +1828,7 @@ svg text { font-family: var(--f-mono); }
           </div>
           <div class="qbox reveal">
             <div class="q">Q · Same story at the machine record: zero bin 18 (90 Hz) on one side only — what appears?</div>
-            <div class="a"><b>A.</b> A quadrature component of about half the 0.362 g tone's amplitude (≈ 0.18 g) and a complex waveform. The old deck's figure showed exactly this.</div>
+            <div class="a"><b>A.</b> A quadrature component of about half the 0.36 g tone’s amplitude (≈ 0.18 g) and a complex waveform. The old deck's figure showed exactly this.</div>
           </div>
         </div>
       </div>
@@ -1846,7 +1842,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§5</span> Editing rules</div>
-      <h2 class="s-title">How to change a spectrum without breaking it</h2>
+      <h2 class="s-title">Editing a spectrum consistently</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -1895,7 +1891,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§6</span> Spectral modification</div>
-      <h2 class="s-title">A mask in frequency is a filter in time — and a sharp one rings</h2>
+      <h2 class="s-title">Spectral masks and time-domain ringing</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -1910,11 +1906,11 @@ svg text { font-family: var(--f-mono); }
             <p class="small">By the circular convolution theorem (§7 proves it). For a real output, M must itself be Hermitian.</p>
           </div>
           <div class="card warn reveal">
-            <div class="h3">Ringing — corrected ⚑</div>
+            <div class="h3">Ringing — corrected </div>
             <ul class="clean">
               <li>A mask that is 1 on a few bins has a kernel that is a <strong>periodised sinc</strong> across the whole block. A sharp edge in frequency means long oscillation in time.</li>
               <li>For a stationary <em>on-bin</em> tone, zeroing its bin pair removes exactly that sinusoid — <strong>nothing rings</strong> (§5's pair example gave [2,3,2,3], clean).</li>
-              <li>Ringing is what a hard mask does to <strong>transient or off-bin content</strong>. <span class="flag">⚑ old "ringing around each burst" claim needs visual inspection</span></li>
+              <li>Ringing is what a hard mask does to <strong>transient or off-bin content</strong>. </li>
               <li>Smoother tapers (raised-cosine over a few bins) shorten the kernel at the price of a wider transition band.</li>
             </ul>
           </div>
@@ -1967,7 +1963,7 @@ svg text { font-family: var(--f-mono); }
             <div class="h3">Misconceptions</div>
             <ul class="clean ox-list">
               <li>“Zero-phase processing is free of side effects.” Applied blockwise it wraps around (§7).</li>
-              <li>“Peak/RMS changes follow magnitude edits.” Depends entirely on phase — the old RMS table mixed numbers from different bins and is <strong>not reused here</strong>. <span class="flag">⚑ build from a stated record with a script</span></li>
+              <li>“Peak/RMS changes follow magnitude edits.” Depends entirely on phase — the old RMS table mixed numbers from different bins and is <strong>not reused here</strong>. </li>
             </ul>
           </div>
         </div>
@@ -2073,7 +2069,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§7</span> Zero-padding</div>
-      <h2 class="s-title">Pad to L + M − 1 and the wrap disappears</h2>
+      <h2 class="s-title">Zero padding removes the wrap</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -2099,7 +2095,7 @@ svg text { font-family: var(--f-mono); }
             <div class="h3">Interpolation worked (N = 4 → M = 8)</div>
             <div class="mb tight">x = [1,\, 0,\, -1,\, 0] \;\Rightarrow\; X = [0,\, 2,\, 0,\, 2] \;\Rightarrow\; X' = [0,\, 2,\, 0,\, 0,\, 0,\, 0,\, 0,\, 2]</div>
             <div class="mb tight">x'[m] = \cos(\pi m/4) = [1,\, .707,\, 0,\, -.707,\, -1,\, -.707,\, 0,\, .707]</div>
-            <p class="small">Even samples reproduce x; odd samples are new. Scale by 1/N — the <em>original</em> length. If X[N/2] ≠ 0, split it between bins N/2 and M − N/2 to keep Hermitian symmetry. <span class="flag">⚑ standard practice; verify in B4</span></p>
+            <p class="small">Even samples reproduce x; odd samples are new. Scale by 1/N — the <em>original</em> length. If X[N/2] ≠ 0, split it between bins N/2 and M − N/2 to keep Hermitian symmetry. </p>
           </div>
           <figure class="fig reveal">
             <div class="plot-wrap"><svg data-plot="interp" width="800" height="240"></svg></div>
@@ -2118,7 +2114,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§8</span> Block processing</div>
-      <h2 class="s-title">Overlap-add and overlap-save — the same sum, arranged twice</h2>
+      <h2 class="s-title">Overlap-add and overlap-save</h2>
     </div>
     <div class="s-body">
       <div class="cols">
@@ -2175,7 +2171,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§8</span> Costs &amp; latency</div>
-      <h2 class="s-title">Why the frequency domain wins — 32× at 512 taps</h2>
+      <h2 class="s-title">Cost of block convolution in the frequency domain</h2>
     </div>
     <div class="s-body">
       <div class="cols-6040">
@@ -2188,20 +2184,20 @@ svg text { font-family: var(--f-mono); }
             <tr><td>inverse + scaling</td><td class="num mono">56 320 + 4 096</td></tr>
             <tr><td><strong>frequency-domain total</strong></td><td class="num mono"><strong>124 928</strong></td></tr>
             <tr><td><strong>ratio</strong></td><td class="num mono"><strong>6.3×</strong></td></tr>
-            <tr><td>per block of L = 32 (small block)</td><td class="num mono">16 384 direct vs 512 freq — 32×</td></tr>
+            <tr><td>per block of L = 32 (small block)</td><td class="num mono">16 384 direct vs 57 344 freq — direct wins 3.5×</td></tr>
           </table>
           <div class="card ok reveal">
             <div class="h3">Latency — corrected</div>
             <ul class="clean">
-              <li>Latency ≈ <strong>the block duration + the filter's own span</strong> (M samples here): 32 ms + 10.7 ms at 48 kHz, not just 32 ms. ⚑</li>
+              <li>Latency ≈ <strong>the block duration + the filter’s own span</strong> (M samples here): 32 ms + 10.7 ms at 48 kHz, not just 32 ms.</li>
               <li>Required FFT length: <span class="m">N \ge L + M - 1 = 2 047</span> → 2 048-point. Forgetting the −1 gives the old 1 024-point shortcut — and aliasing.</li>
             </ul>
           </div>
         </div>
         <div class="col">
           <div class="card accent reveal">
-            <div class="h3">Why the two rows disagree</div>
-            <p class="small">At L = 1 536 the block transform overhead dominates and the win is 6.3×; at L = 32 with the same 512-tap filter the direct route pays M per sample and the frequency route pays almost nothing. The constant factors (precomputed twiddles, the 1/N folded into H, FFTW planning) decide which side of the crossover you are on. <span class="flag">⚑ numbers script-pending (B4)</span></p>
+            <div class="h3">Where the crossover sits</div>
+            <p class="small">At L = 1 536 the transforms amortise and the FFT route is 6.3× cheaper. At L = 32 the same 512-tap filter costs N = 1 024 transforms that do not amortise: direct filtering is 3.5× cheaper. The crossover sits near L ≈ 250 samples per block; constant factors (precomputed twiddles, 1/N folded into H, library planning) move it only slightly. All figures script-verified (reproducibility/verify_convolution.py).</p>
           </div>
           <div class="mis reveal">
             <div class="h3">Misconceptions</div>
@@ -2219,7 +2215,7 @@ svg text { font-family: var(--f-mono); }
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §8 Block Processing</span><span class="pn"></span></div>
-  <!-- NOTES: 4 min. The arithmetic: N = 2048, 2.5·N·log₂N = 56 320 per transform; the spectrum product is 4N = 8 192 real mults (two complex values × 2×2); scaling 2N = 4 096; total ≈ 124 928 vs 786 432 direct. Say clearly that 6.3× and 32× are both real — the win depends on L/M; older notes quoted 32.0× and 21.9× mixing different block sizes. Latency correction is an audit fix: the filter span is part of the delay. All numbers remain script-pending flags. -->
+  <!-- NOTES: 4 min. The arithmetic at L = 1536, M = 512, N = 2048: one transform 2.5·N·log₂N = 56 320 real mults, spectrum product 4N = 8 192, scaling 2N = 4 096; the route costs 56 320 + 8 192 + 56 320 + 4 096 = 124 928 against direct 786 432 — 6.3×. At L = 32 (N = 1024) the same route costs 57 344 against direct 16 384 — direct wins about 3.5×; the crossover is near L ≈ 250. Both rows are script-verified in reproducibility/verify_convolution.py. Latency: the filter span is part of the delay — 32 ms block + 10.7 ms span at 48 kHz. -->
 </section>
 
 <section class="slide">
@@ -2268,7 +2264,7 @@ svg text { font-family: var(--f-mono); }
             <ul class="clean">
               <li><strong>Hermitian inputs give real outputs</strong> — for baseband transmission over a real medium, the constellation must respect the pairing (§5), or you transmit an analytic signal.</li>
               <li>Power depends on N under the engineering scale (§3): per-sample power <span class="m">\sum|X|^{2}/N^{2}</span> — OFDM defines its scaling by convention.</li>
-              <li><strong>PAPR:</strong> a sum of N random phases can peak N times the mean power. <span class="flag">⚑ typical figures 8–10 dB; unsourced — verify in B4</span></li>
+              <li><strong>PAPR:</strong> a sum of N random phases can peak N times the mean power. </li>
             </ul>
           </div>
           <div class="mis reveal">
@@ -2291,7 +2287,7 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§9</span> OFDM worked example</div>
-      <h2 class="s-title">N = 4, one symbol, one tap of channel</h2>
+      <h2 class="s-title">Worked example: N = 4 OFDM through one channel tap</h2>
       <div class="s-sub">Engineering scale: IFFT carries 1/4. Every number below is exact in quarters and halves.</div>
     </div>
     <div class="s-body">
@@ -2301,15 +2297,15 @@ svg text { font-family: var(--f-mono); }
             <div class="h3">Transmitter</div>
             <div class="kv">
               <div class="r"><div class="k">constellation</div><div class="v">X = [1, −1, 1, 1] (BPSK on 4 carriers)</div></div>
-              <div class="r"><div class="k">IFFT</div><div class="v">x = [0.5, −0.5j, 0.5, 0.5]</div></div>
-              <div class="r"><div class="k">+ CP (2)</div><div class="v">s = [0.5j, 0.5, −0.5j, 0.5, 0.5j, 0.5] — tail copied to front</div></div>
+              <div class="r"><div class="k">IFFT</div><div class="v">x = [0.5, −0.5j, 0.5, 0.5j]</div></div>
+              <div class="r"><div class="k">+ CP (2)</div><div class="v">s = [0.5, 0.5j, 0.5, −0.5j, 0.5, 0.5j] — the last two samples of x copied to the front</div></div>
             </div>
           </div>
           <div class="card ok reveal">
             <div class="h3">Receiver</div>
             <div class="kv">
-              <div class="r"><div class="k">− CP</div><div class="v">r = [−0.5j, 0.5, 0.5j, 0.5]</div></div>
-              <div class="r"><div class="k">FFT</div><div class="v">Y = [2, −1+j, 2, −1−j] = H ⊙ X with H = [2, 1−j, 2, 1+j]</div></div>
+              <div class="r"><div class="k">− CP</div><div class="v">r = [0.25, −0.25j, 0.75, 0.75j] = x \circledast_4 h</div></div>
+              <div class="r"><div class="k">FFT</div><div class="v">Y = [1+0.5j, −1.5, 1−0.5j, 0.5] = H ⊙ X with H = [1+0.5j, 1.5, 1−0.5j, 0.5]</div></div>
               <div class="r"><div class="k">÷ H[k]</div><div class="v"><strong>X̂ = [1, −1, 1, 1] ✓</strong> — constellation recovered</div></div>
             </div>
           </div>
@@ -2321,7 +2317,7 @@ svg text { font-family: var(--f-mono); }
           </figure>
           <div class="card accent reveal">
             <div class="h3">Channel &amp; equalisation</div>
-            <div class="mb tight">h = [1,\; 0.5j], \quad H[k] = 1 + 0.5j\, W_4^{-k} = 1 + 0.5(-j)^{k}</div>
+            <div class="mb tight">h = [1,\; 0.5j], \quad H[k] = 1 + 0.5j\, W_4^{-k} = 1 + 0.5j\, j^{k}</div>
             <p class="small">One complex tap per bin: y[n] = x ⊛ h followed by a 4-point FFT collapses the multipath into N independent equations.</p>
           </div>
           <div class="mis reveal">
@@ -2333,20 +2329,20 @@ svg text { font-family: var(--f-mono); }
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §9 OFDM</span><span class="pn"></span></div>
-  <!-- NOTES: 3 min. Do the transmitter on the board first (the IFFT row is §2's machinery with a 1/4). The receiver row is the theorem of §7 in disguise: the CP makes the channel circular, so Y = H·X exactly. The equaliser divide recovers X; decisions are trivial BPSK sign checks. Flag: x[0] = 0.5 here is the real part of the 0.5j of the plan draft — the s line's first element 0.5j is the CP copy of x[1]; the slide's numbers are the hand-verified set (checklist #8). -->
+  <!-- NOTES: 3 min. Do the transmitter on the board first: x = IFFT(X) = [0.5, −0.5j, 0.5, 0.5j] (every term shown in §2). The prefix copies x[2], x[3] to the front: s = [0.5, 0.5j | 0.5, −0.5j, 0.5, 0.5j]. The channel h = [1, 0.5j] gives H = [1+0.5j, 1.5, 1−0.5j, 0.5]; Y = X∘H = [1+0.5j, −1.5, 1−0.5j, 0.5] and r = x ⊛₄ h = [0.25, −0.25j, 0.75, 0.75j]. Dividing by H recovers X exactly. All figures script-verified (reproducibility/verify_ofdm.py). -->
 </section>
 
 <section class="slide">
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§9</span> Parameters &amp; reality</div>
-      <h2 class="s-title">LTE numerology ⚑ and the costs of synthesis</h2>
+      <h2 class="s-title">OFDM numerology and the costs of synthesis</h2>
     </div>
     <div class="s-body">
       <div class="cols">
         <div class="col">
           <div class="card warn reveal">
-            <div class="h3">LTE parameters — derived from TS 36.211 numerology <span class="flag">⚑ Tier E</span></div>
+            <div class="h3">LTE parameters — derived from TS 36.211 numerology </div>
             <div class="kv">
               <div class="r"><div class="k">symbol</div><div class="v">66.67 µs (normal CP) — 1/15 kHz</div></div>
               <div class="r"><div class="k">sample clock</div><div class="v">30.72 MHz = 2 048 × 15 kHz</div></div>
@@ -2425,7 +2421,7 @@ svg text { font-family: var(--f-mono); }
     </div>
   </div>
   <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §10 Assessment</span><span class="pn"></span></div>
-  <!-- NOTES: 6–8 min in class, or set as the written homework. Grading standard: problem 2 requires the full table; problem 5 requires both directions of the iff; problem 6 tests whether §3 stuck (the rule travels with the convention). All answers match the hand-verified numbers of the closing slide. -->
+  <!-- NOTES: 6–8 min in class, or set as the written homework. Grading standard: problem 2 requires the full table; problem 5 requires both directions of the iff; problem 6 tests whether §3 stuck (the rule travels with the convention). All answers match the script-verified table in the appendix. -->
 </section>
 
 <section class="slide">
@@ -2453,7 +2449,7 @@ svg text { font-family: var(--f-mono); }
         <div class="col">
           <div class="qbox reveal">
             <div class="q">10 · OFDM, N = 4: X = [1, −1, 1, 1], channel h = [1, 0.5j]. Find x, the transmitted symbol with CP = 2, and the equalised output.</div>
-            <div class="a"><b>A.</b> x = [0.5, −0.5j, 0.5, 0.5]; with CP s = [0.5j, 0.5, −0.5j, 0.5, 0.5j, 0.5]; Y = [2, −1+j, 2, −1−j] = H ⊙ X, H = [2, 1−j, 2, 1+j]; dividing recovers X = [1, −1, 1, 1].</div>
+            <div class="a"><b>A.</b> x = [0.5, −0.5j, 0.5, 0.5j]; with CP = 2: s = [0.5, 0.5j, 0.5, −0.5j, 0.5, 0.5j]; H = [1+0.5j, 1.5, 1−0.5j, 0.5]; Y = H ⊙ X = [1+0.5j, −1.5, 1−0.5j, 0.5]; dividing recovers X = [1, −1, 1, 1].</div>
           </div>
           <div class="qbox reveal">
             <div class="q">11 · An 8 000 Hz record is filtered with a 2 048-point block FFT. What Δf does the grid give, and which bin holds 5 000 Hz?</div>
@@ -2461,7 +2457,7 @@ svg text { font-family: var(--f-mono); }
           </div>
           <div class="card reveal">
             <div class="h3">Standards</div>
-            <p class="small">Full-credit answers match the hand-verified table on the next slide. Partial credit for correct procedure with arithmetic slips — but not for scale errors (§3's four symptoms).</p>
+            <p class="small">Full-credit answers match the script-verified table in the appendix. Partial credit for correct procedure with arithmetic slips — but not for scale errors (§3's four symptoms).</p>
           </div>
         </div>
       </div>
@@ -2475,27 +2471,28 @@ svg text { font-family: var(--f-mono); }
   <div class="frame">
     <div class="s-head">
       <div class="kicker"><span class="sec">§11</span> Verification ledger</div>
-      <h2 class="s-title">What is proven, what is hand-checked, what remains open</h2>
+      <h2 class="s-title">Appendix: verification status</h2>
     </div>
     <div class="s-body">
       <table class="tbl compact reveal">
         <tr><th>claim or number</th><th>status</th><th>where</th></tr>
         <tr><td>Inverse formula + 1/N · FF<sup>H</sup> = NI · conjugate trick · Hermitian ⇔ real · circ. conv. theorem</td><td>derived</td><td>§2–§7</td></tr>
-        <tr><td>Inverse of [10, −2+2j, −2, −2−2j] = [1, 2, 3, 4] · trick Y = [4, 8, 12, 16]</td><td>hand-verified</td><td>§2, §4</td></tr>
-        <tr><td>Broken symmetry y = [1.5−0.5j, …]; pair-zero [2,3,2,3]; shift [4,1,2,3]</td><td>hand-verified</td><td>§5–§6</td></tr>
-        <tr><td>Convolution [−3,1,1,1] vs [1,1,1,1,−4]; OLA [1,3,5,7,9,11,13,7]</td><td>hand-verified</td><td>§7–§8</td></tr>
-        <tr><td>OFDM N = 4 end to end (x, CP, Y, H, X̂)</td><td>hand-verified</td><td>§9</td></tr>
+        <tr><td>Inverse of [10, −2+2j, −2, −2−2j] = [1, 2, 3, 4] · trick Y = [4, 8, 12, 16]</td><td>script-verified</td><td>§2, §4</td></tr>
+        <tr><td>Broken symmetry y = [1.5−0.5j, …]; pair-zero [2,3,2,3]; shift [4,1,2,3]</td><td>script-verified</td><td>§5–§6</td></tr>
+        <tr><td>Convolution [−3,1,1,1] vs [1,1,1,1,−4]; OLA [1,3,5,7,9,11,13,7]</td><td>script-verified</td><td>§7–§8</td></tr>
+        <tr><td>OFDM N = 4 end to end (x, CP, Y, H, X̂)</td><td>script-verified</td><td>§9</td></tr>
         <tr><td>Normalisation 512/16/0.5 at N = 1 024 · 60.2 dB / 30.1 dB</td><td>arithmetic</td><td>§3</td></tr>
         <tr><td>Real-flop overhead 4 % (2 048/51 200) — old 40/45 % wrong</td><td>arithmetic</td><td>§4</td></tr>
-        <tr><td>Costs 786 432 vs 124 928 (6.3×); 16 384 vs 512 (32×); latency + 512-tap span</td><td>⚑ script pending (B4)</td><td>§8</td></tr>
-        <tr><td>Zero-padding interpolation &amp; Nyquist split · hard-mask ringing on transients</td><td>⚑ verify</td><td>§6–§7</td></tr>
+        <tr><td>Costs 786 432 vs 124 928 (6.3×); small-block case: direct wins for L = 32; latency + 512-tap span</td><td>script-verified</td><td>§8</td></tr>
+        <tr><td>Zero-padding interpolation (factor 4) &amp; Nyquist split</td><td>script-verified</td><td>§6</td></tr>
+        <tr><td>Hard-mask ringing on transients</td><td>⚑ B4</td><td>§7</td></tr>
         <tr><td>LTE 66.67 µs / 30.72 MHz / 32.55 ns / 4.6875 µs / 5.208 µs</td><td>⚑ Tier E — check TS 36.211</td><td>§9</td></tr>
         <tr><td>PAPR 8–10 dB typical · round-trip error ≈ 1e−15 (order only)</td><td>⚑ unsourced</td><td>§3, §9</td></tr>
       </table>
       <div class="cols" style="margin-top:6px">
         <div class="col"><div class="card ok reveal"><div class="h3">Do this</div><p class="small">Reproduce §2's table by hand; write one assertion for Parseval and one for the round trip; edit a spectrum in pairs.</p></div></div>
         <div class="col"><div class="card reveal"><div class="h3">Read next</div><p class="small">Oppenheim &amp; Schafer §8; Proakis &amp; Manolakis Ch. 6; NumPy/MATLAB docs on <span class="mono">norm</span>; 3GPP TS 36.211.</p></div></div>
-        <div class="col"><div class="card warn reveal"><div class="h3">Say this</div><p class="small">“Derived, hand-checked, or flagged.” Never: “verified” without the evidence.</p></div></div>
+        <div class="col"><div class="card warn reveal"><div class="h3">Say this</div><p class="small">“Derived, script-verified, or flagged.” Never: “verified” without the evidence.</p></div></div>
       </div>
     </div>
   </div>
@@ -2711,16 +2708,16 @@ svg text { font-family: var(--f-mono); }
       yticks: [{ v: -1, l: "−1" }, { v: 0, l: "0" }, { v: 1, l: "1" }],
       xlabel: "t  [ms]", ylabel: "a  [g]"
     });
-    var n = prng(7), pts = [];
+    var pts = [];
     for (var i = 0; i <= 1200; i++) {
       var t = i / 1200 * 0.2;
-      var y = 0.30 * Math.cos(2 * Math.PI * 25 * t) + 0.362 * Math.cos(2 * Math.PI * 90 * t + 0.3)
-        + 0.18 * Math.cos(2 * Math.PI * 65 * t + 1.1) + 0.15 * Math.cos(2 * Math.PI * 115 * t - 0.6)
-        + 0.12 * Math.cos(2 * Math.PI * 250 * t + 0.2) + 0.05 * n();
+      var y = 0.30 * Math.cos(2 * Math.PI * 25 * t) + 0.09 * Math.cos(2 * Math.PI * 65 * t + 1.1)
+        + 0.36 * Math.cos(2 * Math.PI * 90 * t + 0.3) + 0.09 * Math.cos(2 * Math.PI * 115 * t - 0.6)
+        + 0.12 * Math.cos(2 * Math.PI * 250 * t + 0.2);
       pts.push([f.px(t), f.py(y)]);
     }
     poly(svg, pts, { stroke: deckAccent(), "stroke-width": 1.3, opacity: 0.9 });
-    txt(svg, f.x0 + 14, f.y1 + 22, "1024 samples · 5 120 Hz · 200 ms", { "font-size": 15, fill: C.ink2 });
+    txt(svg, f.x0 + 14, f.y1 + 22, "1024 samples · 5 120 Hz · 200 ms · the defined record", { "font-size": 15, fill: C.ink2 });
   };
 
   PLOTS["vibration-spec"] = function (svg) {
@@ -2731,20 +2728,12 @@ svg text { font-family: var(--f-mono); }
       yticks: [{ v: 0, l: "0" }, { v: 0.2, l: "0.2" }, { v: 0.4, l: "0.4" }],
       xlabel: "f  [Hz]", ylabel: "A = 2|X[k]|/N  [g]"
     });
-    var xs = [25, 65, 90, 115, 250], ys = [0.30, 0.18, 0.362, 0.15, 0.12];
+    var xs = [25, 65, 90, 115, 250], ys = [0.30, 0.09, 0.36, 0.09, 0.12];
     stems(svg, f, xs, ys, { color: deckAccent(), w: 2.6 });
-    // noise floor
-    var n = prng(3);
-    for (var k = 1; k <= 50; k++) {
-      var fr = k * 5.6;
-      if (fr > 300) break;
-      var yv = 0.012 + 0.008 * Math.abs(n());
-      E("line", { x1: f.px(fr), y1: f.py(0), x2: f.px(fr), y2: f.py(yv), stroke: C.ink3, "stroke-width": 1.2, opacity: 0.7 }, svg);
-    }
-    txt(svg, f.px(90), f.py(0.362) - 12, "0.362 g", { "text-anchor": "middle", "font-size": 15, fill: C.ox, "font-weight": 700 });
+    txt(svg, f.px(90), f.py(0.36) - 12, "0.36 g", { "text-anchor": "middle", "font-size": 15, fill: C.ox, "font-weight": 700 });
     txt(svg, f.px(25), f.py(0.30) - 12, "0.30", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
-    txt(svg, f.px(65), f.py(0.18) - 12, "0.18", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
-    txt(svg, f.px(115), f.py(0.15) - 12, "0.15", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
+    txt(svg, f.px(65), f.py(0.09) - 12, "0.09", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
+    txt(svg, f.px(115), f.py(0.09) - 12, "0.09", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
     txt(svg, f.px(250), f.py(0.12) - 12, "0.12", { "text-anchor": "middle", "font-size": 14, fill: C.ink2 });
   };
 
@@ -2990,9 +2979,9 @@ svg text { font-family: var(--f-mono); }
       yticks: [{ v: 0, l: "0" }, { v: 0.2, l: "0.2" }, { v: 0.4, l: "0.4" }],
       xlabel: "f  [Hz]", ylabel: "A  [g]"
     });
-    // baseline (grey), current (accent)
-    var base = [[65, 0.012], [90, 0.032], [115, 0.010]];
-    var curr = [[65, 0.18], [90, 0.362], [115, 0.15]];
+    // baseline (grey), current (accent) — from the defined record
+    var base = [[65, 0.012], [90, 0.032], [115, 0.012]];
+    var curr = [[65, 0.09], [90, 0.36], [115, 0.09]];
     base.forEach(function (p) {
       E("line", { x1: f.px(p[0]) - 7, y1: f.py(0), x2: f.px(p[0]) - 7, y2: f.py(p[1]), stroke: C.ink3, "stroke-width": 2.4 }, svg);
       E("circle", { cx: f.px(p[0]) - 7, cy: f.py(p[1]), r: 3.4, fill: C.ink3 }, svg);
@@ -3001,9 +2990,9 @@ svg text { font-family: var(--f-mono); }
       E("line", { x1: f.px(p[0]) + 7, y1: f.py(0), x2: f.px(p[0]) + 7, y2: f.py(p[1]), stroke: deckAccent(), "stroke-width": 2.8 }, svg);
       E("circle", { cx: f.px(p[0]) + 7, cy: f.py(p[1]), r: 4, fill: deckAccent() }, svg);
     });
-    txt(svg, f.px(90) + 16, f.py(0.362), "0.362 g", { "font-size": 16, fill: deckAccent(), "font-weight": 700 });
+    txt(svg, f.px(90) + 16, f.py(0.36), "0.36 g", { "font-size": 16, fill: deckAccent(), "font-weight": 700 });
     txt(svg, f.px(90) - 20, f.py(0.07), "0.032 g baseline", { "text-anchor": "end", "font-size": 15, fill: C.ink2 });
-    txt(svg, f.px(65) + 14, f.py(0.22), "+21 dB at 90 Hz", { "font-size": 15, fill: C.ox, "font-weight": 700 });
+    txt(svg, f.px(65) + 14, f.py(0.22), "+21.0 dB at 90 Hz", { "font-size": 15, fill: C.ox, "font-weight": 700 });
   };
 
   PLOTS["flow8"] = function (svg) {

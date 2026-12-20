@@ -1,0 +1,401 @@
+<!-- ==================== FFT SLIDES 1–10 ==================== -->
+<section class="slide title-slide">
+  <div class="frame">
+    <div class="t-eyebrow">Digital Signal Processing · Lecture 1 of 2</div>
+    <div class="t-uni">Tanta University · Faculty of Engineering<br>Electronics and Communications Engineering</div>
+    <h1 class="t-title">The Fast Fourier Transform</h1>
+    <div class="t-rule"></div>
+    <div class="t-meta">
+      <span class="m-chip">Lecture 1 of 2 · 110 minutes</span>
+      <span class="m-chip">Companion: Lecture 2 — the inverse FFT</span>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · Fast Fourier Transform</span><span class="pn"></span></div>
+  <!-- NOTES: Opening (5 min budget for §0 includes this slide). Say: this lecture answers one question — why does the obvious sum cost N squared, what structure hides inside it, and what does a "fast" transform NOT change. Stress the promise: the transform is derived, not quoted. Point at the chip row: the notation card is shared with the companion lecture so nothing is redefined later. Housekeeping: arrows/space navigate, N opens presenter notes, ? shows keys. Tell students the worked examples carry every intermediate value so they can be reproduced by hand. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§0</span> Orientation</div>
+      <h2 class="s-title">The fast algorithm computes the same DFT</h2>
+      <div class="s-sub">The DFT is defined once; the fast algorithm changes only its cost.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols-3">
+        <div class="card accent reveal">
+          <div class="h3">The problem</div>
+          <p>Computing all N DFT outputs by the definition takes <span class="m">N^2</span> complex products. A machine that must decide within the frame it just acquired cannot pay for them.</p>
+        </div>
+        <div class="card accent reveal">
+          <div class="h3">The intuition</div>
+          <p>Same recipe, shorter route. The <span class="m">N^2</span> products repeat each other: the same rotation, at the same angle, is bought over and over.</p>
+        </div>
+        <div class="card accent reveal">
+          <div class="h3">The claim</div>
+          <p>The FFT is a family of algorithms computing <strong>the same N numbers</strong> as the DFT — exactly in exact arithmetic, and to rounding in floating point.</p>
+        </div>
+      </div>
+      <div class="card warn reveal">
+        <div class="h3">Verification</div>
+        <div class="cols" style="gap:26px">
+          <div>
+            <ul class="clean">
+              <li><strong>Parseval's identity,</strong> <span class="m">\sum |x[n]|^2 = \tfrac{1}{N}\sum |X[k]|^2</span>, is a property of the DFT — not a proof that a program computes it. A bin-permuted DFT, or another orthogonal transform scaled the same way, also passes.</li>
+              <li><strong>Round-trip alone is insufficient:</strong> an FFT that outputs bit-reversed order, paired with an inverse that expects it, round-trips perfectly.</li>
+            </ul>
+          </div>
+          <div>
+            <ul class="clean">
+              <li><strong>Implementation verification:</strong> compare against a direct DFT on random, impulse and single on-bin tone inputs — then run the round trip (§9).</li>
+              <li class="small dim">This hierarchy is used again in §3 (arithmetic checks) and §9 (testing). Nothing in this lecture is “verified” by a pretty plot.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="qbox reveal">
+        <div class="q">Q · Name a transform that preserves energy but is not the DFT.</div>
+        <div class="a"><b>A.</b> Any bin permutation of the DFT, or the identity. Energy preservation cannot identify the transform — this is exactly why Parseval is only a consistency check.</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §0 Orientation</span><span class="pn"></span></div>
+  <!-- NOTES: 2 min. Write the Parseval identity once on the board and then ask the class the Q&A question before revealing the answer — most will say "unitary transform" and miss permutations. The point lands: energy checks cannot identify an implementation. Carry this scepticism into §9 where the real test hierarchy is stated. Do not claim the round trip is enough; the bit-reversed-pair counterexample is the memorable one. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§0</span> Orientation · History &amp; plan</div>
+      <h2 class="s-title">Plan of the lecture</h2>
+      <div class="s-sub">Route through the 110 minutes.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols-4060">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">How the lecture is built</div>
+            <ul class="clean">
+              <li>§1–§2 fix the definition, the bins, and the properties of <span class="m">W_N</span>.</li>
+              <li>§3 derives the radix-2 decomposition at <span class="m">N = 4</span> and <span class="m">N = 8</span>, every intermediate value shown.</li>
+              <li>§4–§5 turn the decomposition into butterflies and flow graphs.</li>
+              <li>§6 counts the work; §7 reads spectra; §8–§9 cover implementation and testing.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Guiding question</div>
+            <p>Why does the direct sum cost <span class="m">N^2</span>, and what structure allows the same numbers at cost <span class="m">N\log_2 N</span>?</p>
+          </div>
+        </div>
+        <div class="col">
+          <table class="tbl reveal">
+            <tr><th>§</th><th>Part</th><th class="num">min</th><th>What it delivers</th></tr>
+            <tr><td>0</td><td>Orientation</td><td class="num">5</td><td>Claim, verification warning, history</td></tr>
+            <tr><td>1</td><td>The DFT and its cost</td><td class="num">14</td><td>Bins, symmetry, two worked examples</td></tr>
+            <tr><td>2</td><td>Roots of unity</td><td class="num">12</td><td>The five facts the FFT feeds on</td></tr>
+            <tr><td>3</td><td>The even/odd split</td><td class="num">20</td><td>The derivation, twice, on N = 4 and N = 8</td></tr>
+            <tr><td>4</td><td>Butterfly &amp; flow graph</td><td class="num">15</td><td>N = 8 graph, in-place, bit reversal</td></tr>
+            <tr><td>5</td><td>Decimation in frequency</td><td class="num">9</td><td>The mirror algorithm</td></tr>
+            <tr><td>6</td><td>Operation counts</td><td class="num">8</td><td>Units, ratios, honest optimality</td></tr>
+            <tr><td>7</td><td>Reading the spectrum</td><td class="num">14</td><td>Amplitude, leakage, windows, padding</td></tr>
+            <tr><td>8</td><td>Implementation</td><td class="num">8</td><td>Loops, libraries, normalisation</td></tr>
+            <tr><td>9</td><td>Accuracy &amp; testing</td><td class="num">5</td><td>Verification hierarchy</td></tr>
+          </table>
+          <div class="chips reveal">
+            <span class="chip">Notation shared with the companion lecture</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §0 Orientation</span><span class="pn"></span></div>
+  <!-- NOTES: 2 min. Read the A1 claim exactly as written — the compound-operation unit matters in §6 where 20 480 vs 5 120 is explained. Resist telling the Gauss story with dates: the syllabus forbids it until A2 is read. The C1/C2 chip is worth 20 seconds: both MIT courses have a "lecture 19" and they are different lectures; students citing sources must name the course. The timing table is the lecture's contract: §3 and §4 carry the derivation and get the most time. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">Motivation</span> A record the time domain will not explain</div>
+      <h2 class="s-title">A vibration record in the time domain</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="vibration-time" width="880" height="470"></svg></div>
+          <figcaption><b>Figure 1</b> The defined machine record: 1 024 samples at 5 120 Hz (200 ms), accelerometer in g. Five tones; the component table is on the next slide.</figcaption>
+        </figure>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">What the time domain does tell you</div>
+            <ul class="clean">
+              <li>That the machine is running, roughly how fast.</li>
+              <li>That the waveform repeats on several time scales.</li>
+              <li>That a superposition cannot be read by eye.</li>
+            </ul>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">What it cannot tell you</div>
+            <ul class="clean">
+              <li>Which tone belongs to which mechanical fault.</li>
+              <li>Whether the 90 Hz component grew since commissioning.</li>
+              <li>The amplitudes — eye-balling a superposition is guessing.</li>
+            </ul>
+          </div>
+          <div class="def reveal">The spectrum is not new information. It is the same 1 024 numbers in a basis a human can read.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · Motivation</span><span class="pn"></span></div>
+  <!-- NOTES: 2 min. This record is the running example of the whole pair of lectures: 1024 samples at 5120 Hz. The defined record: 25 Hz shaft 0.30 g, 65/115 Hz sidebands 0.09 g each, 90 Hz bearing tone 0.36 g, 250 Hz fan 0.12 g, phases 0 / 1.1 / 0.3 / −0.6 / 0.2 rad. The worked record is noise-free; see reproducibility/machine_record.py. Do not identify the tones yet — let the class squint first. The claim at the bottom is the lecture's philosophy: the DFT is a change of basis, not an information pump. Ask: "if I gave you a ruler and the formula, could you find the 90 Hz amplitude?" (Answer: you would have to correlate — which is exactly what the DFT does.) -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">Motivation</span> The same 1 024 numbers, read as six tones</div>
+      <h2 class="s-title">One-sided amplitude spectrum of the record</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="vibration-spec" width="880" height="470"></svg></div>
+          <figcaption><b>Figure 2</b> <span class="m">A_k = 2|X[k]|/N</span> for interior bins, <span class="m">|X[0]|/N</span> at DC. Every tone sits on its bin, so there is no leakage and each amplitude is recovered exactly.</figcaption>
+        </figure>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">The defined record</div>
+            <table class="tbl compact">
+                <tr><th>f (Hz)</th><th class="num">bin</th><th class="num">A (g)</th><th>component</th></tr>
+                <tr><td class="num">25</td><td class="num">5</td><td class="num">0.30</td><td>shaft 1×</td></tr>
+                <tr><td class="num">65</td><td class="num">13</td><td class="num">0.09</td><td>sideband 90−25</td></tr>
+                <tr><td class="num">90</td><td class="num">18</td><td class="num">0.36</td><td>bearing tone</td></tr>
+                <tr><td class="num">115</td><td class="num">23</td><td class="num">0.09</td><td>sideband 90+25</td></tr>
+                <tr><td class="num">250</td><td class="num">50</td><td class="num">0.12</td><td>fan</td></tr>
+              </table>
+              <p class="small" style="margin-top:8px">Every tone lies exactly on its bin, so each amplitude is read back exactly by <span class="m">2|X[k]|/N</span> — the 90 Hz bearing tone is 0.36 g.</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">What did not change</div>
+            <ul class="clean">
+              <li>No information was added — the spectrum is the same 1 024 numbers, rearranged onto a frequency axis.</li>
+              <li>No speed trick is visible here. The FFT is about <em>cost</em>; §1 makes that cost felt.</li>
+            </ul>
+          </div>
+          <div class="chips reveal">
+            <span class="chip">Δf = 5 Hz</span>
+            <span class="chip">90 Hz sits at bin 18</span>
+            <span class="chip">A = 2|X|/N · assumptions in §7</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · Motivation</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Reveal the tones one at a time if you can point at the figure: 25 Hz shaft, 65/115 Hz sidebands spaced 25 Hz from the 90 Hz bearing tone, 250 Hz fan. Key numbers: Δf = 5120/1024 = 5 Hz, so 90 Hz is bin 18 — an on-bin tone, which is why amplitudes come back clean (no leakage; the leakage story is §7). Say the amplitude rule now but warn its assumptions live in §7 — students who use 2|X|/N blindly on windowed, off-bin data will be wrong. The chip row previews two of the worked examples of §1. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">Motivation</span> Two case files</div>
+      <h2 class="s-title">Two application examples: speech and machinery</h2>
+    </div>
+    <div class="s-body">
+      <div class="two-panel">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="comb-spec" width="820" height="420"></svg></div>
+          <figcaption><b>Figure 3</b> A voiced sound: a comb of harmonics spaced 125 Hz (the pitch) under a two-formant envelope at ≈ 250 Hz and ≈ 1 000 Hz. Signal analysis / speech coding.</figcaption>
+        </figure>
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="case-spectra" width="820" height="420"></svg></div>
+          <figcaption><b>Figure 4</b> Bearing condition monitoring: commissioning baseline (grey) against 340 hours later. The 90 Hz tone grew 0.032 g → 0.36 g, +21.0 dB; sidebands at 65/115 Hz mark the fault type. Instrumentation.</figcaption>
+        </figure>
+      </div>
+      <div class="row reveal">
+        <div class="chip">Decision = difference of two spectra</div>
+        <div class="chip">Report is auditable: every number recomputable</div>
+        <div class="chip">One transform answers all five fault bins at once</div>
+        <div class="chip">Amplitudes assume on-bin tones and a rectangular window (§7)</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · Motivation</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Left figure: the waveform of a vowel repeats every 8 ms — that is 125 Hz pitch; the shape inside a period is the vowel. In the spectrum the pitch becomes a comb and the vowel becomes the envelope — that is the whole idea of "reading" a spectrum. Right figure: the maintenance workflow — acquire 1024 samples at 5120 Hz once an hour, Hann window, one-sided amplitude in g, compare each fault bin with the commissioning baseline, alarm on a trend. Emphasise: 0.36 g means nothing without the 0.032 g at commissioning (growth 20·log10(0.36/0.032) = 21.0 dB). A band-pass filter could find one tone; the transform answers all five and the sixth question: "has anything new appeared?". Communications applications (OFDM) come in the IFFT lecture. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§1</span> Foundation</div>
+      <h2 class="s-title">Sampling and the frequency grid</h2>
+      <div class="s-sub">The DFT never sees the curve. It sees the dots — and the dots have a grid.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="aliasing" width="880" height="440"></svg></div>
+          <figcaption><b>Figure 5</b> 100 Hz and 900 Hz sampled at 1 000 Hz. Both curves pass through exactly the same dots, so no arithmetic on those dots can separate them.</figcaption>
+        </figure>
+        <div class="col">
+          <table class="tbl compact reveal">
+            <tr><th>system</th><th class="num">N</th><th class="num">Δf</th><th>band</th></tr>
+            <tr><td>8 kHz speech</td><td class="num">256</td><td class="num">31.25 Hz</td><td>0 … 4 kHz</td></tr>
+            <tr><td>44.1 kHz audio</td><td class="num">1 024</td><td class="num">43.07 Hz</td><td>0 … 22.05 kHz</td></tr>
+            <tr><td>48 kHz audio</td><td class="num">1 024</td><td class="num">46.875 Hz</td><td>0 … 24 kHz</td></tr>
+            <tr><td>5 120 Hz vibration</td><td class="num">1 024</td><td class="num">5 Hz</td><td>0 … 2 560 Hz</td></tr>
+          </table>
+          <div class="card accent reveal">
+            <div class="h3">The rule in four systems</div>
+            <p class="small">The record length N and the sample rate f<sub>s</sub> together set the frequency grid. Aliasing is fixed before the DFT runs: anything above Nyquist, <span class="m">f_s/2</span>, has already folded onto the grid the transform will report.</p>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“The FFT will sort out which of the two curves is real.” Nothing on the dots distinguishes them; the anti-alias filter did that job before sampling.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §1 The DFT</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. The aliasing figure is the honest limit of the whole business: the record is the only thing the transform sees. Compute one table row out loud: 5120/1024 = 5 Hz per bin. Note the 44.1 kHz row: 44100/1024 = 43.07 Hz — the grid is not "nice" in real systems. Prerequisites check: sampling and aliasing should already be familiar; Euler's identity and geometric series are used in §2–§3. If the class is shaky on geometric series, spend 2 minutes here: sum of r^k = (1-r^N)/(1-r). -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§1</span> The discrete Fourier transform</div>
+      <h2 class="s-title">The DFT definition</h2>
+    </div>
+    <div class="s-body">
+      <div class="eq-plate reveal">
+        <div class="mb">X[k] \;=\; \sum_{n=0}^{N-1} x[n]\, W_N^{k n}, \qquad W_N \;=\; e^{-j 2\pi / N}, \qquad k = 0,1,\dots,N-1</div>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The notation card — shared with the IFFT lecture</div>
+            <div class="kv">
+              <div class="r"><div class="k">record</div><div class="v"><span class="m">x[n]</span>, <span class="m">N</span> samples at rate <span class="m">f_s</span>; record duration <span class="m">T = N/f_s</span></div></div>
+              <div class="r"><div class="k">kernel</div><div class="v"><span class="m">W_N = e^{-j2\pi/N}</span> — one mark on the unit circle; <span class="m">W_N^{kn}</span> is a rotation</div></div>
+              <div class="r"><div class="k">scale</div><div class="v">engineering convention: forward <em>unscaled</em>, inverse <span class="m">1/N</span> — used in both lectures and in MATLAB / NumPy defaults</div></div>
+              <div class="r"><div class="k">halves</div><div class="v">even/odd half-length DFTs are <span class="m">G</span> and <span class="m">H</span> — never E and O (they collide with the electric-field symbol in this course)</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="mb">F_4 = \begin{pmatrix} 1 &amp; 1 &amp; 1 &amp; 1 \\ 1 &amp; W_4^1 &amp; W_4^2 &amp; W_4^3 \\ 1 &amp; W_4^2 &amp; W_4^4 &amp; W_4^6 \\ 1 &amp; W_4^3 &amp; W_4^6 &amp; W_4^9 \end{pmatrix}, \qquad W_4 = e^{-j\pi/2} = -j</div>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Read the matrix</div>
+            <p class="small">Every entry is a rotation: <span class="m">W_4^{kn}</span> walks the circle in quarter turns. Row <span class="m">k</span> is the listener with its own rotating reference at frequency <span class="m">k</span>; all N listeners hear the same N samples. That image is the source of the <span class="m">N^2</span> count.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §1 The DFT</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Derive nothing here; define. Write W_N = e^{-j2π/N} and say out loud: every property, every algorithm, every hardware trick in this lecture is a statement about this one number. The N=4 matrix: note the exponents are all products kn mod 4 in disguise (W_4^4 = 1). The listener image: N listeners, each with its own rotating reference, all hear the same N samples — N×N multiplications. Point at the notation card and promise: the IFFT lecture reuses these symbols verbatim. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§1</span> Bins and units</div>
+      <h2 class="s-title">Bin frequencies and negative frequencies</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="mb">\Delta f = \frac{f_s}{N} = \frac{1}{T}, \qquad \text{bin } k \text{ sits at } f_k = k\,\frac{f_s}{N}</div>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Worked example 1 — the vibration frame</div>
+            <div class="kv">
+              <div class="r"><div class="k">given</div><div class="v"><span class="m">f_s = 5\,120</span> Hz, <span class="m">N = 1\,024</span>, <span class="m">T = 200</span> ms</div></div>
+              <div class="r"><div class="k">bin spacing</div><div class="v"><span class="m">\Delta f = 5\,120/1\,024 = 5</span> Hz = <span class="m">1/0.2</span> s</div></div>
+              <div class="r"><div class="k">90 Hz tone</div><div class="v">bin <span class="m">k = 90/5 = 18</span> — exactly on the grid</div></div>
+              <div class="r"><div class="k">Nyquist</div><div class="v"><span class="m">f_s/2 = 2\,560</span> Hz = bin 512</div></div>
+              <div class="r"><div class="k">real input</div><div class="v">513 distinct bins, k = 0 … N/2</div></div>
+              <div class="r"><div class="k">direct cost</div><div class="v"><span class="m">N^2 = 1\,048\,576</span> complex multiplications</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card reveal">
+            <div class="h3">Real input: X[N−k] = conj(X[k])</div>
+            <ul class="clean">
+              <li>For real <span class="m">x[n]</span>: <span class="m">X[N-k] = X[k]^{*}</span> for <span class="m">1 \le k \le N-1</span>.</li>
+              <li>Even <span class="m">N</span>: bins <span class="m">N/2+1 \dots N-1</span> are <strong>conjugate copies</strong> of bins <span class="m">N/2-1 \dots 1</span> — no independent information.</li>
+              <li><span class="m">X[0]</span> and <span class="m">X[N/2]</span> are real.</li>
+              <li>Bins above <span class="m">N/2</span> are the negative frequencies <span class="m">k-N</span>.</li>
+            </ul>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Degree-of-freedom count</div>
+            <p class="small">2 real values (DC, Nyquist) <span class="m">+</span> 2(N/2 − 1) real values from N/2 − 1 complex bins = <strong>N real degrees of freedom</strong> = the N input samples. Nothing is gained or lost.</p>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“Bin index is just a position in a list.” — it is a frequency, <span class="m">k f_s/N</span>.</li>
+              <li>“Bins above N/2 are new measurements.” — they are mirrors.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §1 The DFT</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Do the arithmetic on the board slowly: 5120/1024 = 5 Hz, 90/5 = 18, 5120/2 = 2560 Hz = bin 512, so distinct bins for real input are 0..512 = 513. The DOF count is the honest answer to "why can we ignore half the spectrum of a real record": it is not an approximation, it is a counting identity. Warn: the one-sided amplitude rule needs assumptions (moved to §7) — here we only define the grid. Bin spacing is NOT resolving power; that distinction waits for §7. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§1</span> The cost of the direct sum</div>
+      <h2 class="s-title">Direct evaluation of the DFT and Parseval’s identity</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Worked example 2 — the anchor sequence</div>
+            <div class="mb tight">x = [1,\, 2,\, 3,\, 4] \;\Longrightarrow\; X = [10,\; -2+2j,\; -2,\; -2-2j]</div>
+            <p class="small">By the definition: <span class="m">X[1] = 1 + 2(-j) + 3(-j)^2 + 4(-j)^3 = 1 -2j -3 + 4j = -2+2j</span>. The other rows follow the same way. This four-point spectrum reappears through the whole lecture pair.</p>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Parseval — a property, not a test</div>
+            <div class="mb tight">\sum |x[n]|^2 = 30, \qquad \frac{1}{4}\sum |X[k]|^2 = \frac{100+8+4+8}{4} = 30</div>
+            <p class="small">The energies agree — as they must, for any DFT. <strong>This confirms the arithmetic; it does not test any code.</strong> (See the §0 warning and §9.)</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="mb tight">\text{cost of the definition:}\quad N^2 \text{ complex multiplications}</div>
+            <div class="mb tight">N(N-1) \text{ complex additions}</div>
+          </div>
+          <table class="tbl compact reveal">
+            <tr><th class="num">N</th><th class="num">direct, complex multiplies</th></tr>
+            <tr><td class="num">4</td><td class="num">16</td></tr>
+            <tr><td class="num">8</td><td class="num">64</td></tr>
+            <tr><td class="num">1 024</td><td class="num">1 048 576</td></tr>
+            <tr><td class="num">65 536</td><td class="num">4 294 967 296</td></tr>
+          </table>
+          <div class="qbox reveal">
+            <div class="q">Q · Double N at fixed f<sub>s</sub>. What changes?</div>
+            <div class="a"><b>A.</b> Δf halves (5 Hz → 2.5 Hz), the record is twice as long (200 → 400 ms), the bin grid doubles — and the direct cost is <b>4×</b>. This pain is the motivation for §2–§4.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why are there N/2 + 1 bins for real input?</div>
+            <div class="a"><b>A.</b> Hermitian symmetry: the upper half is the conjugate mirror, so only k = 0 … N/2 carries independent numbers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">FFT · §1 The DFT</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Compute X[1] of [1,2,3,4] on the board with the powers of −j written out — it is the fastest way to fix the kernel in memory. The Parseval numbers: |X|² = 100 + 8 + 4 + 8 = 120; wait — squared magnitudes: 100, (−2)²+2²=8, 4, 8 → 120, and 120/4 = 30 ✓. Land the distinction: the identity checks arithmetic on paper, not an implementation. Cost table: say "one million complex multiplications per 200 ms frame" and let it hang. This is where the question of §0 becomes urgent. -->
+</section>

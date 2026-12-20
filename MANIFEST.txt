@@ -1,33 +1,38 @@
-SESSION WORK PACKAGE - FFT / IFFT lecture decks (arena/a7287973-frontend-slides)
-=====================================================
-FINAL DELIVERABLES (repo root, also in this zip):
-  FFT_Lecture.html    39 slides, 110 min, zero-dependency single file
-  FFT_Lecture.pdf     39 pages, 1440x810pt landscape, slide-per-page
-  IFFT_Lecture.html   33 slides, 110 min, zero-dependency single file
-  IFFT_Lecture.pdf    33 pages, 1440x810pt landscape, slide-per-page
+Tanta University DSP Lectures — SECOND REVISION deliverables (2026-12-20)
+Branch: arena/a7287973-frontend-slides · v1 preserved at commit aada702 and in archive_v1/
 
-SLIDE SOURCE (editable chunks that assemble into the decks):
-  build/parts/fft/01_slides_01-10.html ... 04_slides_30-39.html
-  build/parts/ifft/01_slides_01-09.html ... 04_slides_27-34.html
+   1065046  sha256:504fef923f4e2bee  FFT_Lecture.html
+   7194756  sha256:3a97001c06325a6b  FFT_Lecture.pdf
+   1050323  sha256:1cc2974f0d15e6fb  IFFT_Lecture.html
+   6333355  sha256:bd4a9a7c65be5bbb  IFFT_Lecture.pdf
+     71438  sha256:1e4405310d317352  FFT_Instructor_Guide.pdf
+     67118  sha256:43840c91255af7ee  IFFT_Instructor_Guide.pdf
+     76056  sha256:b2a56c5433b48e46  Worked_Examples_and_Solutions.pdf
+     51726  sha256:a7bb88cac7adfe7d  DSP_Student_Problem_Set.pdf
+     68762  sha256:9dc9f9b3b459f994  DSP_Technical_Verification_and_References.pdf
+     12844  sha256:3ec74a66f391e1f7  CORRECTION_LOG.md
+         —  (this bundle: decks + guides + problem set + verification + reproducibility/)  session_work_complete.zip
 
-TOOLCHAIN (written this session):
-  build/deck.css       presentation skin (academic palette, 1920x1080 stage)
-  build/deck.js        slide engine, KaTeX boot, SVG diagram renderer
-  build/assemble.py    assembles parts + assets -> *_Lecture.html
-  build/qa.mjs         headless QA: math errors, notes, overflow, nav
-  build/export-pdf.mjs per-slide screenshot -> landscape PDF
+reproducibility/ — verification suite (run: cd reproducibility && python3 run_all.py -> ALL 8 SCRIPTS PASSED):
+      2936  reproducibility/README.md
+      2457  reproducibility/dspref.py
+      4764  reproducibility/machine_record.py
+     33199  reproducibility/machine_record_commissioning.csv
+     33261  reproducibility/machine_record_current.csv
+       933  reproducibility/run_all.py
+      5544  reproducibility/verify_anchor_examples.py
+      5893  reproducibility/verify_convolution.py
+      4030  reproducibility/verify_counts.py
+      4081  reproducibility/verify_normalisation.py
+      3645  reproducibility/verify_ofdm.py
+      2313  reproducibility/verify_sampling.py
+      5516  reproducibility/verify_windows.py
+      6444  reproducibility/__pycache__/dspref.cpython-311.pyc
+       824  reproducibility/matlab/machine_record.m
+       636  reproducibility/matlab/verify_convolution.m
+       785  reproducibility/matlab/verify_counts.m
+       681  reproducibility/matlab/verify_ofdm.m
 
-SUPPORTING ARTIFACTS:
-  build/assets/            KaTeX 0.19.1 inlined (css, js, 24 woff2 fonts)
-  build/qa_shots/          23 FFT QA screenshots
-  build/qa_shots_ifft/     20 IFFT QA screenshots
-  .build/original_decks_text.md   pypdf text extraction of the two original decks
-  source-planning/         copies of the 6 uploaded planning docs (syllabi, checklist, audit, original PDFs)
-
-NOT INCLUDED (third-party toolchain, re-creatable, ~464 MB):
-  build/node_modules (playwright + @sparticuz/chromium), build/nssbuild (NSS/NSPR libs),
-  build/raw (npm package extractions)
-
-REBUILD: cd build && python3 -c "import sys; sys.path.insert(0,'.'); import assemble; assemble.build_deck('fft')"
-QA:      cd build && node qa.mjs ../FFT_Lecture.html qa_shots
-PDF:     cd build && node export-pdf.mjs ../FFT_Lecture.html ../FFT_Lecture.pdf
+Deck QC: qa.mjs 0 errors / 0 overflow / notes on all slides; every slide visually inspected (72/72).
+Unresolved claims (PAPR 8-10 dB, LTE vs 3GPP TS 36.211, sqrt(log N), fft() variant claims, 27.5 Hz 5% image)
+remain FLAGGED — see DSP_Technical_Verification_and_References.pdf and the decks’ appendix slides.

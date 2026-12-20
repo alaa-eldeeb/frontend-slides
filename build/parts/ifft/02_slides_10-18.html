@@ -1,0 +1,439 @@
+<!-- ==================== IFFT SLIDES 10–18 ==================== -->
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> Recap &amp; limits</div>
+      <h2 class="s-title">Summary of the derivation</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="qbox reveal">
+            <div class="q">Q1 · If the forward transform had carried a 1/N, where would the inverse scale go?</div>
+            <div class="a"><b>A.</b> Nowhere: the total must be 1/N, so a 1/N forward means a unit inverse. That is the physics convention of §3.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q2 · Reconstruct x[1] of the anchor example without the full table.</div>
+            <div class="a"><b>A.</b> <span class="m">x[1] = \frac{1}{4}(10 + (-2-2j) + 2 + (-2+2j)) = \frac{8}{4} = 2</span> — the imaginary parts cancel pairwise.</div>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q3 · Where did the proof use W<sub>N</sub><sup>k+N</sup> = W<sub>N</sub><sup>k</sup>?</div>
+            <div class="a"><b>A.</b> In the geometric series: <span class="m">r^{N} = 1</span> is exactly periodicity. The inverse proof uses one forward-lecture fact, not two.</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card warn reveal">
+            <div class="h3">What would break the derivation</div>
+            <p class="small"><strong>A non-orthogonal basis.</strong> Sample a record at uneven instants and the columns of F are no longer orthogonal; the inner sums no longer cancel, no exact inverse of this form exists, and reconstruction becomes a least-squares problem.</p>
+            <p class="small" style="margin-top:8px">Orthogonality is not a detail of the proof — it is the whole reason the pair is computable.</p>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Established so far</div>
+            <ul class="check">
+              <li>The inverse exists and equals the reversed-rotation sum ÷ N.</li>
+              <li>The 1/N total is forced by algebra; its placement is a convention — chosen next.</li>
+              <li>The construction view: N rotated vectors sum to each sample.</li>
+              <li>Hand check: x = [1, 2, 3, 4] rebuilt exactly, row sums real.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Still open</div>
+            <p class="small">Three textbooks print three different formulas for the pair. Which one is right — and what does each change? §3 answers before anything is built.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §2 The Inverse</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Run the three questions as a verbal quiz. Q1 is the bridge to §3's conventions table — students should see that the total scale is physics and the placement is bookkeeping. The non-orthogonal-basis warning is the "what would break it" of the section: mention uneven sampling or a warped time base as the practical instance. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Matrix form</div>
+      <h2 class="s-title">The inverse is the conjugate transpose over N</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="mb">F_{kn} = W_N^{kn}, \qquad (F F^{H})_{k\ell} = \sum_{n=0}^{N-1} W_N^{kn} \overline{W_N^{\ell n}} = \sum_{n} W_N^{(k-\ell)n} = N\,\delta_{k\ell}</div>
+            <div class="mb tight">\boxed{\;F F^{H} = N I \;\;\Longrightarrow\;\; F^{-1} = \frac{1}{N} F^{H}\;}</div>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">What follows from the box</div>
+            <table class="tbl compact">
+              <tr><th>statement</th><th>why</th></tr>
+              <tr><td>the matrix is invertible</td><td>its columns are orthogonal</td></tr>
+              <tr><td>inverse = conjugate transpose ÷ N</td><td>each inner product is N or 0</td></tr>
+              <tr><td>the inverse uses +j</td><td>conjugation flips the sign</td></tr>
+              <tr><td>the inverse costs the same</td><td>it is the same matrix, transposed</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Unitary form</div>
+            <p class="small">The columns of F have length <span class="m">\sqrt{N}</span>, so <span class="m">F/\sqrt{N}</span> is unitary. For N = 4, <span class="m">F^{H}/4</span> is the conjugate of the forward matrix of the companion lecture, divided by 4.</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">In code, one assertion</div>
+            <div class="mb tight"> \texttt{np.allclose(F @ F.conj().T, N*np.eye(N))} </div>
+            <p class="small">Show the class the assertion rather than the algebra — they will write it once and never again. (The proof is the same geometric sum as §2: N equally spaced points on a circle close to zero.)</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why is no separate IFFT algorithm needed?</div>
+            <div class="a"><b>A.</b> The inverse is the forward matrix transposed and conjugated, over N. Same arithmetic, conjugated twiddles, one scaling — §4 makes this operational.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §3 Conventions</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. The matrix view is the exam proof of "inverse = conjugate transpose over N". Point out δ_kℓ is orthogonality wearing a hat. The unitary remark matters for quantum/communications readers: with 1/√N both directions, Parseval is symmetric — which leads straight into the conventions table next. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Normalisation</div>
+      <h2 class="s-title">Normalisation conventions</h2>
+    </div>
+    <div class="s-body">
+      <table class="tbl reveal">
+        <tr><th>convention</th><th>forward</th><th>inverse</th><th>tone of amplitude A on an interior bin gives |X[k₀]|</th><th>Parseval</th></tr>
+        <tr><td><strong>Engineering</strong> — this course, NumPy <span class="mono">backward</span>, MATLAB</td><td class="mono-cell">none</td><td class="mono-cell">1/N</td><td class="num">A·N/2</td><td class="mono-cell">Σ|x|² = (1/N)Σ|X|²</td></tr>
+        <tr><td><strong>Unitary</strong> — NumPy <span class="mono">ortho</span></td><td class="mono-cell">1/√N</td><td class="mono-cell">1/√N</td><td class="num">A·√N/2</td><td class="mono-cell">Σ|x|² = Σ|X|²</td></tr>
+        <tr><td><strong>Forward-scaled</strong> — NumPy <span class="mono">forward</span>, some physics texts</td><td class="mono-cell">1/N</td><td class="mono-cell">none</td><td class="num">A/2</td><td class="mono-cell">Σ|x|² = N·Σ|X|²</td></tr>
+      </table>
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The same tone, three conventions — N = 1024, A = 1</div>
+            <div class="row" style="gap:16px">
+              <div class="chip">engineering: |X| = 512</div>
+              <div class="chip">unitary: 16</div>
+              <div class="chip">forward-scaled: 0.5</div>
+            </div>
+            <p class="small" style="margin-top:10px">In dB: 60.2 dB and 30.1 dB between the conventions. Errors of that size do not hide in a test report.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Consequences</div>
+            <ul class="clean">
+              <li>The one-sided amplitude rule <span class="m">A_k = 2|X[k]|/N</span> <strong>belongs to the engineering convention</strong> (FFT lecture §7) — it changes with the scale.</li>
+              <li>Mean power per sample in engineering units: <span class="m">\frac{1}{N}\sum |x|^2</span>; for the OFDM example of §9, <span class="m">\sum|X|^2/N^{2} = 0.25</span> — power depends on N unless you scale by √N.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">The rule of this slide</div>
+            <p>Put the 1/N in exactly <strong>one</strong> place and write Parseval as a unit test. Then a scale error becomes impossible rather than merely unlikely.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §3 Conventions</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. This is the slide students will cite in five years. Compute one row aloud: unit amplitude cosine, N = 1024, engineering convention → |X[k0]| = N/2 = 512. In unitary: √N/2 = 16. In forward-scaled: 1/2 = 0.5. Warn: libraries' defaults differ — NumPy's default is backward (engineering); MATLAB's ifft carries 1/N; some physics texts scale the forward transform. ALWAYS read the docs for the normalisation. Note the audit correction: the old deck's reason for placing 1/N on the inverse ("energy preservation forbids a scale") is wrong — in the engineering convention the forward transform MULTIPLIES energy by N. The correct reason is the reciprocal-of-gain argument of §2. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§3</span> Scale errors</div>
+      <h2 class="s-title">Symptoms of a scale mistake</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card warn reveal">
+            <div class="h3">The symptoms</div>
+            <ol class="steps">
+              <li>Every amplitude is N times too small — the 1/N was applied twice.</li>
+              <li>The inverse is N times too large — the 1/N was skipped.</li>
+              <li>Parseval fails by exactly N — the same error, caught free.</li>
+              <li>A link budget is off by 20 log₁₀N dB — and nobody knows why.</li>
+            </ol>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">The cure is one line</div>
+            <div class="mb tight">\texttt{ifft(fft(x))} \approx x \quad \text{to } \sim 10^{-15} \text{ in double precision}</div>
+            <p class="small">It catches every scaling error and most indexing errors in this lecture. (Its blind spot — mutually consistent permutation errors — is §4's testing hierarchy.)</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Where the scale should live</div>
+            <ul class="clean">
+              <li><strong>Software:</strong> once, at the end of the inverse, in double precision if the forward transform was integer.</li>
+              <li><strong>Fixed point:</strong> a shift when N is a power of two — or 1/N per stage folded into the twiddles.</li>
+              <li><strong>Never</strong> split the scale across both transforms and hope.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Your reconstruction reads 1024× too large at N = 1024. Which symptom is it, and what is the bug?</div>
+            <div class="a"><b>A.</b> Symptom 2: the inverse's 1/N is missing (or the library's inverse was called with a manual 1/N already applied elsewhere). Parseval fails by exactly N — check it first.</div>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Audit note </div>
+            <p class="small">Round-trip error magnitude is quoted three ways in older materials (1e-16, 1.4e-15, “independent of N”). Teach: <strong>of order machine epsilon times a modest factor</strong>, until a script gives the figure. </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §3 Conventions</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Make the symptoms a chant: double-1/N, missing-1/N, Parseval-by-N, link-budget. For N = 1024 the fourth symptom is 60.2 dB in amplitude — show the arithmetic 20·log10(1024) ≈ 60.2. The one-line cure connects to §4's fuller testing story. Keep the audit flag visible: we do not know the true round-trip error figure; we know its order. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§4</span> One core, two directions</div>
+      <h2 class="s-title">Computing the IFFT with a forward FFT</h2>
+      <div class="s-sub">No second algorithm exists — three switches on the same machine.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Identity 1 · conjugate–FFT–conjugate</div>
+            <div class="mb">x = \frac{1}{N}\, \overline{\operatorname{FFT}\!\left(\, \overline{X} \,\right)}</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">\overline{\operatorname{FFT}(\overline{X})}[n] = \overline{ \sum_k \overline{X[k]} W_N^{kn} }</span><span class="dnote">write it out</span></div>
+              <div class="drow"><span class="m">= \sum_k X[k]\, \overline{W_N^{kn}} = \sum_k X[k] W_N^{-kn}</span><span class="dnote">conj of sum = sum of conj</span></div>
+              <div class="drow"><span class="m">= N\, x[n] \qquad \blacksquare</span><span class="dnote">divide by N at the end</span></div>
+            </div>
+            <p class="small dim" style="margin-top:8px">This is the identity MIT 2.161 prints (C3, Eq. 7). It holds for every N and is the reason an FFT core is sold as a transform core.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">The same machine, three switches</div>
+            <table class="tbl compact">
+              <tr><th>switch</th><th>position for the inverse</th></tr>
+              <tr><td>twiddle table</td><td>conjugated: <span class="m">W_N^{-k}</span> instead of <span class="m">W_N^{k}</span></td></tr>
+              <tr><td>input/output conjugation</td><td>on (before the first stage / after the last)</td></tr>
+              <tr><td>final scaling</td><td>1/N at the end (or per stage)</td></tr>
+              <tr><td>bit reversal</td><td>unchanged</td></tr>
+            </table>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Why the trick works</div>
+            <p class="small">Conjugating the input negates every phase — exactly the sign change the inverse needs. The forward pass then produces the conjugated answer, and the output conjugation returns the phase with the sign reversed twice: unchanged. <strong>Reversing the sign of every exponent is the same as conjugating every twiddle.</strong></p>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“ifft = fft run backwards in time.” Not quite — see the index-reversal identity on the next slide: even that route needs the 1/N and the reversal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §4 One Core</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min of 11. Derive identity 1 live — it is two lines and it kills the "second algorithm" misconception permanently. Physical story: a transmitter that only needs an IFFT uses the same silicon as the receiver. The old decks' "40 % / 45 % conjugation overhead" numbers are unit errors — corrected on the next slide; do not quote them. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§4</span> Identities &amp; cost</div>
+      <h2 class="s-title">Cost of the three routes</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Identity 2 · index reversal</div>
+            <div class="mb tight">x[n] = \frac{1}{N}\, \operatorname{FFT}(X)[(-n) \bmod N]</div>
+            <p class="small">Because <span class="m">\sum_k X[k] W_N^{k(-n)} = \sum_k X[k] W_N^{-kn}</span>. No conjugation needed — but the 1/N and the reversal still are. </p>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Identity 3 · real–imaginary swap</div>
+            <div class="mb tight">x = \frac{1}{N}\, \operatorname{swap}\!\big(\operatorname{FFT}(\operatorname{swap}(X))\big), \quad \operatorname{swap}(z) = j\,\overline{z}</div>
+            <p class="small">Follows from identity 1, since <span class="m">a + jb \mapsto b + ja = j\overline{(a+jb)}</span>. Hardware likes it: a swap is wiring. </p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Cost in real flops — corrected </div>
+            <ul class="clean">
+              <li>Butterflies: same as forward, <span class="m">5N\log_2 N</span> real flops.</li>
+              <li>Conjugation: a sign flip on the imaginary part — <strong>no flops</strong>.</li>
+              <li>The 1/N: 2N real multiplications — at N = 1024 that is 2 048 against 51 200, which is <strong>4 %</strong>.</li>
+            </ul>
+            <p class="small" style="margin-top:8px"></p>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">Testing — the hierarchy applies</div>
+            <p class="small">The round trip <span class="m">\texttt{ifft(fft(x))} \approx x</span> catches scale and many index errors — error of order machine ε × a modest factor. <strong>Blind spot:</strong> a bit-reversed forward paired with a matching inverse round-trips perfectly. So: compare with a direct DFT first (random, impulse, on-bin tone), then round trip (FFT lecture §9).</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why is the second conjugation harmless for real data?</div>
+            <div class="a"><b>A.</b> The result is real, and conjugating a real number does nothing. For general complex x it is essential.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §4 One Core</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Do identity 2's one-liner on the board. Then the unit-error correction: 2N real multiplies for scaling vs (N/2)log₂N COMPLEX multiplies is apples vs oranges; in real flops it is 2048/51200 = 4%. Say the audit finding out loud — it teaches unit discipline better than any abstract rule. Identities 2 and 3 are standard but were derived in the syllabus session without a recorded source; keep the flags. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§4</span> Worked check</div>
+      <h2 class="s-title">The conjugate trick on the anchor spectrum</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Three lines of code</div>
+            <div class="mb tight"> \texttt{Xc = conj(X)} </div>
+            <div class="mb tight"> \texttt{y = fft(Xc)} </div>
+            <div class="mb tight"> \texttt{x = conj(y)/N} </div>
+            <p class="small">Conjugating the input negates the rotation direction; the output conjugation undoes the conjugate; the division supplies the scale.</p>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">The numbers</div>
+            <div class="kv">
+              <div class="r"><div class="k">X</div><div class="v">[10, −2+2j, −2, −2−2j]</div></div>
+              <div class="r"><div class="k">conj(X)</div><div class="v">[10, −2−2j, −2, −2+2j]</div></div>
+              <div class="r"><div class="k">fft(conj X)</div><div class="v">Y = [4, 8, 12, 16] — all real</div></div>
+              <div class="r"><div class="k">conj(Y)/4</div><div class="v"><strong>[1, 2, 3, 4] ✓</strong></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="n4-inverse" width="800" height="330"></svg></div>
+            <figcaption><b>Figure 2</b> The reconstructed record. Row sums 4, 8, 12, 16 divided by 4 — the same integers as the hand table.</figcaption>
+          </figure>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“Conjugating the output is optional for real results.” For general complex x it is not; for real x it only drops rounding noise.</li>
+              <li>“One transform trick is faster than another.” All three identities cost the same; they differ in wiring, not arithmetic.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Your round trip is exact but your spectra look mirrored. What happened?</div>
+            <div class="a"><b>A.</b> A consistent permutation pair: e.g. bit-reversed output feeding an inverse that expects it (the blind spot above). Compare against a direct DFT to see it.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §4 One Core</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Run the three lines on a projector if possible (NumPy/MATLAB); the Y = [4,8,12,16] surprise (all real!) is a good moment — explain: conj-symmetry of the ramp spectrum makes the conj-trick output real. The Q&A blind spot is the same lesson as the FFT lecture §9 — one hierarchy, two lectures. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§5</span> Hermitian symmetry</div>
+      <h2 class="s-title">A record is real if and only if its spectrum is Hermitian</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="h3">Theorem</div>
+            <div class="mb">x[n] \in \mathbb{R}\; \forall n \quad \Longleftrightarrow \quad X[N-k] = X[k]^{*} \;\; (k = 1 \dots N-1)</div>
+            <div class="mb tight">\text{and } X[0] \text{ real; for even } N, \; X[N/2] \text{ real.}</div>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Proof (⇒) — one line</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">X[N-k] = \sum_n x[n] W_N^{(N-k)n} = \sum_n x[n] W_N^{-kn}</span><span class="dnote">periodicity</span></div>
+              <div class="drow"><span class="m">= \overline{ \sum_n x[n] W_N^{kn} } = X[k]^{*}</span><span class="dnote">x real ⇒ conj passes inside</span></div>
+            </div>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Proof (⇐) — two lines</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">x[n]^{*} = \frac{1}{N}\sum_k X[k]^{*} W_N^{kn} = \frac{1}{N}\sum_k X[N-k] W_N^{kn}</span><span class="dnote">substitute the symmetry</span></div>
+              <div class="drow"><span class="m">= \frac{1}{N}\sum_{k'} X[k'] W_N^{-k'n} = x[n]</span><span class="dnote">k′ = N − k</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="hermitian" width="820" height="360"></svg></div>
+            <figcaption><b>Figure 3</b> Magnitudes symmetric about N/2; phases equal and opposite. Exactly the pattern of the anchor ramp: X[1] ↔ X[3] conjugates.</figcaption>
+          </figure>
+          <div class="card ok reveal">
+            <div class="h3">Why the theorem is the working rule</div>
+            <ul class="clean">
+              <li>It is an <strong>if and only if</strong>: symmetry is not decoration — it is the price of realness.</li>
+              <li>It is what makes one-sided displays legitimate (FFT lecture §7).</li>
+              <li>It is what breaks when you edit a spectrum carelessly — next slide.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Which bins of a real 8-point spectrum are constrained to be real?</div>
+            <div class="a"><b>A.</b> X[0] and X[4] (= X[N/2]). The other three pairs are free complex values, but paired.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §5 Symmetry</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min of 11. Prove both directions in class — the (⇐) direction is the one students never see and it is where the N−k substitution earns its keep. The figure mirrors the anchor example: real part of the spectrum symmetric, imaginary part antisymmetric. This theorem is the bridge to editing rules: every edit must respect the pairing or the waveform turns complex. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§5</span> Real-signal synthesis</div>
+      <h2 class="s-title">Counting the real-valued degrees of freedom</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="h3">Synthesis of a real, even-N record</div>
+            <div class="mb tight">x[n] = \frac{X[0]}{N} + \sum_{k=1}^{N/2-1} \frac{2|X[k]|}{N}\cos\!\left(\frac{2\pi kn}{N} + \angle X[k]\right) + \frac{X[N/2]}{N}(-1)^{n}</div>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">The identity behind the amplitude rule</div>
+            <p class="small">Each conjugate pair collapses to one real cosine with amplitude <span class="m">2|X[k]|/N</span>. This is exactly the one-sided amplitude rule of the FFT lecture §7 — same formula, same assumptions, here derived rather than asserted.</p>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Degrees of freedom</div>
+            <ul class="clean">
+              <li><span class="m">X[0]</span> and <span class="m">X[N/2]</span> real: 2 numbers.</li>
+              <li>N/2 − 1 free complex bins: 2(N/2 − 1) = N − 2 real numbers.</li>
+              <li>Total: <strong>N</strong> — the number of samples. Nothing is redundant, nothing is missing.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card reveal">
+            <div class="h3">Reading the formula</div>
+            <ul class="clean">
+              <li>DC is the mean: <span class="m">X[0]/N</span> (signed).</li>
+              <li>Interior bins pair into cosines — magnitude gives amplitude, angle gives phase.</li>
+              <li>Nyquist alternates: <span class="m">\frac{X[N/2]}{N}(-1)^{n}</span> — a tone at f<sub>s</sub>/2, signed.</li>
+              <li>Odd N: no Nyquist term; the pairing runs k = 1 … (N−1)/2.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“The negative-frequency half is extra information.” For real input it is a conjugate copy — which is exactly why editing it <em>separately</em> is the mistake of the next slide.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why does the pair contribute amplitude 2|X[k]|/N and not |X[k]|/N?</div>
+            <div class="a"><b>A.</b> Euler: the pair is two counter-rotating exponentials of weight |X|/N each; together they form one cosine of amplitude 2|X|/N.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §5 Symmetry</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Write the synthesis formula and point at the factor 2: it is the piece students drop in amplitude calculations. The DOF count closes the loop with the FFT lecture's counting argument. If asked about odd N: no Nyquist bin; the pairing runs to (N−1)/2 and the sum of DOF is unchanged. -->
+</section>

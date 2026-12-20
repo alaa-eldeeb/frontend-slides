@@ -1,0 +1,317 @@
+<!-- ==================== IFFT SLIDES 19–26 ==================== -->
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§5</span> Breaking symmetry</div>
+      <h2 class="s-title">Zeroing one bin: a real record turns complex</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card warn reveal">
+            <div class="h3">Worked example (N = 4) — edit one side of a pair</div>
+            <div class="kv">
+              <div class="r"><div class="k">record</div><div class="v">x = [1, 2, 3, 4], &nbsp; X = [10, −2+2j, −2, −2−2j]</div></div>
+              <div class="r"><div class="k">edit</div><div class="v">zero <strong>only</strong> X[1] → X′ = [10, 0, −2, −2−2j]</div></div>
+              <div class="r"><div class="k">result</div><div class="v">y = [1.5−0.5j, &nbsp; 2.5+0.5j, &nbsp; 2.5+0.5j, &nbsp; 3.5−0.5j] — <strong>complex</strong></div></div>
+            </div>
+            <div class="mb tight">y = x - c, \quad c[n] = \tfrac{1}{4}X[1]\, j^{n} = [-0.5+0.5j,\; -0.5-0.5j,\; 0.5-0.5j,\; 0.5+0.5j]</div>
+            <p class="small">The real part of c removes only <strong>half</strong> the tone's amplitude (tone 2|X[1]|/N = 1.414; removed |X[1]|/N = 0.707), and the imaginary part is a quadrature component no sensor measured: Im y = [−0.5, 0.5, 0.5, −0.5].</p>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Edit the pair instead</div>
+            <div class="mb tight">\text{zero } X[1] \text{ and } X[3] \;\Longrightarrow\; y = \frac{10 + (-2)(-1)^{n}}{4} = [2,\, 3,\, 2,\, 3]</div>
+            <p class="small">Real, and the tone is gone completely. Pair discipline is not optional.</p>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="broken-sym" width="820" height="360"></svg></div>
+            <figcaption><b>Figure 4</b> The one-sided edit: real part plausible, imaginary part ±0.5 — half the tone's amplitude, as a quadrature ghost.</figcaption>
+          </figure>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“Zeroing a positive-frequency bin removes that frequency.” It removes half of it and adds a quadrature part.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Same story at the machine record: zero bin 18 (90 Hz) on one side only — what appears?</div>
+            <div class="a"><b>A.</b> A quadrature component of about half the 0.36 g tone’s amplitude (≈ 0.18 g) and a complex waveform. The old deck's figure showed exactly this.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §5 Symmetry</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min. Compute the c[n] sequence on the board — it is the removed component and it makes the half-amplitude story concrete. The y = x − c decomposition shows WHAT was removed: a complex exponential, not a cosine. Pair-zeroing gives [2,3,2,3] — verify by inspection: mean 2.5 with a 2-periodic ripple of ±0.5, i.e. the (-2)(-1)^n/4 term. This is the second silent failure of §0, now explained. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§5</span> Editing rules</div>
+      <h2 class="s-title">Editing a spectrum consistently</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">The rules</div>
+            <ol class="steps">
+              <li>Change bin k and bin N−k <strong>together</strong>, with conjugate values.</li>
+              <li>DC and Nyquist may be changed alone — they have no partner.</li>
+              <li>Check the output is real <strong>to a stated tolerance</strong>.</li>
+              <li>If a complex output is intended (an analytic, one-sided spectrum), say so once and keep it.</li>
+            </ol>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">Library support</div>
+            <ul class="clean">
+              <li>MATLAB's <span class="mono">ifft</span> tests for conjugate symmetry and can return real output; the <span class="mono">'symmetric'</span> option forces it. (D2)</li>
+              <li>NumPy offers <span class="mono">irfft</span> for the half-spectrum — the right tool for real records. (D1)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="qbox reveal">
+            <div class="q">Q · You zero bin 5 of a real 1 024-point record and the output is complex. Two fixes?</div>
+            <div class="a"><b>A.</b> If unintended: also zero bin N − 5 = 1 019 (or enforce symmetry). If intended: keep the complex output as a deliberate one-sided spectrum — or take the real part, knowing half the tone remains.</div>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">The practical habit</div>
+            <p class="small">After every spectral edit, assert:</p>
+            <div class="mb tight">\max_n | \operatorname{Im} y[n] | \lt \varepsilon</div>
+            <p class="small">with ε stated (e.g. 1e−12 in double precision). Symmetry errors are silent on a magnitude plot — the assertion is what catches them.</p>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“The magnitude plot is the signal.” Two records with the same magnitude spectrum can differ completely — the phase carries the waveform (§6).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §5 Symmetry</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. The four rules are the exam answer to "how do I edit a real spectrum safely". The ε-assertion is the professional version of "check the output is real". Connect to §0's failure #2 — this slide is its cure. Exercise 3 in the assessment uses exactly this Q&A. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§6</span> Spectral modification</div>
+      <h2 class="s-title">Spectral masks and time-domain ringing</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="ringing" width="880" height="400"></svg></div>
+          <figcaption><b>Figure 5</b> Left: the IDFT of a hard notch — a Dirichlet kernel spread across the whole block. Right: a transient through that notch; the kernel rings around the burst (dashed: input).</figcaption>
+        </figure>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The derivation</div>
+            <div class="mb tight">Y[k] = M[k]\, X[k] \;\Longrightarrow\; y = x \circledast_N m, \quad m = \operatorname{IDFT}\{M\}</div>
+            <p class="small">By the circular convolution theorem (§7 proves it). For a real output, M must itself be Hermitian.</p>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">Ringing — corrected </div>
+            <ul class="clean">
+              <li>A mask that is 1 on a few bins has a kernel that is a <strong>periodised sinc</strong> across the whole block. A sharp edge in frequency means long oscillation in time.</li>
+              <li>For a stationary <em>on-bin</em> tone, zeroing its bin pair removes exactly that sinusoid — <strong>nothing rings</strong> (§5's pair example gave [2,3,2,3], clean).</li>
+              <li>Ringing is what a hard mask does to <strong>transient or off-bin content</strong>. </li>
+              <li>Smoother tapers (raised-cosine over a few bins) shorten the kernel at the price of a wider transition band.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception</div>
+            <p>“A bigger FFT removes ringing.” It lengthens the kernel. Only a <em>smoother mask</em> helps.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §6 Modification</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min of 14. The spotlight analogy: a hard-edged spotlight (sharp mask) casts long fringes; a soft-edged one does not. Make the corrected claim explicit — the old deck said an on-bin notch "rings around the burst" of the machine record; the honest statement is that on-bin stationary components are removed exactly, and the kernel rings on transients and off-bin content. The flag preserves the uncertainty instead of inventing a confirmation. The convolution theorem forward-reference is deliberate — §7 proves Y = X·H means circular convolution only. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§6</span> Magnitude vs phase</div>
+      <h2 class="s-title">The magnitude spectrum is not the signal</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">A phase change is a waveform change</div>
+            <ul class="clean">
+              <li>Multiply a conjugate pair by <span class="m">e^{\pm j\varphi}</span>: <span class="m">\cos(\omega n + \theta) \to \cos(\omega n + \theta + \varphi)</span>. The magnitude plot is <strong>unchanged</strong>; the record is not.</li>
+              <li>A linear phase ramp <span class="m">X[k] W_N^{km}</span> is a <strong>circular shift</strong> by m samples — the shift theorem.</li>
+            </ul>
+          </div>
+          <div class="eq-plate reveal">
+            <div class="h3">Worked example (N = 4) — shift by +1</div>
+            <div class="mb tight">X'[k] = X[k]\, W_4^{k} = [10,\; 2+2j,\; 2,\; 2-2j]</div>
+            <p class="small center dim">since (−2+2j)(−j) = 2+2j, &nbsp; (−2)(−1) = 2, &nbsp; (−2−2j)(j) = 2−2j</p>
+            <div class="mb tight">x'[n] = [4,\, 1,\, 2,\, 3] \qquad \text{— the circular shift of } [1,2,3,4]</div>
+            <p class="small center dim">rows: 16/4, 4/4, 8/4, 12/4</p>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="shift-stems" width="820" height="360"></svg></div>
+            <figcaption><b>Figure 6</b> Hollow: x = [1, 2, 3, 4]. Solid: x′ = [4, 1, 2, 3]. Same |X|, different waveform.</figcaption>
+          </figure>
+          <div class="qbox reveal">
+            <div class="q">Q · You rotate one conjugate pair by 90°. What does the magnitude plot show?</div>
+            <div class="a"><b>A.</b> No change at all. The waveform moves by a quarter period of that component. If you grade by magnitude only, you will miss it.</div>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“Zero-phase processing is free of side effects.” Applied blockwise it wraps around (§7).</li>
+              <li>“Peak/RMS changes follow magnitude edits.” Depends entirely on phase — the old RMS table mixed numbers from different bins and is <strong>not reused here</strong>. </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §6 Modification</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. The shift-theorem arithmetic is worth doing live: W₄¹ = −j; multiply each coefficient; invert row by row. The old deck's machine-record figures (magnitude ×2 / phase +90° / both zeroed mixing numbers from different bins — audit I6) are deliberately not reproduced; if you need the demo, generate it fresh from a stated record. The exam line: "the magnitude plot is not the signal". -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§7</span> Circular vs linear convolution</div>
+      <h2 class="s-title">Multiplying spectra convolves on the circle</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The theorem</div>
+            <div class="mb tight">Y[k] = X[k]\, H[k] \;\;\Longleftrightarrow\;\; y[n] = x \circledast_N h = \sum_{m=0}^{N-1} x[m]\, h\big[[n-m]_N\big]</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">Y[k] = \sum_n \sum_m x[m] h[[n-m]_N] W_N^{kn}</span><span class="dnote">substitute the definition</span></div>
+              <div class="drow"><span class="m">r = [n-m]_N: \; W_N^{kn} = W_N^{km} W_N^{kr}</span><span class="dnote">periodicity of W</span></div>
+              <div class="drow"><span class="m">Y[k] = \big(\sum_m x[m]W_N^{km}\big)\big(\sum_r h[r]W_N^{kr}\big) = X[k]H[k] \; \blacksquare</span><span class="dnote">factors</span></div>
+            </div>
+            <p class="small" style="margin-top:8px"><strong>Only</strong> the circular convolution falls out of the product — nothing else.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">When circular = linear</div>
+            <ul class="clean">
+              <li>Linear convolution of lengths L and M has length L + M − 1.</li>
+              <li><strong>If N ≥ L + M − 1</strong> (zero-pad both to N): the wrapped samples land on zeros and the results agree.</li>
+              <li>If N is smaller: the last L + M − 1 − N samples add onto the first ones — <em>time aliasing</em>.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“Multiplying spectra gives the filtered signal.” Only the circular one.</li>
+              <li>“The wrap is a bug.” It is exactly what a periodic signal needs — and what OFDM's cyclic prefix deliberately creates (§9).</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · x has 1 536 samples, h has 512. Smallest power-of-two N for one-shot fast convolution?</div>
+            <div class="a"><b>A.</b> 2 048: L + M − 1 = 2 047. (This is the worked cost example of §8.)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §7 Convolution</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min of 14. Prove the theorem on the board — the periodicity substitution W^{kn} = W^{km}W^{kr} is the whole trick and it is where the circular (mod N) structure enters. Say the direction of the equivalence: IDFT{XH} equals the circular convolution, never the linear one. The L+M−1 rule is the working rule of §8; the Q&A numbers become the cost example. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§7</span> Worked example</div>
+      <h2 class="s-title">x = [1, 2, 3, 4], h = [1, −1] — the wrap, written out</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Direct, both ways</div>
+            <div class="kv">
+              <div class="r"><div class="k">linear (5 samples)</div><div class="v">[1, 1, 1, 1, −4]</div></div>
+              <div class="r"><div class="k">circular N = 4</div><div class="v">y[0] = x[0]h[0] + x[3]h[1] = 1 − 4 = −3 → <strong>[−3, 1, 1, 1]</strong></div></div>
+              <div class="r"><div class="k">the wrap</div><div class="v">the fifth sample (−4) reappears at index 0: 1 − 4 = −3</div></div>
+              <div class="r"><div class="k">circular N = 5</div><div class="v">[1, 1, 1, 1, −4] — identical to linear ✓</div></div>
+            </div>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Via the DFT — the product route</div>
+            <div class="mb tight">H[k] = 1 - (-j)^{k} = [0,\; 1+j,\; 2,\; 1-j]</div>
+            <div class="mb tight">Y = X \cdot H = [0,\; -4,\; -4,\; -4]</div>
+            <div class="mb tight">y = \tfrac{1}{4}[-12,\, 4,\, 4,\, 4] = [-3,\, 1,\, 1,\, 1] \;\; ✓</div>
+            <p class="small">Same answer as the direct circular sum. The product computes the circle, always.</p>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="wrap-fig" width="820" height="380"></svg></div>
+            <figcaption><b>Figure 7</b> Left: the five linear outputs. Right: the four circular outputs — the −4 has wrapped onto n = 0 and changed the first sample's value.</figcaption>
+          </figure>
+          <div class="qbox reveal">
+            <div class="q">Q · Which single term is the wrapped one?</div>
+            <div class="a"><b>A.</b> x[3]·h[1] = 4·(−1) = −4 — the output that should have been the fifth sample. In the circular sum it lands at index 0.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §7 Convolution</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Do BOTH routes on the board — direct circular sum first (fast), then the DFT product (the point). The H[0] = 0 detail: h = [1, −1] has zero DC, so Y[0] = 0 — a nice sanity check that lands in the inverse as "sum of y is zero": −3+1+1+1 = 0 ✓. Note N = 5 padding removes the wrap — that is the seed of the zero-padding rule. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§7</span> Zero-padding</div>
+      <h2 class="s-title">Zero padding removes the wrap</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The procedure</div>
+            <ol class="steps">
+              <li>Pad x to length <span class="m">N \ge L + M - 1</span> with zeros.</li>
+              <li>Pad h to the same length N.</li>
+              <li>Compute X = FFT(x) and H = FFT(h), both length N.</li>
+              <li>Multiply point by point: <span class="m">Y[k] = X[k] H[k]</span>.</li>
+              <li>Invert and keep the first L + M − 1 samples.</li>
+            </ol>
+            <p class="small" style="margin-top:10px">If N is smaller, the samples that would fall beyond index N−1 are <strong>added to the front</strong> — time aliasing.</p>
+          </div>
+          <div class="card warn reveal">
+            <div class="h3">Padding in the other domain — interpolation</div>
+            <p class="small">Appending zeros to x refines the <em>frequency</em> grid (FFT lecture §7). Inserting zeros into X, split symmetrically about Nyquist, <strong>interpolates x</strong>.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Interpolation worked (N = 4 → M = 8)</div>
+            <div class="mb tight">x = [1,\, 0,\, -1,\, 0] \;\Rightarrow\; X = [0,\, 2,\, 0,\, 2] \;\Rightarrow\; X' = [0,\, 2,\, 0,\, 0,\, 0,\, 0,\, 0,\, 2]</div>
+            <div class="mb tight">x'[m] = \cos(\pi m/4) = [1,\, .707,\, 0,\, -.707,\, -1,\, -.707,\, 0,\, .707]</div>
+            <p class="small">Even samples reproduce x; odd samples are new. Scale by 1/N — the <em>original</em> length. If X[N/2] ≠ 0, split it between bins N/2 and M − N/2 to keep Hermitian symmetry. </p>
+          </div>
+          <figure class="fig reveal">
+            <div class="plot-wrap"><svg data-plot="interp" width="800" height="240"></svg></div>
+            <figcaption><b>Figure 8</b> Interpolated record: even samples (heavy) are the original; odd samples are new.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §7 Convolution</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. The 1/N bookkeeping reappears here as "scale by the original length" — if you scale by 1/M the amplitude halves. The interpolation example is exact: cos(πm/4) samples are 1, √2/2, 0, −√2/2... The Nyquist-split rule is standard but unsourced in our notes (flagged). Contrast both paddings in one breath: zeros appended in time → finer frequency grid; zeros inserted in spectrum (symmetrically) → finer time grid. Neither adds information. -->
+</section>

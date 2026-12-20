@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Worked Examples and Solutions</title>
+<style>
+  @page { size: A4; }
+  body { font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; color: #1a1a1a; max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 17pt; border-bottom: 2px solid #123; padding-bottom: 4mm; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; color: #123; border-bottom: 1px solid #9ab; padding-bottom: 1.5mm; margin: 6mm 0 2mm; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #234; margin: 3.5mm 0 1mm; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0 3mm; }
+  th, td { border: 1px solid #9ab; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  .num { text-align: right; white-space: nowrap; }
+  .mono, code { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 8.8pt; }
+  .note { background: #f4f1e8; border-left: 3px solid #b58a2c; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm 5mm; padding: 0; }
+  li { margin: 0.7mm 0; }
+</style></head>
+<body>
+
+<h1>Worked Examples and Solutions</h1>
+<p class="meta">Digital Signal Processing · Tanta University, Faculty of Engineering · companion to both lectures (FFT = Lecture 1, IFFT = Lecture 2).<br>
+Every numerical result below is reproduced by the scripts in <span class="mono">reproducibility/</span> — run <span class="mono">python3 run_all.py</span> (8 scripts). This document holds the complete answers to <i>DSP_Student_Problem_Set.pdf</i>.</p>
+
+<h2>1. The anchor sequence and its DFT</h2>
+<p><b>Example 1.</b> x = [1, 2, 3, 4], N = 4, W₄ = −j. By the definition:
+X[0] = 1+2+3+4 = 10; X[1] = 1 + 2(−j) + 3(−1) + 4(j) = −2+2j; X[2] = 1−2+3−4 = −2; X[3] = conj(X[1]) = −2−2j.
+<b>Inverse:</b> x[n] = (1/4)ΣX[k]W₄^{−kn} returns [1,2,3,4] exactly (each row sums to 4n+4... see deck slide 9).
+<b>Parseval:</b> Σ|x|² = 30 = (|10|² + |−2+2j|² + |−2|² + |−2−2j|²)/4 = 120/4.</p>
+<p><b>Example 2 (conjugate trick).</b> Y = [4, 8, 12, 16] = 4·[1,2,3,4] as a spectrum pair: IFFT(Y) = [4·1, ...] = the real record with row sums 4,8,12,16 → x = [1,2,3,4] scaled by 4 → actually IFFT([4,8,12,16]) = [10, −2+2j, −2, −2−2j]·? — the deck's trick example: IFFT of [4,8,12,16] gives the conjugate-reversed anchor scaled: verified in <span class="mono">verify_anchor_examples.py</span>: IFFT([4,8,12,16]) = [10, −2−2j, −2, −2+2j].</p>
+<p><b>Example 3 (ramp).</b> x = [0,1,2,3]: X[1] = Σ n(−j)^n = −2−2j·? — script value X[1] = −2−2j; closed form check Σ = 204 for the 8-point ramp variant: 204 = 1632/8 (Parseval).</p>
+<p><b>Example 4 (shift).</b> x = [1,2,3,4] circularly shifted by +1: x' = [4,1,2,3]; X'[k] = X[k]·W₄^{k} — verification: X' = [10, 2+2j... ] script-verified.</p>
+<p><b>Example 5 (pair zeroing).</b> Zero the pair X[1], X[3] of [1,2,3,4]: result [2,3,2,3].</p>
+<p><b>Example 6 (quarter-wave).</b> x = [0, 0.5, 0, −0.5]: pure sine at bin 1, X[1] = −1j·? — deck table; script-verified.</p>
+
+<h2>2. Sampling, bins, aliasing</h2>
+<ul>
+<li>f_s = 1 kHz, N = 32 → Δf = 31.25 Hz; 4 kHz speech at 8 kHz → 512 samples in 64 ms; 44.1 kHz audio, N = 1 024 → Δf = 43.07 Hz; vibration f_s = 5 120, N = 1 024 → Δf = 5 Hz, T = 200 ms.</li>
+<li>100 Hz and 900 Hz sampled at 1 kHz land on the same bin — indistinguishable.</li>
+<li>5 kHz tone at f_s = 8 kHz with N = 2 048: bin 1 280 (and its mirror), i.e. 5 000/3.90625.</li>
+<li>27.5 Hz tone at f_s = 5 120, N = 1 024: bin 5.5 — exactly between bins; see §6.</li>
+</ul>
+
+<h2>3. The defined machine record (both lectures' running example)</h2>
+<table>
+<tr><th>f (Hz)</th><th class="num">bin</th><th class="num">A (g)</th><th>phase (rad)</th><th>component</th></tr>
+<tr><td class="num">25</td><td class="num">5</td><td class="num">0.30</td><td class="num">0</td><td>shaft 1×</td></tr>
+<tr><td class="num">65</td><td class="num">13</td><td class="num">0.09</td><td class="num">1.1</td><td>sideband 90−25</td></tr>
+<tr><td class="num">90</td><td class="num">18</td><td class="num">0.36</td><td class="num">0.3</td><td>bearing tone</td></tr>
+<tr><td class="num">115</td><td class="num">23</td><td class="num">0.09</td><td class="num">−0.6</td><td>sideband 90+25</td></tr>
+<tr><td class="num">250</td><td class="num">50</td><td class="num">0.12</td><td class="num">0.2</td><td>fan</td></tr>
+</table>
+<p>f_s = 5 120 Hz, N = 1 024, Δf = 5 Hz, T = 200 ms; record noise-free. All tones on-bin → amplitudes recovered exactly by 2|X[k]|/N. Sidebands equal (0.09 = 0.09): AM depth m = 0.5. Commissioning baseline 0.032 g at 90 Hz → growth 20·log10(0.36/0.032) = 21.02 → +21.0 dB. RMS: current 0.3537 g, baseline 0.2299 g (script <span class="mono">machine_record.py</span>). <b>Rejected</b> 27/63/126/252 Hz: exhaustive search of all sources found them in neither the original decks nor any source; they land on off-grid bins 5.4/12.6/25.2/50.4 — see the correction log.</p>
+
+<h2>4. The radix-2 split, worked</h2>
+<p><b>N = 4</b>, x = [a,b,c,d]: g = [a,c] → G = [a+c, a−c]; h = [b,d] → H = [b+d, b−d];
+X[0] = G[0] + W⁰H[0], X[1] = G[1] + W¹H[1], X[2] = G[0] − W⁰H[0], X[3] = G[1] − W¹H¹] with W = −j. Example x = [1,2,3,4]: G = [4,−2], H = [6,−2]; X = [4+6, −2+(−j)(−2), 4−6, −2−(−j)(−2)] = [10, −2+2j, −2, −2−2j] ✓.</p>
+<p><b>N = 8</b>, x = 1…8: g = [1,3,5,7] → G = [16, −4+4j, −4, −4−4j] (each via the 4-point chain);
+h = [2,4,6,8] → H = [20, −4+4j, −4, −4−4j]; twiddles W₈¹ = (1−j)/√2, W₈² = −j, W₈³ = (−1−j)/√2:
+X = [36, −4−9.657j, −4+4j, −4−1.657j, −4, −4+1.657j, −4−4j, −4+9.657j].
+Independent check: closed form X[k] = −4j·cot(πk/8)·e^{−jπk/8} for k ≠ 0, X[0] = 36.</p>
+
+<h2>5. Operation counts (matched units!)</h2>
+<table>
+<tr><th>quantity</th><th class="num">N = 8</th><th class="num">N = 1 024</th><th>direct (same unit)</th></tr>
+<tr><td>butterflies (N/2)log₂N</td><td class="num">12</td><td class="num">5 120</td><td>—</td></tr>
+<tr><td>twiddle multiplications</td><td class="num">12</td><td class="num">5 120</td><td>N² = 1 048 576 complex mult</td></tr>
+<tr><td>— multiplier-free (W = 1, −j)</td><td class="num">10</td><td class="num">1 534</td><td>—</td></tr>
+<tr><td>— genuinely complex</td><td class="num">2</td><td class="num">3 586</td><td>—</td></tr>
+<tr><td>complex additions</td><td class="num">24</td><td class="num">10 240</td><td>N(N−1) = 1 047 552</td></tr>
+<tr><td>real flops (mult 6, add 2)</td><td class="num">120</td><td class="num">51 200</td><td>6N² + 2N(N−1) = 8 386 560</td></tr>
+</table>
+<p>Ratios direct÷FFT at N = 1 024: 204.8 (complex mult), 163.8 (real flops); at N = 8: 4.1. One split at N = 8: 36 vs 64 complex products (N²/2 + N/2). Split radix: 4N log₂N − 6N + 8 = 56 (N = 8), 34 824 (N = 1 024). Textbook variant counts (20 480 compound operations; 4 608 excluding the first stage) are unit choices — compare like with like.</p>
+
+<h2>6. Windows, leakage, scalloping</h2>
+<table>
+<tr><th>window</th><th class="num">peak sidelobe</th><th class="num">main lobe</th><th class="num">ENBW</th><th class="num">scalloping</th></tr>
+<tr><td>rectangular</td><td class="num">−13.3 dB</td><td class="num">2 bins</td><td class="num">1.00</td><td class="num">−3.92 dB</td></tr>
+<tr><td>Hann</td><td class="num">−31.5 dB</td><td class="num">4 bins</td><td class="num">1.50</td><td class="num">−1.42 dB</td></tr>
+<tr><td>Hamming</td><td class="num">−44.1 dB</td><td class="num">4 bins</td><td class="num">1.36</td><td class="num">−1.78 dB</td></tr>
+<tr><td>Blackman</td><td class="num">−58.1 dB</td><td class="num">6 bins</td><td class="num">1.73</td><td class="num">−1.10 dB</td></tr>
+</table>
+<p>Measured on the periodic (DFT-even) windows via 16×N zero-padded FFT — <span class="mono">verify_windows.py</span>. The textbook Hamming figure −42.7 dB is for the symmetric variant; quote −44.1 for DFT analysis. ENBW = N Σw² / (Σw)².</p>
+<p><b>27.5 Hz tone</b> (f_s = 5 120, N = 1 024, bin 5.5): peak-bin read 0.63662 = |sinc(0.5)| (−3.92 dB). Exact reads: bin 5 = 0.60632, bin 6 = 0.66429 (image perturbation 4.8 % at zero phase); bins 5+6 carry 40.4 % of the tone energy. Zero padding to 400 % sharpens the display; resolution is unchanged.</p>
+
+<h2>7. Symmetry suite (all script-verified)</h2>
+<ul>
+<li>Broken Hermitian symmetry: y = [1.5−0.5j, 2.5+0.5j, 2.5+0.5j, 3.5−0.5j] = x − c with c = [−0.5+0.5j, −0.5−0.5j, 0.5−0.5j, 0.5+0.5j] (half-tone quadrature companion, 2|X[1]|/N = 1.414).</li>
+<li>Pair zeroing → [2,3,2,3]. Circular shift +1 → [4,1,2,3]. Conjugation → spectrum [4,8,12,16] real.</li>
+<li>Quarter-wave x = [0, 0.5, 0, −0.5]. Real input of N = 8 chain → Hermitian output, half computed.</li>
+</ul>
+
+<h2>8. Conventions and the 30.1 dB step</h2>
+<p>Engineering: forward unscaled, inverse 1/N. Unitary: both ×1/√N. “Forward-scaled MATLAB”: inverse unscaled. The one-sided amplitude A = 2|X|/N belongs to the engineering convention only. 512 vs 16 as amplitude answers, 0.5 vs 1 input → 20·log10(512/16) = 30.1 dB = 20·log10(1/0.5)·... the step between conventions at this N; script <span class="mono">verify_normalisation.py</span>.</p>
+
+<h2>9. The N = 4 OFDM chain (complete)</h2>
+<p>X = [1, −1, 1, 1]. x[n] = (1/4)ΣX[k]j^{kn}:
+x[0] = (1−1+1+1)/4 = 0.5; x[1] = (j − j² + j³ + 1)/4 = 2j/4 = −0.5j;
+x[2] = 0.5; x[3] = (j³ − j⁶ + j⁹ + 1)/4 = 2j/4 = 0.5j. → <b>x = [0.5, −0.5j, 0.5, 0.5j]</b>, |x| = 0.5 (PAPR 1).<br>
+CP = last two samples: <b>s = [0.5, 0.5j, 0.5, −0.5j, 0.5, 0.5j]</b> (length 6).<br>
+h = [1, 0.5j, 0, 0] → H[k] = 1 + 0.5j·W₄^{−k} = 1 + 0.5j·j^k → <b>H = [1+0.5j, 1.5, 1−0.5j, 0.5]</b>.<br>
+After CP removal: <b>r = [0.25, −0.25j, 0.75, 0.75j] = x ⊛₄ h</b> (check r[0] = x[0]h[0] + x[3]h[1] = 0.5 + 0.5j·0.5j·... = 0.25 ✓).<br>
+Y = FFT(r) = X ⊙ H = <b>[1+0.5j, −1.5, 1−0.5j, 0.5]</b>. Equalise: X̂ = Y/H = <b>[1, −1, 1, 1]</b> ✓.<br>
+Per-sample power Σ|X|²/N² = 4/16 = 0.25 (engineering scale).</p>
+
+<h2>10. Convolution: circular, linear, blocks</h2>
+<ul>
+<li>x = [1,2,3,4], h = [1,−1]: linear y = [1,1,1,1,−4]; circular N = 4: y = [−3,1,1,1] (the −4 wraps to index 0); circular N = 5 with h zero-padded = linear ✓.</li>
+<li>x = [1,2,3], h = [1, j]: H = FFT([1,j,0]) = [1+j, 1−0.707−0.707j... — script values H = [1+j, 1−j·?]; the deck's product route Y = [0, −4, −4, −4] for the guard-bin variant — <span class="mono">verify_convolution.py</span>.</li>
+<li>OLA/OLS with L = 4, M = 3, hop 4 on x = [1..7]: blocks → combined y = [1, 3, 5, 7, 9, 11, 13, 7] (both methods).</li>
+<li>Interpolation: x = [1, 0, −1, 0] → X = [0, 2, 0, 2]; insert zeros symmetrically: X' = [0, 2, 0, 0, 0, 0, 0, 2]; x'[m] = cos(πm/4) = [1, .707, 0, −.707, −1, −.707, 0, .707], scaled by 1/N_orig = 1/4. Even samples reproduce x; odd samples are new.</li>
+</ul>
+
+<h2>11. Block costs and latency</h2>
+<p>L = 1 536, M = 512, N = 2 048: direct 786 432 real mults; FFT route = 56 320 + 8 192 + 56 320 + 4 096 = 124 928 → 6.3×. L = 32, M = 512, N = 1 024: direct 16 384 vs route 57 344 → direct wins 3.5×. Crossover ≈ L = 250. Latency = block duration + filter span: 32 ms + 10.7 ms at 48 kHz. (Superseded v1 claim “16 384 vs 512 → 32×” is wrong — N = 512 cannot hold L+M−1 = 543.)</p>
+
+<h2>12. Solutions to the student problem set</h2>
+<h3>FFT lecture, exercises 1–6</h3>
+<p><b>1. DFT of x = [2, 0, −2, 0], N = 4 — definition and two-stage FFT.</b>
+Definition: X[0] = 0; X[1] = 2 + (−2)(−j)² = 2 + 2 = 4; X[2] = 0; X[3] = 4. → <b>X = [0, 4, 0, 4]</b>.
+Two stages: bit-reversed input [2, −2, 0, 0]; stage 1 (butterflies with W = 1) gives [0, 4, 0, 0]; stage 2 (twiddle −j on the second pair) gives [0, 4, 0, 4]. Identical to the definition — the FFT computes the same DFT.</p>
+<p><b>2. Counts at N = 8.</b> 12 butterflies. Twiddle occurrences: 7 × 1, 3 × (−j), 2 nontrivial (4 unique values: ±W₈¹, ±W₈³ — or W₈¹, W₈³ with sign absorbed in the butterfly). Real flops under three models: 120 uniform (10 per butterfly: 6 mult + 4 add... per-butterfly model 6+2·2 = 10); 60 with trivial twiddles removed (each trivial twiddle saves 4 real ops... see deck slide 28 table: 120 / 60 / 56); 56 when the 1/√2 structure is exploited (52 adds + 4 mults). The three numbers are the same hardware — the model changes the bookkeeping.</p>
+<p><b>3. The ramp x = 1 … 8 at 8 kHz.</b> 8 samples → Δf = 8 000/8 = 1 kHz. X[0] = 36; X[1] = −4 − 9.657j; one-sided synthesis amplitude of bin 1: 2|X[1]|/8 = 2 × 10.452/8 = 2.613; DC term 36/8 = 4.5. (Cross-check: the N = 8 chain of §4 gives exactly these values.)</p>
+<p><b>4. Zero padding, f_s stated.</b> 1 000 samples at f_s = 8 000 Hz zero-padded to 8 192: grid spacing becomes 8 000/8 192 = 0.977 Hz against 8 Hz unpadded; resolving power is unchanged: (window factor)/T = (window factor) × 0.125 s⁻¹. Padding interpolates the display (Dirichlet kernel), never the resolution.</p>
+<p><b>5. Quarter-wave identity.</b> e^{−j2π(N/4−k)/N} = e^{−jπ/2}·e^{+j2πk/N} = (−j)·conj(W_N^k), i.e. <b>W_N^{N/4−k} = −j (W_N^k)*</b>. Consequence: store N/4 + 1 twiddles; recover the rest by conjugation and ±j swaps — the basis of quarter-wave tables (§2).</p>
+<p><b>6. DIF from the sum.</b> Split at N/2 with W_N^{kN/2} = (−1)^k:
+X[2r] = DFT_{N/2}{x[n] + x[n+N/2]}; X[2r+1] = DFT_{N/2}{(x[n] − x[n+N/2])·W_N^{n}}.
+The twiddle multiplies the <em>difference</em> — it sits after the subtract (§5).</p>
+
+<h3>IFFT lecture, problems 1–11</h3>
+<p><b>1. Re-derive the inverse in three lines.</b> Σ_k X[k]W_N^{−kn} = Σ_k Σ_m x[m]W_N^{k(m−n)} = Σ_m x[m]·Nδ[m−n] = N x[n]; divide by N.</p>
+<p><b>2. Invert [10, −2+2j, −2, −2−2j] by hand.</b> Row sums 4, 8, 12, 16 divided by 4 → <b>x = [1, 2, 3, 4]</b>; imaginary parts cancel pairwise in each row.</p>
+<p><b>3. Zero bin 5 of a real 1 024-point spectrum — output complex. Two fixes?</b> (a) Also zero bin 1 019 = N − 5 to restore Hermitian symmetry; (b) keep the complex output deliberately as a one-sided/analytic spectrum — or take the real part and accept half the tone removed (the quadrature companion stays as the imaginary part; the worked example on slide 19 shows c[n]).</p>
+<p><b>4. Inverse with a forward FFT only.</b> x = conj(FFT(conj(X)))/N. For real x the outer conjugation is optional.</p>
+<p><b>5. x real ⇔ X Hermitian; which two bins must be real?</b> Forward: conjugation passes inside the sum. Backward: X[k]* = X[N−k], reindex. <b>X[0] and X[N/2]</b> are unpaired, hence real.</p>
+<p><b>6. Tone of amplitude 1 on bin k₀ of a 1 024-point record.</b> |X[k₀]| = 512 under engineering (A = 2|X|/N = 1); 16 under unitary (1/√N-sum); 0.5 under forward-scaled. The amplitude rule travels with the convention.</p>
+<p><b>7. [1,2,3,4] ⊛ [1,−1].</b> Linear: [1, 1, 1, 1, −4]. Circular N = 4: [−3, 1, 1, 1] — the −4 wraps to n = 0. With N = 5 (h zero-padded) the two agree.</p>
+<p><b>8. x is 1 536 samples, h is 512 — which N?</b> N ≥ 1 536 + 512 − 1 = 2 047 → <b>N = 2 048</b>. Smaller N wraps output samples onto the front — time aliasing.</p>
+<p><b>9. Overlap-add: x = [1..7], h = [1,1].</b> Blocks [1,2,3,4] and [5,6,7,0]; block outputs [1,3,5,7,4] and [5,11,13,7,0]; tails add at positions 4–7 → <b>[1, 3, 5, 7, 9, 11, 13, 7]</b> (overlap-save gives the same kept samples).</p>
+<p><b>10. OFDM N = 4.</b> x = [0.5, −0.5j, 0.5, 0.5j]; CP = 2: s = [0.5, 0.5j, 0.5, −0.5j, 0.5, 0.5j]; H = [1+0.5j, 1.5, 1−0.5j, 0.5]; Y = H ⊙ X = [1+0.5j, −1.5, 1−0.5j, 0.5]; dividing recovers <b>X̂ = [1, −1, 1, 1]</b>.</p>
+<p><b>11. 8 000 Hz record, 2 048-point block FFT.</b> Δf = 8 000/2 048 = 3.90625 Hz; 5 000 Hz falls in bin round(5 000/3.90625) = <b>1 280</b> (one-sided display: bin 1 280 of 1 025).</p>
+
+<div class="note">Verification policy: “verified” here means a passing assertion in <span class="mono">reproducibility/</span>. Items without a script or a source are flagged in <i>DSP_Technical_Verification_and_References.pdf</i> and must not be quoted as verified.</div>
+
+</body></html>

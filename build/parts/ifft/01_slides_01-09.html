@@ -1,0 +1,403 @@
+<!-- ==================== IFFT SLIDES 1–9 ==================== -->
+<section class="slide title-slide">
+  <div class="frame">
+    <div class="t-eyebrow">Digital Signal Processing · Lecture 2 of 2</div>
+    <div class="t-uni">Tanta University · Faculty of Engineering<br>Electronics and Communications Engineering</div>
+    <h1 class="t-title">The Inverse Fast Fourier Transform</h1>
+    <div class="t-rule"></div>
+    <div class="t-meta">
+      <span class="m-chip">Lecture 2 of 2 · 110 minutes</span>
+      <span class="m-chip">Companion: Lecture 1 — the FFT</span>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · Inverse Fast Fourier Transform</span><span class="pn"></span></div>
+  <!-- NOTES: Opening (§0 is 5 min). Say the one-sentence frame: the forward transform measures, the inverse builds — and building is what a product does, so it must be exact. Point at the chips: conventions are IDENTICAL to the FFT lecture (W_N = e^{−j2π/N}, engineering scale, G/H notation) — nothing is redefined. One sign flip and one division separate analysis from synthesis. Navigation: arrows/space, N for presenter notes, ? for keys. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§0</span> Orientation</div>
+      <h2 class="s-title">Orientation and learning outcomes</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The argument in six moves</div>
+            <table class="tbl compact">
+              <tr><th>§</th><th>part</th><th class="num">min</th></tr>
+              <tr><td>0–1</td><td>Why the way back exists: the DSP round trip</td><td class="num">13</td></tr>
+              <tr><td>2</td><td>The inverse derived from orthogonality</td><td class="num">14</td></tr>
+              <tr><td>3</td><td>Matrix form and normalisation conventions</td><td class="num">10</td></tr>
+              <tr><td>4</td><td>One core, two directions: the conjugate trick</td><td class="num">11</td></tr>
+              <tr><td>5</td><td>Hermitian symmetry and real signals</td><td class="num">11</td></tr>
+              <tr><td>6</td><td>Spectral modification: masks, ringing, phase</td><td class="num">14</td></tr>
+              <tr><td>7–8</td><td>Circular vs linear convolution; block processing</td><td class="num">26</td></tr>
+              <tr><td>9</td><td>OFDM: synthesis, cyclic prefix, equalisation</td><td class="num">11</td></tr>
+            </table>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Measurable outcomes</div>
+            <ul class="clean small">
+              <li>Derive the inverse DFT from orthogonality in three lines, and say where 1/N comes from.</li>
+              <li>Compute the inverse with a forward FFT only, and prove it.</li>
+              <li>Predict what a spectral mask, a phase change, or a one-sided edit does to the waveform.</li>
+              <li>Carry out overlap-add and overlap-save by hand; run an OFDM example end to end.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card warn reveal">
+            <div class="h3">The three things that go wrong</div>
+            <table class="tbl compact">
+              <tr><th>failure</th><th>what you see</th></tr>
+              <tr><td>the 1/N applied twice</td><td>everything N times too small</td></tr>
+              <tr><td>one of a pair zeroed</td><td>a complex output from a real record</td></tr>
+              <tr><td>circular treated as linear</td><td>a click once per block</td></tr>
+            </table>
+            <p class="small" style="margin-top:10px">All three are silent on a plot and audible in a product. They are why this lecture spends time on <strong>conventions before applications</strong>.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Name the three silent failures now, before we define anything.</div>
+            <div class="a"><b>A.</b> A wrong 1/N; editing half of a conjugate pair; treating circular convolution as linear. Hold onto the list — each returns in its own section.</div>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconception to plant</div>
+            <p>“Inverse means a different algorithm.” It does not — §4 returns to this and kills it with one identity.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §0 Orientation</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Read the failure table aloud and make students write the three lines — they are the lecture's exam checklist. The misconceptions card seeds §4 (no second algorithm). Timing note: 110 minutes including questions; §7–8 get the largest block because convolution is where the analysis/synthesis pair becomes a system. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§0</span> Refresher</div>
+      <h2 class="s-title">The transform pair and its conventions</h2>
+      <div class="s-sub">Identical conventions to the companion lecture — stated once here, used everywhere.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="eq-plate reveal">
+            <div class="h3">The transform pair (engineering convention)</div>
+            <div class="mb">X[k] = \sum_{n=0}^{N-1} x[n]\, W_N^{kn}, \qquad x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k]\, W_N^{-kn}</div>
+            <div class="mb tight">W_N = e^{-j2\pi/N}</div>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">The one idea to hold</div>
+            <p>The inverse is the <strong>same sum with the rotation reversed</strong> and a division by N. Every property of the forward transform — orthogonality, symmetry, the fast algorithm — therefore has an inverse twin, and none of them has to be reproved.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card reveal">
+            <div class="h3">Refresher — the five facts (FFT lecture §2)</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">W_N^{k+N} = W_N^{k}</span><span class="dnote">periodicity</span></div>
+              <div class="drow"><span class="m">W_N^{k+N/2} = -W_N^{k}</span><span class="dnote">half-period</span></div>
+              <div class="drow"><span class="m">W_N^{N-k} = (W_N^{k})^{*}</span><span class="dnote">conjugate</span></div>
+              <div class="drow"><span class="m">W_N^{2} = W_{N/2}</span><span class="dnote">halving</span></div>
+              <div class="drow"><span class="m">\sum_{n} W_N^{(k-\ell)n} = \begin{cases} N, &amp; k \equiv \ell \\ 0, &amp; \text{else} \end{cases}</span><span class="dnote">orthogonality</span></div>
+            </div>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">Also inherited unchanged</div>
+            <ul class="clean">
+              <li>Bin k sits at <span class="m">k f_s/N</span>, <span class="m">\Delta f = f_s/N = 1/T</span>.</li>
+              <li>Half-length DFTs are <span class="m">G</span> and <span class="m">H</span>; circular convolution is <span class="m">\circledast_N</span>; <span class="m">[n]_N</span> means n mod N.</li>
+              <li>The fast algorithm computes the same numbers as the definition — for the inverse too.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §0 Orientation</span><span class="pn"></span></div>
+  <!-- NOTES: 2 min (or 5 if taught standalone — then prove orthogonality again as the FFT lecture did: one geometric series). The pair box is the notation card of this lecture. Emphasise: the ONLY differences between the two lines are the sign of the exponent and the 1/N. Everything else in the lecture follows from those two deltas. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§1</span> The DSP round trip</div>
+      <h2 class="s-title">Where analysis and synthesis appear in a DSP chain</h2>
+    </div>
+    <div class="s-body">
+      <div class="chain reveal">
+        <div class="step"><div class="t">acquire</div><div class="d">ADC, f<sub>s</sub></div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">window</div><div class="d">taper</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">FFT</div><div class="d">analysis</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">modify</div><div class="d">filter · mask · quantise</div></div>
+        <div class="arr">→</div>
+        <div class="step hot"><div class="t">IFFT</div><div class="d">synthesis</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">overlap</div><div class="d">blocks</div></div>
+        <div class="arr">→</div>
+        <div class="step"><div class="t">output</div><div class="d">DAC or file</div></div>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">What the inverse is asked to do</div>
+            <ol class="steps">
+              <li>Remove what should not be there — noise, a fault tone, an interferer.</li>
+              <li>Keep what should be there, without changing its shape.</li>
+              <li>Do it fast enough to run in the frame it arrived in.</li>
+            </ol>
+          </div>
+          <div class="card reveal">
+            <div class="h3">The microscope and the printer</div>
+            <p class="small">A spectrum analyser is a microscope; a synthesiser is a printer. A microscope may be sloppy about scale — <strong>a printer must be exact, or the product is wrong</strong>. The forward transform is what we teach; the inverse is what the customer hears, sees or transmits.</p>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Why not filter in the time domain?</div>
+            <ul class="clean">
+              <li>For long filters the frequency-domain route is cheaper (§8: about 6× at L = 1 536 with 512 taps).</li>
+              <li>The filter is specified by a <em>mask</em>, not by coefficient quantisation.</li>
+              <li>The mask can change per block — an equaliser that adapts.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">And the honest caveat</div>
+            <p class="small">A hard mask is not a good filter — it rings (§6). The engineering skill is not the transform; it is choosing what to do to the coefficients.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Where does the customer meet your mathematics — analysis or synthesis?</div>
+            <div class="a"><b>A.</b> Synthesis. The output of the inverse is the product.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §1 The Round Trip</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Walk the chain left to right once, then flip the emphasis: the middle box is where money is made. The machine-record numbers from the FFT lecture bound the design: 1024 samples at 5120 Hz is a 200 ms block; 31.25 blocks per second; block length sets latency, N sets the grid, filter length sets how much of the block the convolution consumes. Warn explicitly: "the inverse just undoes the forward, so it cannot go wrong" is false — it builds exactly what the coefficients describe, including mistakes. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§1</span> Analysis vs synthesis</div>
+      <h2 class="s-title">Two readings of one record</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <table class="tbl reveal">
+          <tr><th></th><th>forward — analysis</th><th>inverse — synthesis</th></tr>
+          <tr><td>question</td><td>what frequencies are present?</td><td>what record has this spectrum?</td></tr>
+          <tr><td>exponent</td><td class="mono-cell">−j2πkn/N</td><td class="mono-cell">+j2πkn/N</td></tr>
+          <tr><td>scale</td><td class="mono-cell">1</td><td class="mono-cell">1/N</td></tr>
+          <tr><td>real input gives</td><td>conjugate-symmetric spectrum</td><td>real record if symmetry holds</td></tr>
+          <tr><td>cost</td><td class="mono-cell">(N/2) log₂ N butterflies</td><td>the same, plus scaling</td></tr>
+          <tr><td>meaning</td><td>a measurement — repeatable, checkable</td><td>a construction — must be specified exactly</td></tr>
+        </table>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Why “measurement vs construction” matters</div>
+            <p class="small">A measurement can be repeated and checked against a reference; a construction must be <strong>specified exactly</strong> before it is used. That is why conventions (§3) come before applications (§6–§9).</p>
+          </div>
+          <div class="card reveal">
+            <div class="h3">Where the inverse sits in real chains</div>
+            <table class="tbl compact">
+              <tr><th>domain</th><th>the IFFT produces</th><th>binding constraint</th></tr>
+              <tr><td>audio mastering</td><td>the filtered waveform, block by block</td><td>latency, block size</td></tr>
+              <tr><td>image processing</td><td>the filtered image (2-D)</td><td>wrap-around at borders</td></tr>
+              <tr><td>medical / radar</td><td>an image from k-space or range-Doppler</td><td>phase fidelity</td></tr>
+              <tr><td>communications</td><td>the OFDM symbol (§9)</td><td>cyclic prefix, PAPR</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §1 The Round Trip</span><span class="pn"></span></div>
+  <!-- NOTES: 2 min. The last table row of the top table is the exam line: measurement vs construction. Applications table preview: audio EQ (this lecture's filtering chain), 2-D imaging (the DFT generalises), radar/MRI k-space (phase errors destroy images), OFDM (§9 is the worked system). In an audio product the inverse is where the customer meets your mathematics: a phase error of 1e-3 rad is inaudible; a wrong 1/N is a silent device. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> The inverse derived</div>
+      <h2 class="s-title">Orthogonality of the basis records</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">The intuition</div>
+            <p>N microphones each hear one pure frequency. To rebuild the sound, play every microphone's frequency back at the strength it reported. Cross-talk cancels — the frequencies are orthogonal. Each one reported N times the amplitude, so you divide by N.</p>
+          </div>
+          <div class="eq-plate reveal">
+            <div class="h3">Step 1 · the forward definition</div>
+            <div class="mb tight">X[k] = \sum_{m=0}^{N-1} x[m]\, W_N^{km}</div>
+          </div>
+          <div class="eq-plate reveal">
+            <div class="h3">Step 2 · propose the candidate (no 1/N yet)</div>
+            <div class="mb tight">\hat{x}[n] = \sum_{k=0}^{N-1} X[k]\, W_N^{-kn}</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card reveal">
+            <div class="h3">What must be shown</div>
+            <p class="small">That the candidate returns <span class="m">N\,x[n]</span> — everything else cancels. If it does, the inverse is the candidate divided by N, and <strong>the 1/N is produced by the algebra, not chosen by the author</strong>.</p>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">The one fact used</div>
+            <p class="small">A finite geometric series of ratio <span class="m">r = W_N^{m-n}</span>: since <span class="m">r^{N} = 1</span> always, the sum is N when <span class="m">r = 1</span> (that is, <span class="m">m \equiv n</span>) and <span class="m">(1-r^{N})/(1-r) = 0</span> otherwise. This is the same orthogonality sum as the forward lecture's §2 — reused, not reproved.</p>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · What is δ<sub>mn</sub>, and what work does it do here?</div>
+            <div class="a"><b>A.</b> The Kronecker delta: 1 at m = n, 0 elsewhere. It turns a double sum over all samples into a single surviving term.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §2 The Inverse</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min of the 14-min derivation block. Draw the microphone picture before the algebra — it is the intuition that survives the exam. Do steps 1–2 on the board and STOP: ask the class what to do next (substitute and swap the sums). The candidate-without-1/N is deliberate: the scale is discovered, not assumed. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> The inverse derived</div>
+      <h2 class="s-title">Derivation of the inverse DFT</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Steps 3–5 (students reproduce this)</div>
+            <div class="deriv">
+              <div class="drow"><span class="m">\hat{x}[n] = \sum_{k} \Big( \sum_{m} x[m] W_N^{km} \Big) W_N^{-kn}</span><span class="dnote">step 3 · substitute X[k]</span></div>
+              <div class="drow"><span class="m">= \sum_{m} x[m] \sum_{k} W_N^{k(m-n)}</span><span class="dnote">swap the sums</span></div>
+              <div class="drow"><span class="m">\sum_{k=0}^{N-1} W_N^{k(m-n)} = \begin{cases} N, &amp; m \equiv n \\ 0, &amp; \text{else} \end{cases}</span><span class="dnote">step 4 · geometric series</span></div>
+              <div class="drow"><span class="m">\hat{x}[n] = N\, x[n]</span><span class="dnote">step 5 · one survivor</span></div>
+              <div class="drow"><span class="m">\boxed{\;x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k]\, W_N^{-kn}\;}</span><span class="dnote">the inverse — ∎</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">Physical meaning of the 1/N</div>
+            <ul class="clean">
+              <li>It reciprocates the transform's gain: a unit-amplitude cosine at an interior bin gives <span class="m">|X| = N/2</span>; DC of a constant 1 gives <span class="m">X[0] = N</span>.</li>
+              <li>The total scale is <strong>forced</strong>: forward scale × inverse scale must be 1/N. Its <em>placement</em> is the convention (§3); its total is not.</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Misconceptions</div>
+            <ul class="clean ox-list">
+              <li>“The 1/N is a convention that could go anywhere.” Only its placement; the product of the two scales is fixed.</li>
+              <li>“The inverse needs a new orthogonality proof.” It is the same geometric series, read backwards.</li>
+            </ul>
+          </div>
+          <div class="qbox reveal">
+            <div class="q">Q · Why does the n = 0 row of the reconstruction equal the sum of X?</div>
+            <div class="a"><b>A.</b> At n = 0 every rotation is 1: <span class="m">x[0] = \frac{1}{N}\sum_k X[k]</span> — the mean of the spectrum. A debugging identity worth remembering.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §2 The Inverse</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min — the heart of the lecture. The swap of the sums is legal because both are finite. The boxed line is derivation, not memorisation; exam standard is reproducing steps 3–5 unaided. Land the gain argument: the forward transform amplified by N, so the inverse must divide it out — the 1/N is the reciprocal of the gain, not bookkeeping. What breaks it: a non-orthogonal basis (samples at uneven instants) — no exact inverse of this form exists; reconstruction becomes least squares. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> Geometry</div>
+      <h2 class="s-title">The inverse as a sum of complex exponentials</h2>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <figure class="fig reveal">
+          <div class="plot-wrap"><svg data-plot="vector-sum" width="880" height="470"></svg></div>
+          <figcaption><b>Figure 1</b> Each coefficient contributes a vector of length <span class="m">|X[k]|/N</span> rotated by <span class="m">+2\pi kn/N</span>. The inverse adds N of them and lands on x[n].</figcaption>
+        </figure>
+        <div class="col">
+          <div class="card accent reveal">
+            <div class="h3">Term by term at sample n</div>
+            <table class="tbl compact">
+              <tr><th>k</th><th>contribution</th><th>rotation</th></tr>
+              <tr><td class="num">0</td><td class="mono-cell">X[0]/N</td><td>a constant — the mean</td></tr>
+              <tr><td class="num">1</td><td class="mono-cell">X[1]/N</td><td>+2πn/N — slowest turning</td></tr>
+              <tr><td class="num">2</td><td class="mono-cell">X[2]/N</td><td>+4πn/N</td></tr>
+              <tr><td class="num">…</td><td>…</td><td>faster rotation</td></tr>
+              <tr><td class="num">N−1</td><td class="mono-cell">X[N−1]/N</td><td>the long way round</td></tr>
+            </table>
+          </div>
+          <div class="card reveal">
+            <div class="h3">What changes when the sign flips</div>
+            <ul class="clean">
+              <li>The geometry is identical; only the <strong>direction of rotation</strong> changes.</li>
+              <li>Forward: “how much of this frequency?” Inverse: “what value does this mix give at sample n?”</li>
+              <li>Both are the same accumulator hardware — one FFT core with a sign bit and a final multiply implements both directions.</li>
+            </ul>
+          </div>
+          <div class="card ok reveal">
+            <div class="h3">The one-line check</div>
+            <div class="mb tight">x[0] = \frac{1}{N}\sum_{k} X[k] \qquad \text{(every rotation is 1)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §2 The Inverse</span><span class="pn"></span></div>
+  <!-- NOTES: 3 min. Use the figure: eight head-to-tail vectors, each a coefficient rotated by its own frequency; their resultant is the sample. The picture also explains why a magnitude-only description is incomplete — the vector angles are the phases (§6). Close with the x[0] identity as a debugging tool: if your reconstruction's first sample is not the mean of the spectrum, something is wrong before you even check the rest. -->
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="s-head">
+      <div class="kicker"><span class="sec">§2</span> Worked reconstruction</div>
+      <h2 class="s-title">The 4-point inverse, term by term</h2>
+      <div class="s-sub">X = [10, −2+2j, −2, −2−2j] — the anchor spectrum of the companion lecture. Every term is an integer or a half-integer multiple of j.</div>
+    </div>
+    <div class="s-body">
+      <div class="cols-6040">
+        <div class="col">
+          <table class="tbl reveal">
+            <tr><th>n</th><th>the four terms, in order of k</th><th class="num">sum</th><th class="num">÷ 4</th></tr>
+            <tr><td class="num">0</td><td class="mono-cell">10, &nbsp;−2+2j, &nbsp;−2, &nbsp;−2−2j</td><td class="num">4</td><td class="num"><strong>1</strong></td></tr>
+            <tr><td class="num">1</td><td class="mono-cell">10, &nbsp;(−2+2j)j = −2−2j, &nbsp;(−2)(−1) = 2, &nbsp;(−2−2j)(−j) = −2+2j</td><td class="num">8</td><td class="num"><strong>2</strong></td></tr>
+            <tr><td class="num">2</td><td class="mono-cell">10, &nbsp;(−2+2j)(−1) = 2−2j, &nbsp;(−2)(1) = −2, &nbsp;(−2−2j)(−1) = 2+2j</td><td class="num">12</td><td class="num"><strong>3</strong></td></tr>
+            <tr><td class="num">3</td><td class="mono-cell">10, &nbsp;(−2+2j)(−j) = 2+2j, &nbsp;(−2)(−1) = 2, &nbsp;(−2−2j)(j) = 2−2j</td><td class="num">16</td><td class="num"><strong>4</strong></td></tr>
+          </table>
+          <div class="mb tight reveal">x[n] = \frac{1}{4}\sum_{k=0}^{3} X[k]\, j^{kn}, \qquad W_4^{-1} = j</div>
+        </div>
+        <div class="col">
+          <div class="card ok reveal">
+            <div class="h3">The result</div>
+            <div class="mb tight">x = [1,\; 2,\; 3,\; 4]</div>
+            <p class="small">The record of the companion lecture, recovered exactly. The inverse is a sum, not a numerical trick.</p>
+          </div>
+          <div class="card accent reveal">
+            <div class="h3">What to check</div>
+            <ul class="check">
+              <li>Every row's sum is <strong>real</strong> — imaginary parts cancel in conjugate pairs.</li>
+              <li>The sums step by 4 because x steps by 1.</li>
+              <li>The first row is just the sum of X (the x[0] identity).</li>
+            </ul>
+          </div>
+          <div class="mis reveal">
+            <div class="h3">Diagnostic</div>
+            <p class="small">A complex row means a twiddle has the wrong sign. Sums right but in the wrong order means the bit-reversal is missing. In fixed point this table is the unit test: four rows, exact integers, no tolerance needed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Digital Signal Processing · Tanta University, Faculty of Engineering</span><span class="mid">IFFT · §2 The Inverse</span><span class="pn"></span></div>
+  <!-- NOTES: 4 min — do the full table on the board; it is the anchor reconstruction both lectures share. Powers of j: j^0=1, j^1=j, j^2=−1, j^3=−j. Emphasise the pairing: k=1 and k=3 terms are conjugates, so their sum is twice the real part. The 'what to check' list is what you demand of students' hand work. This is checklist item #1 of the hand-verification table — hand-verified, script pending. -->
+</section>
