@@ -178,6 +178,54 @@
   };
 
   /* ---------- generic OFDM chain (lab) ---------- */
+  /* ---------- seeded RNG + Gaussian noise (sigma per I/Q dimension) ---------- */
+  DSP.rng = function (seed) {
+    let s = (seed | 0) || 1;
+    return function () {
+      s |= 0; s = (s + 0x6D2B79F5) | 0;
+      let z = Math.imul(s ^ (s >>> 15), 1 | s);
+      z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
+      return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  DSP.gaussPair = function (rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    v = rng();
+    const r = Math.sqrt(-2 * Math.log(u));
+    return [r * Math.cos(2 * Math.PI * v), r * Math.sin(2 * Math.PI * v)];
+  };
+
+  /* ---------- QPSK: Gray-mapped, unit average power ---------- */
+  DSP.qpsk = function (bits) {
+    const s = { re: [], im: [] };
+    for (let i = 0; i + 1 < bits.length; i += 2) {
+      s.re.push((1 - 2 * bits[i]) / Math.SQRT2);
+      s.im.push((1 - 2 * bits[i + 1]) / Math.SQRT2);
+    }
+    return s;
+  };
+
+  /* ---------- active-subcarrier mapping ----------
+     Place K symbols on the nActive bins closest to DC (|k| order 0, ±1, ±2, ...);
+     remaining bins stay 0. Returns { X, bins } where bins[k] = symbol index or -1. */
+  DSP.mapSubcarriers = function (symbols, N, nActive) {
+    const order = [];
+    for (let d = 0; d < N; d++) {
+      if (d === 0) order.push(0);
+      else { order.push(d); if (N - d !== d) order.push(N - d); }
+    }
+    const bins = new Array(N).fill(-1);
+    const X = DSP.zeros(N);
+    const K = Math.min(nActive, symbols.re.length);
+    for (let i = 0; i < K; i++) {
+      const k = order[i];
+      bins[k] = i;
+      X.re[k] = symbols.re[i]; X.im[k] = symbols.im[i];
+    }
+    return { X, bins };
+  };
+
   DSP.ofdmChain = function (opts) {
     const N = opts.N || 4;
     const X = opts.X || DSP.ofdmReference().X;
@@ -190,13 +238,14 @@
     const hFull = { re: h.re, im: h.im };
     const yLin = DSP.convLinear(s, hFull);
     const noise = opts.noise || 0;
+    const rng = noise > 0 ? DSP.rng(opts.seed == null ? 1 : opts.seed) : null;
     const r = { re: [], im: [] };
     for (let i = 0; i < N; i++) {
       let re = yLin.re[cpLen + i] || 0, im = yLin.im[cpLen + i] || 0;
-      if (noise > 0) {
-        // deterministic pseudo-noise so results are reproducible
-        const phi = 2 * Math.PI * ((i * 9301 + 49297 + (opts.seed || 0)) % 233280) / 233280;
-        re += noise * Math.cos(phi); im += noise * Math.sin(phi);
+      if (noise > 0 && rng) {
+        // seeded independent Gaussian I/Q noise; sigma = std per real/imag dimension
+        const g = DSP.gaussPair(rng);
+        re += noise * g[0]; im += noise * g[1];
       }
       r.re.push(re); r.im.push(im);
     }
@@ -226,21 +275,43 @@
     }
     return { y: { re: y, im: yi }, blocks };
   };
-  DSP.overlapSave = function (x, h, L) {
-    const M = h.re.length, D = M - 1;
-    const y = [], blocks = [];
-    let carry = new Array(D).fill(0);
-    for (let start = 0; start < x.re.length; start += L) {
-      const blk = { re: carry.slice(), im: new Array(D).fill(0) };
-      for (let i = 0; i < L && start + i < x.re.length; i++) { blk.re.push(x.re[start + i]); blk.im.push(x.im[start + i]); }
-      const out = DSP.convLinear(blk, h);
+  /* ---------- overlap-save ----------
+     x, h: complex {re,im}. N: transform/block size (FFT length).
+     M: filter length (defaults to h.length). L = N - M + 1 new samples per block.
+     Each block = [M-1 previous input samples | L new samples], zero-padded to N.
+     y_block = x_block (circular N) h ; discard the first M-1 outputs, keep the
+     valid samples; a final tail-flush block (zero new samples) carries the last
+     M-1 outputs. Output length = len(x) + len(h) - 1 (direct linear convolution). */
+  DSP.overlapSave = function (x, h, N, M) {
+    M = M == null ? h.re.length : M;
+    if (N < M) N = M;
+    const L = N - M + 1, D = M - 1;
+    const total = x.re.length + h.re.length - 1;
+    const y = { re: [], im: [] }, blocks = [];
+    let produced = 0, start = 0;
+    while (produced < total) {
+      // input block: [tail | L new samples], zero past the end of x
+      const blk = { re: [], im: [] };
+      for (let k = 0; k < N; k++) {
+        const gi = start + k - D; // global input index (block position k maps to start + k - D)
+        blk.re.push(gi >= 0 && gi < x.re.length ? x.re[gi] : 0);
+        blk.im.push(gi >= 0 && gi < x.im.length ? x.im[gi] : 0);
+      }
+      const out = DSP.convCircular(blk, h, N);
       const kept = { re: out.re.slice(D), im: out.im.slice(D) };
-      blocks.push({ start, out, kept, discarded: D });
-      for (let i = 0; i < L && start + i < x.re.length; i++) y.push(kept.re[i]);
-      carry = x.re.slice(Math.max(0, start + L - D), start + L);
-      while (carry.length < D) carry.push(0);
+      const nKeep = Math.min(L, total - produced);
+      for (let i = 0; i < nKeep; i++) { y.re.push(kept.re[i]); y.im.push(kept.im[i]); }
+      blocks.push({
+        start,
+        block: blk,
+        out,
+        kept: { re: kept.re.slice(0, nKeep), im: kept.im.slice(0, nKeep) },
+        discarded: D,
+      });
+      produced += nKeep;
+      start += L;
     }
-    return { y: { re: y, im: new Array(y.length).fill(0) }, blocks };
+    return { y, blocks };
   };
 
   /* ---------- numerically-equal helper for display ---------- */

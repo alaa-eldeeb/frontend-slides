@@ -13,7 +13,7 @@
       <span class="val">${val}${unit || ""}</span></div>`);
     const inp = s.querySelector("input"), out = s.querySelector(".val");
     inp.addEventListener("input", () => { out.textContent = inp.value + (unit || ""); onInput(parseFloat(inp.value)); });
-    return { el: s, input: inp };
+    return { el: s, input: inp, set(v) { inp.value = v; out.textContent = v + (unit || ""); onInput(parseFloat(v)); } };
   }
   function select(label, options, val, onChange) {
     const s = h(`<div class="ctl"><label>${label}</label><select>${options.map((o) => `<option ${o[0] == val ? "selected" : ""} value="${o[0]}">${o[1]}</option>`).join("")}</select></div>`);
@@ -189,27 +189,33 @@
   /* ================= 8. OVERLAP-ADD / OVERLAP-SAVE ================= */
   LABS.olaols = function (rootEl, engine) {
     rootEl.innerHTML = "";
-    const st = { L: 4 };
+    const st = { N: 4, M: 2 };
     const rack = h(`<div class="rack"></div>`);
-    rack.append(slider("block length L", 2, 8, 1, 4, (v) => { st.L = v; engine.drawFrame(); }).el);
-    rack.append(h(`<div class="ctl"><label>signals</label><span class="val" style="min-width:260px">x = [1…7] · h = [1, 1] · M = 2</span></div>`));
-    const out = readout([["OLA", "—", "c-o"], ["OLS", "—", "c-s"], ["kept per block", "—"], ["discarded", "—", "c-e"]]);
+    const sN = slider("transform size N", 3, 9, 1, 4, (v) => { st.N = Math.max(v, st.M); engine.drawFrame(); });
+    const sM = slider("filter length M", 1, 4, 1, 2, (v) => { st.M = v; if (st.N < v) { st.N = v; sN.set(v); } engine.drawFrame(); });
+    rack.append(sN.el, sM.el);
+    rack.append(h(`<div class="ctl"><label>signals</label><span class="val" style="min-width:300px">x = [1,2,3,4,5,6,7] &middot; h = [1,1] &middot; L = N &minus; M + 1</span></div>`));
+    const out = readout([
+      ["OLA y (linear)", "\u2014", "c-o"], ["OLS y (linear)", "\u2014", "c-s"],
+      ["L", "\u2014"], ["OLS input blocks", "\u2014", "c-x"], ["discarded per block", "\u2014", "c-e"]
+    ]);
     const cv = canvas("lab-ola");
-    const fig = h(`<figure class="fig"><figcaption><b class="fig-n">Fig. G</b> Overlap-add sums the tails (green region); overlap-save discards the wrapped heads (red region). Both produce the same kept samples.</figcaption></figure>`);
+    const fig = h(`<figure class="fig"><figcaption><b class="fig-n">Fig. G</b> Overlap-add: each block is convolved linearly and the tails (green) are summed into the next block. Overlap-save: each block carries the previous M\u22121 samples, the first M\u22121 outputs of the circular convolution (red) are discarded, and a final tail-flush block delivers the last M\u22121 outputs. Both rows equal the direct linear convolution.</figcaption></figure>`);
     rootEl.append(rack, out, cv, fig);
     const items = out.querySelectorAll(".v");
     return {
       tick(t) {
-        const x = DSP().fromReal([1, 2, 3, 4, 5, 6, 7]), hh = DSP().fromReal([1, 1]);
-        const L = st.L;
-        const ola = DSP().overlapAdd(x, hh, L);
-        const ols = DSP().overlapSave(x, hh, L);
+        const DSPM = DSP();
+        const x = DSPM.fromReal([1, 2, 3, 4, 5, 6, 7]), hh = DSPM.fromReal([1, 1]);
+        const N = Math.max(st.N, st.M), M = st.M, L = N - M + 1;
+        const ola = DSPM.overlapAdd(x, hh, L);
+        const ols = DSPM.overlapSave(x, hh, N, M);
         drawOn(cv, (ctx, w, h2) => {
           const V = VIZ(), theme = "lab";
-          const n = 10, pad = 46;
+          const n = 11, pad = 46;
           const dx = (w - 2 * pad) / n;
           const rowY = (r) => 30 + r * (h2 - 80) / 5.2;
-          const drawSeq = (vals, y, color, label2, ph) => {
+          const drawSeq = (vals, y, color, label2) => {
             vals.forEach((v, i) => {
               const px = pad + i * dx, py = y;
               ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.5;
@@ -219,20 +225,19 @@
             V.label(ctx, label2, 2, y + 4, { theme, size: 9.5, color });
           };
           drawSeq(x.re, rowY(0), V.T[theme].x, "x[n]");
-          // OLA blocks
-          const ph = Math.min(1, t * 1.4);
+          const ph = Math.min(1, t * 1.3);
+          // OLA row
           ola.blocks.forEach((b, bi) => {
             const active = ph > bi / ola.blocks.length;
             const x0 = pad + b.start * dx;
             ctx.strokeStyle = active ? V.T[theme].out : V.T[theme].grid;
             ctx.setLineDash([3, 3]);
-            ctx.strokeRect(x0, rowY(1) - 44, Math.min(st.L, 7) * dx, 52);
+            ctx.strokeRect(x0, rowY(1) - 44, L * dx, 52);
             ctx.setLineDash([]);
             if (active) {
-              // tail region (overlap)
-              if (b.out.re.length > st.L) {
+              if (b.out.re.length > L) {
                 ctx.fillStyle = "rgba(76,189,124,0.14)";
-                ctx.fillRect(x0 + st.L * dx, rowY(1) - 44, (b.out.re.length - st.L) * dx, 52);
+                ctx.fillRect(x0 + L * dx, rowY(1) - 44, (b.out.re.length - L) * dx, 52);
               }
               b.out.re.forEach((v, i) => {
                 const px = pad + (b.start + i) * dx;
@@ -241,79 +246,127 @@
               });
             }
           });
-          V.label(ctx, "OLA blocks (green tails are added)", 2, rowY(1) + 4, { theme, size: 9.5, color: V.T[theme].out });
-          // OLS
+          V.label(ctx, "OLA: linear blocks, green tails summed", 2, rowY(1) + 4, { theme, size: 9.5, color: V.T[theme].out });
+          // OLS row: blocks overlap by M-1 input samples
           ols.blocks.forEach((b, bi) => {
             const active = ph > bi / ols.blocks.length;
-            const x0 = pad + b.start * dx;
-            if (active) {
+            const gi = b.start - (M - 1); // global index of block position 0
+            const x0 = pad + gi * dx;
+            if (active && M > 1) {
               ctx.fillStyle = "rgba(224,87,76,0.14)";
-              ctx.fillRect(x0 - b.discarded * dx, rowY(2) - 44, b.discarded * dx, 52);
+              ctx.fillRect(x0, rowY(2) - 44, (M - 1) * dx, 52);
             }
             ctx.strokeStyle = active ? V.T[theme].s : V.T[theme].grid;
             ctx.setLineDash([3, 3]);
-            ctx.strokeRect(x0, rowY(2) - 44, Math.min(st.L, 7) * dx, 52);
+            ctx.strokeRect(x0, rowY(2) - 44, N * dx, 52);
             ctx.setLineDash([]);
+            if (active) {
+              b.kept.re.forEach((v, i) => {
+                const px = pad + (b.start + i) * dx;
+                ctx.fillStyle = V.T[theme].s;
+                ctx.beginPath(); ctx.arc(px, rowY(2) - v * 9, 2.2, 0, 7); ctx.fill();
+              });
+            }
           });
-          V.label(ctx, "OLS blocks (red heads are discarded)", 2, rowY(2) + 4, { theme, size: 9.5, color: V.T[theme].s });
+          V.label(ctx, `OLS: N = ${N} blocks, red heads (M\u22121 = ${M - 1}) discarded`, 2, rowY(2) + 4, { theme, size: 9.5, color: V.T[theme].s });
           drawSeq(ola.y.re, rowY(3.4), V.T[theme].out, "OLA y");
           drawSeq(ols.y.re, rowY(4.6), V.T[theme].s, "OLS y");
         });
         items[0].textContent = "[" + ola.y.re.join(", ") + "]";
         items[1].textContent = "[" + ols.y.re.join(", ") + "]";
-        items[2].textContent = "L = " + st.L;
-        items[3].textContent = "M − 1 = 1";
+        items[2].textContent = `${L} = ${N} \u2212 ${M} + 1`;
+        items[3].textContent = ols.blocks.map((b) => "[" + b.block.re.join(",") + "]").join(" | ");
+        items[4].textContent = `${M - 1} of ${N}`;
       }
     };
   };
 
   /* ================= 9. FULL OFDM CHAIN ================= */
+  /* bits -> QPSK (Gray, unit power) -> active-subcarrier map -> IFFT -> CP ->
+     multipath channel -> CP removal -> FFT -> one-tap equalisation.
+     N = 4 locked case keeps the reference X = [1, -1, 1, 1] teaching example.
+     Noise: seeded Gaussian I/Q, sigma = std per real/imag dimension. */
   LABS.ofdm = function (rootEl, engine) {
     rootEl.innerHTML = "";
-    const st = { N: 4, cp: 2, h: [1, 0], hIm: [0, 0.5], noise: 0, active: 4, locked: true, seed: 7 };
+    const st = { N: 4, cp: 2, h: [1, 0], hIm: [0, 0.5], sigma: 0, active: 4, seed: 7, locked: true };
+    const DSPM = DSP();
+    const bits = () => {
+      const rng = DSPM.rng(st.seed * 7919 + 13);
+      const b = [];
+      for (let i = 0; i < 2 * st.N; i++) b.push(rng() < 0.5 ? 0 : 1);
+      return b;
+    };
     const rack = h(`<div class="rack"></div>`);
+    const sCP = slider("CP length", 0, 32, 1, 2, (v) => { st.cp = v; engine.drawFrame(); });
+    const sAct = slider("active subcarriers", 1, 64, 1, 4, (v) => { st.active = v; engine.drawFrame(); });
+    const sTapR = slider("channel tap 2 Re", -1, 1, 0.05, 0, (v) => { st.h[1] = v; engine.drawFrame(); });
+    const sTapI = slider("channel tap 2 Im", -1, 1, 0.05, 0.5, (v) => { st.hIm[1] = v; engine.drawFrame(); });
+    const sSig = slider("noise \u03c3 (per I/Q dim)", 0, 0.5, 0.01, 0, (v) => { st.sigma = v; engine.drawFrame(); });
     rack.append(
-      select("FFT size N", [[4, "N = 4 (locked case)"], [8, "N = 8"], [16, "N = 16"]], 4, (v) => { st.N = +v; st.locked = +v === 4; engine.drawFrame(); }),
-      slider("CP length", 0, 6, 1, 2, (v) => { st.cp = v; engine.drawFrame(); }).el,
-      slider("channel tap 2 Re", -1, 1, 0.05, 0, (v) => { st.h[1] = v; engine.drawFrame(); }).el,
-      slider("channel tap 2 Im", -1, 1, 0.05, 0.5, (v) => { st.hIm[1] = v; engine.drawFrame(); }).el,
-      slider("noise σ", 0, 0.5, 0.01, 0, (v) => { st.noise = v; engine.drawFrame(); }).el,
+      select("FFT size N", [[4, "N = 4 (locked case)"], [8, "N = 8"], [16, "N = 16"], [64, "N = 64"]], 4,
+        (v) => {
+          st.N = +v; st.locked = +v === 4;
+          st.cp = Math.min(st.cp, st.N); sCP.set(st.cp);
+          st.active = Math.min(st.active, st.N); sAct.set(st.active);
+          engine.drawFrame();
+        }),
+      sAct.el, sCP.el, sTapR.el, sTapI.el, sSig.el,
+      h(`<button class="btn" id="ofdm-bits">new random bits</button>`),
       h(`<button class="btn ok" id="ofdm-lock">restore locked N = 4 case</button>`)
     );
     const out = readout([
-      ["case", "locked reference", "c-o"], ["x = IFFT(X)", "—", "c-x"], ["H", "—", "c-s"], ["Y = X⊙H", "—"], ["X̂", "—", "c-o"], ["EVM", "—"]
+      ["case", "locked reference", "c-o"], ["bits in", "\u2014"], ["X (mapped)", "\u2014", "c-x"],
+      ["x = IFFT(X)", "\u2014", "c-x"], ["H", "\u2014", "c-s"], ["Y = X\u2299H", "\u2014"],
+      ["X\u0302", "\u2014", "c-o"], ["EVM", "\u2014"], ["CP used", "\u2014"]
     ]);
     const cvT = canvas("lab-ofdm-t", 1);
     const cvC = canvas("lab-ofdm-c", 1);
     const cvS = canvas("lab-ofdm-s", 1);
-    const fig = h(`<figure class="fig"><figcaption><b class="fig-n">Fig. H</b> Time waveform with cyclic prefix (teal), received constellation before (red) and after (green) one-tap equalisation, and the magnitude spectrum. The N = 4 case is locked to the verified reference values.</figcaption></figure>`);
+    const fig = h(`<figure class="fig"><figcaption><b class="fig-n">Fig. H</b> Top: transmitted frame with cyclic prefix (teal) and received samples (amber). Middle: constellation \u2014 transmitted (teal), received before equalisation (red), recovered (green). Bottom: |Y[k]| = |X[k]\u00b7H[k]| and |H[k]|. QPSK symbols on the active subcarriers; the N = 4 case is the locked reference.</figcaption></figure>`);
     const row = h(`<div class="lab-row"></div>`);
     row.append(cvT, cvC, cvS);
     rootEl.append(rack, out, row, fig);
     rootEl.querySelector("#ofdm-lock").onclick = () => {
-      st.N = 4; st.cp = 2; st.h = [1, 0]; st.hIm = [0, 0.5]; st.noise = 0; st.locked = true; engine.drawFrame();
+      st.N = 4; st.cp = 2; st.h = [1, 0]; st.hIm = [0, 0.5]; st.sigma = 0; st.active = 4; st.locked = true;
+      sCP.set(2); sAct.set(4); sTapR.set(0); sTapI.set(0.5); sSig.set(0);
+      engine.drawFrame();
+    };
+    rootEl.querySelector("#ofdm-bits").onclick = () => {
+      st.seed = (st.seed * 16807 + 11) % 2147483647; st.locked = false; engine.drawFrame();
     };
     const items = out.querySelectorAll(".v");
     return {
       tick(t) {
-        const N = st.N;
-        const X = N === 4
-          ? DSP().cplx([1, -1, 1, 1], [0, 0, 0, 0])
-          : (() => {
-              const re = [], im = [];
-              for (let k = 0; k < N; k++) { re.push(k % 2 ? -1 : 1); im.push(0); }
-              return DSP().cplx(re, im);
-            })();
-        const chain = DSP().ofdmChain({ N, X, h: [st.h[0], st.h[1]], hIm: [st.hIm[0], st.hIm[1]], cpLen: st.cp, noise: st.noise, seed: st.seed });
+        const N = st.N, cpReq = st.cp;
+        let X, bitStr;
+        if (st.locked && N === 4) {
+          X = DSPM.cplx([1, -1, 1, 1], [0, 0, 0, 0]);
+          bitStr = "reference X = [1, \u22121, 1, 1]";
+        } else {
+          const b = bits();
+          const sym = DSPM.qpsk(b);
+          const mapped = DSPM.mapSubcarriers(sym, N, Math.min(st.active, N));
+          X = mapped.X;
+          bitStr = b.slice(0, 8).join("") + (b.length > 8 ? "\u2026" : "") + " \u2192 QPSK, " + Math.min(st.active, N) + "/" + N + " bins";
+        }
+        const chain = DSPM.ofdmChain({
+          N, X, h: [st.h[0], st.h[1]], hIm: [st.hIm[0], st.hIm[1]],
+          cpLen: cpReq, noise: st.sigma, seed: st.seed,
+        });
+        const cpUsed = chain.cpLen;
         drawOn(cvT, (ctx, w, hh) => {
           const V = VIZ(), theme = "lab";
           const A = { x: 42, y: 16, w: w - 58, h: hh - 40 };
           V.axes(ctx, A, { theme, grid: true, gridX: 8, gridY: 3, xLabel: "n", yLabel: "s[n], r[n]" });
-          const cpShown = Math.round(st.cp * Math.min(1, t * 1.3));
-          const sDisp = chain.s.re.map((v, i) => (i < cpShown ? v * 0.6 : v));
+          // CP region shading
+          const dx = A.w / (N + cpUsed);
+          ctx.fillStyle = "rgba(74,222,128,0.10)";
+          ctx.fillRect(A.x, A.y, dx * cpUsed, A.h);
+          const cpShown = Math.round(cpUsed * Math.min(1, t * 1.3));
+          const sDisp = chain.s.re.map((v, i) => (i < cpShown ? v * 0.72 : v));
           V.stems(ctx, A, sDisp, { theme, color: V.T[theme].s, zeroFrac: 0.5, scale: A.h * 0.30, dot: 2.6, lw: 1.5, labels: chain.s.re.map((v) => v.toFixed(2)) });
           V.stems(ctx, A, chain.r.re, { theme, color: V.T[theme].x, zeroFrac: 0.5, scale: A.h * 0.30, dot: 2.2, lw: 1.2 });
-          V.label(ctx, "s[n] with CP (teal) · r[n] received (amber)", A.x + 8, A.y + 14, { theme, size: 9.5 });
+          V.label(ctx, `s[n] + CP (teal, CP shaded ${cpUsed}) \u00b7 r[n] received (amber)`, A.x + 8, A.y + 14, { theme, size: 9.5 });
         });
         drawOn(cvC, (ctx, w, hh) => {
           const V = VIZ(), theme = "lab";
@@ -324,20 +377,17 @@
           ctx.beginPath(); ctx.moveTo(A.x, cy); ctx.lineTo(A.x + A.w, cy); ctx.moveTo(cx, A.y); ctx.lineTo(cx, A.y + A.h); ctx.stroke();
           const ph = Math.min(1, t * 1.4);
           for (let k = 0; k < N; k++) {
-            // transmitted
             ctx.fillStyle = V.T[theme].s;
             ctx.beginPath(); ctx.arc(cx + chain.X.re[k] * sc, cy - chain.X.im[k] * sc, 3.2, 0, 7); ctx.fill();
-            // received (pre-eq, normalized to same scale)
             const rr = chain.R.re[k], ri = chain.R.im[k];
             const d = chain.H.re[k] ** 2 + chain.H.im[k] ** 2;
             ctx.fillStyle = V.T[theme].err;
             ctx.beginPath(); ctx.arc(cx + rr * sc / Math.sqrt(d || 1), cy - ri * sc / Math.sqrt(d || 1), 2.6, 0, 7); ctx.fill();
-            // equalised
             ctx.fillStyle = V.T[theme].out;
             const er = chain.Xh.re[k], ei = chain.Xh.im[k];
             ctx.beginPath(); ctx.arc(cx + (chain.X.re[k] + (er - chain.X.re[k]) * ph) * sc, cy - (chain.X.im[k] + (ei - chain.X.im[k]) * ph) * sc, 3.4, 0, 7); ctx.fill();
           }
-          V.label(ctx, "tx (teal) · rx/|H| (red) · equalised (green)", A.x + 6, A.y + 12, { theme, size: 9 });
+          V.label(ctx, "tx (teal) \u00b7 rx/|H| (red) \u00b7 equalised (green)", A.x + 6, A.y + 12, { theme, size: 9 });
         });
         drawOn(cvS, (ctx, w, hh) => {
           const V = VIZ(), theme = "lab";
@@ -347,20 +397,28 @@
           V.stems(ctx, A, mags, { theme, color: V.T[theme].ph, zeroFrac: 0.84, scale: A.h * 0.62, dot: 3, labels: mags.map((v) => v.toFixed(2)) });
           const hm = chain.H.re.map((v, i) => Math.hypot(v, chain.H.im[i]));
           V.stems(ctx, A, hm, { theme, color: V.T[theme].f[5], zeroFrac: 0.84, scale: A.h * 0.62, dot: 2, lw: 1 });
-          V.label(ctx, "|Y[k]| = |X[k]·H[k]| (magenta) · |H[k]| (pink)", A.x + 8, A.y + 14, { theme, size: 9.5 });
+          V.label(ctx, "|Y[k]| = |X[k]\u00b7H[k]| (magenta) \u00b7 |H[k]| (pink)", A.x + 8, A.y + 14, { theme, size: 9.5 });
         });
         // readouts
-        items[0].textContent = st.locked && st.N === 4 && st.cp === 2 && st.noise === 0 ? "locked reference ✓ verified" : "custom parameters";
-        items[0].className = "v " + (st.locked && st.N === 4 ? "c-o" : "");
-        items[1].textContent = "[" + chain.x.re.map((v, i) => DSP().cstr({ re: v, im: chain.x.im[i] }, 2)).join(", ") + "]";
-        items[2].textContent = "[" + chain.H.re.map((v, i) => DSP().cstr({ re: v, im: chain.H.im[i] }, 2)).join(", ") + "]";
-        items[3].textContent = "[" + chain.Y.re.map((v, i) => DSP().cstr({ re: v, im: chain.Y.im[i] }, 2)).join(", ") + "]";
-        items[4].textContent = "[" + chain.Xh.re.map((v, i) => DSP().cstr({ re: v, im: chain.Xh.im[i] }, 2)).join(", ") + "]";
-        let evm = 0;
-        for (let k = 0; k < N; k++) evm += (chain.Xh.re[k] - chain.X.re[k]) ** 2 + (chain.Xh.im[k] - chain.X.im[k]) ** 2;
-        evm = Math.sqrt(evm / N);
-        items[5].textContent = evm < 1e-9 ? "0 (exact ✓)" : evm.toFixed(4);
-        items[5].className = "v " + (evm < 1e-9 ? "c-o" : "c-e");
+        const isLocked = st.locked && N === 4 && cpReq === 2 && st.sigma === 0;
+        items[0].textContent = isLocked ? "locked reference (exact)" : "custom parameters";
+        items[0].className = "v " + (isLocked ? "c-o" : "");
+        items[1].textContent = bitStr;
+        items[2].textContent = "[" + chain.X.re.map((v, i) => DSPM.cstr({ re: v, im: chain.X.im[i] }, 2)).join(", ") + "]";
+        items[3].textContent = "[" + chain.x.re.map((v, i) => DSPM.cstr({ re: v, im: chain.x.im[i] }, 2)).join(", ") + "]";
+        items[4].textContent = "[" + chain.H.re.map((v, i) => DSPM.cstr({ re: v, im: chain.H.im[i] }, 2)).join(", ") + "]";
+        items[5].textContent = "[" + chain.Y.re.map((v, i) => DSPM.cstr({ re: v, im: chain.Y.im[i] }, 2)).join(", ") + "]";
+        items[6].textContent = "[" + chain.Xh.re.map((v, i) => DSPM.cstr({ re: v, im: chain.Xh.im[i] }, 2)).join(", ") + "]";
+        let evm = 0, nAct = 0;
+        for (let k = 0; k < N; k++) {
+          if (Math.abs(chain.X.re[k]) < 1e-12 && Math.abs(chain.X.im[k]) < 1e-12) continue;
+          nAct++;
+          evm += (chain.Xh.re[k] - chain.X.re[k]) ** 2 + (chain.Xh.im[k] - chain.X.im[k]) ** 2;
+        }
+        evm = Math.sqrt(evm / Math.max(1, nAct));
+        items[7].textContent = evm < 1e-9 ? "0 (exact \u2713)" : evm.toFixed(4);
+        items[7].className = "v " + (evm < 1e-9 ? "c-o" : "c-e");
+        items[8].textContent = cpUsed + " of " + cpReq + " requested" + (cpUsed !== cpReq ? " (clamped to N)" : "");
       }
     };
   };

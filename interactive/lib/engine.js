@@ -110,38 +110,15 @@
     };
   }
 
-  /* ---------------- timeline (110-minute map) ---------------- */
-  let totalMinutes = 0;
+  /* ---------------- contents overlay ---------------- */
   function buildTimeline() {
-    totalMinutes = Engine.scenes.reduce((a, s) => a + (s.minutes || 0), 0);
-    const wrap = el("div", "", ""); wrap.id = "timelineWrap";
-    const tl = el("div", "", ""); tl.id = "timeline";
-    tl.appendChild(el("div", "done")); tl.appendChild(el("div", "head")); tl.appendChild(el("div", "now"));
-    let acc = 0, lastSec = null;
-    Engine.scenes.forEach((s, i) => {
-      const p0 = acc / totalMinutes; acc += s.minutes || 0;
-      const tick = el("div", "tick" + (s.sectionNo !== lastSec ? " sec" : ""));
-      tick.style.left = (p0 * 100) + "%";
-      tl.appendChild(tick);
-      if (s.sectionNo && s.sectionNo !== lastSec) {
-        const lab = el("div", "seclab", (s.sectionNo || s.section || "").split(" · ")[0]);
-        lab.style.left = (p0 * 100) + "%";
-        tl.appendChild(lab);
-        lastSec = s.sectionNo;
-      }
-      tick.style.cursor = "pointer";
-      tick.onclick = () => Engine.goTo(i);
-    });
-    wrap.appendChild(tl);
-    document.body.appendChild(wrap);
-    // scene list overlay
+    // scene list overlay (no student-facing schedule; timing lives in the instructor guide)
     const ov = el("div", "overlay"); ov.id = "overlayMenu";
-    let list = `<h2>Contents — ${totalMinutes} minutes</h2><table class="tbl">`;
-    let m = 0, sec = null;
+    let list = `<h2>Contents</h2><table class="tbl">`;
+    let sec = null;
     Engine.scenes.forEach((s, i) => {
-      if (s.section !== sec) { list += `<tr><td colspan="3" style="padding-top:12px"><b>${s.section || ""}</b></td></tr>`; sec = s.section; }
-      list += `<tr data-go="${i}" style="cursor:pointer"><td class="num">${String(i + 1).padStart(2, "0")}</td><td>${s.title || ""} ${s.lab ? '<span class="pill info">lab</span>' : ""} ${s.type === "derivation" ? '<span class="pill ok">derivation</span>' : ""}</td><td class="num">${m}–${m + (s.minutes || 0)} min</td></tr>`;
-      m += s.minutes || 0;
+      if (s.section !== sec) { list += `<tr><td colspan="2" style="padding-top:12px"><b>${s.section || ""}</b></td></tr>`; sec = s.section; }
+      list += `<tr data-go="${i}" style="cursor:pointer"><td class="num">${String(i + 1).padStart(2, "0")}</td><td>${s.title || ""} ${s.lab ? '<span class="pill info">lab</span>' : ""} ${s.type === "derivation" ? '<span class="pill ok">derivation</span>' : ""}</td></tr>`;
     });
     list += "</table>";
     ov.innerHTML = `<button class="chipbtn close" onclick="this.parentNode.classList.remove('open')">Close</button>` + list;
@@ -243,7 +220,7 @@
     if (id === "overlayNotes") {
       const s = Engine.scenes[Engine.current];
       $("#notesBody").innerHTML =
-        `<p><b>${s.section || ""} · scene ${Engine.current + 1} · ${s.minutes || 0} min${s.lab ? " · interactive lab" : ""}</b></p><p>${(s.notes || "—").replace(/\n/g, "<br>")}</p>`;
+        `<p><b>${s.section || ""} · scene ${Engine.current + 1}${s.lab ? " · interactive lab" : ""}</b></p><p>${(s.notes || "—").replace(/\n/g, "<br>")}</p>`;
     }
     $$(".overlay").forEach((o) => { if (o.id !== id) o.classList.remove("open"); });
     ov.classList.toggle("open");
@@ -280,17 +257,7 @@
   Engine.next = () => Engine.goTo(Engine.current + 1);
   Engine.prev = () => Engine.goTo(Engine.current - 1);
 
-  function updateTimeline() {
-    const s = Engine.scenes[Engine.current];
-    let acc = 0;
-    for (let j = 0; j < Engine.current; j++) acc += Engine.scenes[j].minutes || 0;
-    const p = (acc + (Engine.scenes[Engine.current].minutes || 0) * 0.5) / totalMinutes;
-    $("#timeline .head").style.left = (p * 100) + "%";
-    $("#timeline .done").style.width = (p * 100) + "%";
-    const now = $("#timeline .now");
-    now.style.left = (p * 100) + "%";
-    now.textContent = Math.round(acc) + " min";
-  }
+  function updateTimeline() { /* no student-facing schedule; timing lives in the instructor guide */ }
 
   /* ---------------- labs ---------------- */
   function mountLab(s) {
