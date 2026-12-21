@@ -24,8 +24,9 @@ OUT = ROOT / "interactive" / "lib"
 
 # slide index (1-based) -> lab name hosting the interactive experiment there
 LAB_MAP = {
-    "fft": {5: "spectrum", 6: "audio", 7: "aliasing", 8: "phasors", 22: "butterfly", 32: "spectrum"},
-    "ifft": {8: "reconstruct", 17: "hermitian", 23: "conv", 26: "olaols", 29: "ofdm"},
+    # proto-* labs are the art-directed instrument versions proven in tests/proto_proof.mjs
+    "fft": {5: "spectrum", 6: "audio", 7: "proto-aliasing", 8: "proto-phasors", 22: "proto-butterfly", 32: "spectrum"},
+    "ifft": {8: "proto-reconstruct", 17: "hermitian", 23: "conv", 26: "olaols", 29: "proto-ofdm"},
 }
 DROP_TITLES = ("Appendix: verification status",)
 
@@ -111,6 +112,9 @@ def sanitize(txt):
         ("The old deck's machine-record figures", "Those machine-record figures"),
         ("(\u0394f 3.90625 Hz from the audit's worked case)", "(\u0394f 3.90625 Hz from the machine record's sampling)"),
         ("(per A3)", ""), (" per A3", ""), ("keep the flags", "keep the distinctions"),
+                ("Corrected count: the twiddle product", "Exact count: the twiddle product"),
+        ('<div class="h3">Audit note </div>', '<div class="h3">What is known </div>'),
+        ('<div class="h3">Audit note</div>', '<div class="h3">What is known</div>'),
         ("The bit-reversal attribution note: the reviewer maps flow graphs/bit reversal to RES.6-008 lecture 19 while the handoff disagrees \u2014 until confirmed on the pages, do not attribute it to a lecture number (flag #8 of the checklist). ", ""),
         ("The \"copy first\" note replaces an older claim that in-place overwrites are \"unrecoverable\" \u2014 they are recoverable if you copy first.",
          "In-place overwrites are recoverable if you copy first."),
@@ -261,18 +265,16 @@ def extract(deck, lecture_meta):
             t_title = re.search(r'class="t-title"[^>]*>(.*?)</h1>', body, re.S).group(1)
             cover_html = f"""
       <div class="cover-wrap">
-        <div class="cover-title">{t_title.strip()}</div>
         <div class="cover-uni">{lecture_meta["line2"]}</div>
+        <div class="cover-title">{t_title.strip()}</div>
         <div class="cover-meta"><span>{lecture_meta["line3"]}</span></div>
-        <div class="cover-strip">
-          <div class="b" style="flex:1"><div class="n">Interactive laboratory</div>
-            <div class="v" style="height:300px;position:relative"><canvas data-fig="cover-art" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div></div>
-        </div>
+        <div class="lab-root cover-strip"></div>
       </div>"""
             scenes.append({
                 "env": "lab", "cover": True, "section": "", "sectionNo": "",
                 "kicker": "", "title": strip_tags(t_title),
                 "html": cover_html, "notes": notes, "minutes": mins,
+                "lab": "proto-cover",
             })
             continue
 

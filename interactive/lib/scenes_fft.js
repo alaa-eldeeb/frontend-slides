@@ -8,9 +8,10 @@ window.SCENES_FFT = [
 "sectionNo": "",
 "kicker": "",
 "title": "The Fast Fourier Transform",
-"html": "\n      <div class=\"cover-wrap\">\n        <div class=\"cover-title\">The Fast Fourier Transform</div>\n        <div class=\"cover-uni\">Digital Signal Processing</div>\n        <div class=\"cover-meta\"><span>Lecture 1</span></div>\n        <div class=\"cover-strip\">\n          <div class=\"b\" style=\"flex:1\"><div class=\"n\">Interactive laboratory</div>\n            <div class=\"v\" style=\"height:300px;position:relative\"><canvas data-fig=\"cover-art\" style=\"position:absolute;inset:0;width:100%;height:100%\"></canvas></div></div>\n        </div>\n      </div>",
+"html": "\n      <div class=\"cover-wrap\">\n        <div class=\"cover-uni\">Digital Signal Processing</div>\n        <div class=\"cover-title\">The Fast Fourier Transform</div>\n        <div class=\"cover-meta\"><span>Lecture 1</span></div>\n        <div class=\"lab-root cover-strip\"></div>\n      </div>",
 "notes": "Opening (5 min budget for section 0 includes this slide). Say: this lecture answers one question — why does the obvious sum cost N squared, what structure hides inside it, and what does a \"fast\" transform NOT change. Stress the promise: the transform is derived, not quoted. Point at the chip row: the notation card is shared with the second lecture so nothing is redefined later. Housekeeping: arrows/space navigate, N opens presenter notes, ? shows keys. Tell students the worked examples carry every intermediate value so they can be reproduced by hand.",
-"minutes": 3.33
+"minutes": 3.33,
+"lab": "proto-cover"
 },
 {
 "env": "paper",
@@ -85,7 +86,7 @@ window.SCENES_FFT = [
 "grid": "lab-split",
 "notes": "3 min. The aliasing figure is the honest limit of the whole business: the record is the only thing the transform sees. Compute one table row out loud: 5120/1024 = 5 Hz per bin. Note the 44.1 kHz row: 44100/1024 = 43.07 Hz — the grid is not \"nice\" in real systems. Prerequisites check: sampling and aliasing should already be familiar; Euler's identity and geometric series are used in section 2–section 3. If the class is shaky on geometric series, spend 2 minutes here: sum of r^k = (1-r^N)/(1-r).",
 "minutes": 2.14,
-"lab": "aliasing"
+"lab": "proto-aliasing"
 },
 {
 "env": "lab",
@@ -98,7 +99,7 @@ window.SCENES_FFT = [
 "grid": "lab-split",
 "notes": "3 min. Derive nothing here; define. Write W_N = e^{-j2π/N} and say out loud: every property, every algorithm, every hardware trick in this lecture is a statement about this one number. The N=4 matrix: note the exponents are all products kn mod 4 in disguise (W_4^4 = 1). The listener image: N listeners, each with its own rotating reference, all hear the same N samples — N×N multiplications. Point at the notation card and promise: the IFFT lecture reuses these symbols verbatim.",
 "minutes": 2.14,
-"lab": "phasors"
+"lab": "proto-phasors"
 },
 {
 "env": "paper",
@@ -190,7 +191,7 @@ window.SCENES_FFT = [
 "sectionNo": "3",
 "kicker": "Cost accounting",
 "title": "Cost of one split",
-"sub": "Corrected count: the twiddle product W<sup>k</sup>H[k] is reused for both outputs.",
+"sub": "Exact count: the twiddle product W<sup>k</sup>H[k] is reused for both outputs.",
 "html": "<div class=\"cols\">\n        <div class=\"col\">\n          <div class=\"card accent reveal\">\n            <div class=\"h3\">Before and after, at N = 8</div>\n            <table class=\"tbl\">\n              <tr><th></th><th>before</th><th>after one split</th></tr>\n              <tr><td>transform length</td><td class=\"mono-cell\">N = 8</td><td class=\"mono-cell\">N/2 = 4, twice</td></tr>\n              <tr><td>complex multiplies</td><td class=\"num\">N² = 64</td><td class=\"num\">N²/2 + N/2 = 36</td></tr>\n              <tr><td>structure</td><td>one matrix</td><td>two matrices + ½N twiddle products</td></tr>\n            </table>\n            <div class=\"mb tight\" style=\"margin-top:12px\">2\\left(\\tfrac{N}{2}\\right)^2 \\;+\\; \\frac{N}{2} \\;=\\; \\frac{N^2}{2} + \\frac{N}{2} \\;=\\; 32 + 4 = 36</div>\n          </div>\n          <div class=\"card warn reveal\">\n            <div class=\"h3\">The correction </div>\n            <p class=\"small\">An earlier count of <span class=\"m\">N^2/2 + N</span> applied only if each twiddle product were used once. But <span class=\"m\">W_N^{k}H[k]</span> serves <em>both</em> <span class=\"m\">X[k]</span> and <span class=\"m\">X[k+N/2]</span> — the sums and differences share it. Reuse halves the twiddle term to N/2.</p>\n          </div>\n        </div>\n        <div class=\"col\">\n          <div class=\"card ok reveal\">\n            <div class=\"h3\">Meaning</div>\n            <ul class=\"clean\">\n              <li>G and H are each a complete half-length spectrum, each used twice.</li>\n              <li>64 → 36 at N = 8 is real progress — and one split is not the end.</li>\n              <li>Recurse: the halves split again, all the way to N = 2.</li>\n            </ul>\n          </div>\n          <div class=\"mis reveal\">\n            <div class=\"h3\">Misconceptions</div>\n            <ul class=\"clean ox-list\">\n              <li>“One split already gives N log N.” It gives <span class=\"m\">N^2/2 + N/2</span>; recursion gives the order.</li>\n              <li>“The halves are cheaper because they are half the data.” They are cheaper because they are <em>shorter transforms</em>: (N/2)² not N²/2 per output count.</li>\n            </ul>\n          </div>\n          <div class=\"qbox reveal\">\n            <div class=\"q\">Q · Why stop the recursion at N = 2?</div>\n            <div class=\"a\"><b>A.</b> A 2-point DFT is one add and one subtract with twiddle 1 — there is nothing left to decompose. (Real cores often stop at radix 4 or 8 to reduce memory passes.)</div>\n          </div>\n        </div>\n      </div>\n    ",
 "grid": "g-1col",
 "notes": "3 min. Write 2(N/2)² + N/2 = 36 next to the naive N²/2 + N = 40 for N = 8. Say: the smaller count exploits the reuse of W^k H[k] and gets 36 against 64. This is a good moment to teach how to count honestly: name the unit, state whether reuse is exploited. That discipline is exactly what section 6 polices at scale.",
@@ -267,7 +268,7 @@ window.SCENES_FFT = [
 "grid": "lab-split",
 "notes": "4 min. Walk the graph left to right, one stage at a time. Rows are positions: the input labels are bit-reversed (x[0],x[4],x[2],x[6],x[1],x[5],x[3],x[7]) and outputs land in natural order. Point at each stage's twiddle row: stage 1 pure addition, stage 2 swap-and-sign (−j), stage 3 the first real multiplies W₈¹ and W₈³. \"Counting all butterflies as equal overstates cost\" — that nuance returns in section 6 (120/60/56 at N=8). If the class looks lost, re-draw ONE butterfly on the board beside the boxed equations from section 3 and say: the whole graph is just that box, tiled.",
 "minutes": 3.75,
-"lab": "butterfly"
+"lab": "proto-butterfly"
 },
 {
 "env": "paper",

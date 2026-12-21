@@ -219,8 +219,8 @@
             vals.forEach((v, i) => {
               const px = pad + i * dx, py = y;
               ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.5;
-              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - v * 9); ctx.stroke();
-              ctx.beginPath(); ctx.arc(px, py - v * 9, 2, 0, 7); ctx.fill();
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - v * 3); ctx.stroke();
+              ctx.beginPath(); ctx.arc(px, py - v * 3, 2, 0, 7); ctx.fill();
             });
             V.label(ctx, label2, 2, y + 4, { theme, size: 9.5, color });
           };
@@ -242,7 +242,7 @@
               b.out.re.forEach((v, i) => {
                 const px = pad + (b.start + i) * dx;
                 ctx.fillStyle = V.T[theme].out;
-                ctx.beginPath(); ctx.arc(px, rowY(1) - v * 9, 2.2, 0, 7); ctx.fill();
+                ctx.beginPath(); ctx.arc(px, rowY(1) - v * 3, 2.2, 0, 7); ctx.fill();
               });
             }
           });
@@ -264,7 +264,7 @@
               b.kept.re.forEach((v, i) => {
                 const px = pad + (b.start + i) * dx;
                 ctx.fillStyle = V.T[theme].s;
-                ctx.beginPath(); ctx.arc(px, rowY(2) - v * 9, 2.2, 0, 7); ctx.fill();
+                ctx.beginPath(); ctx.arc(px, rowY(2) - v * 3, 2.2, 0, 7); ctx.fill();
               });
             }
           });

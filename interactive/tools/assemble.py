@@ -25,7 +25,8 @@ HEAD = """<!DOCTYPE html>
 {fonts}
 {katex_css}
 {style}
-{deckparts}
+{artdir}
+{lecture}
 </style>
 </head>
 <body>
@@ -46,6 +47,9 @@ HEAD = """<!DOCTYPE html>
 </script>
 <script>
 {labs2}
+</script>
+<script>
+{labs3}
 </script>
 <script>
 {engine}
@@ -81,13 +85,15 @@ for key, title, otherlabel in [
         fonts=read("assets/fonts.css"),
         katex_css=read("assets/katex.css"),
         style=read("lib/style.css"),
-        deckparts=read("lib/deckparts.css"),
+        artdir=read("lib/artdir.css"),
+        lecture=read("lib/lecture.css"),
         katex_js=js_safe(read("assets/katex.js")),
         plots=js_safe(read("lib/plots.js")),
         dsp=js_safe(read("lib/dsp.js")),
         viz=js_safe(read("lib/viz.js")),
         labs=js_safe(read("lib/labs.js")),
         labs2=js_safe(read("lib/labs2.js")),
+        labs3=js_safe(read("lib/labs3.js")),
         engine=js_safe(read("lib/engine.js")),
         scenes=js_safe(read(f"lib/scenes_{key}.js")),
         init=INIT.format(KEY=key.upper(), key=key, otherlabel=otherlabel),
