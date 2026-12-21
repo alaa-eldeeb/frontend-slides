@@ -1,0 +1,111 @@
+{
+  "html": "prototype.html",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "scenes": 6,
+  "errors": [],
+  "checks": [
+    {
+      "scene": 1,
+      "title": "cover",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 795,
+          "h": 230,
+          "variance": 628
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 2,
+      "title": "What the sampler actually sees",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1728,
+          "h": 318,
+          "variance": 595
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 3,
+      "title": "One bin, many rotating vectors",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1728,
+          "h": 318,
+          "variance": 574
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 4,
+      "title": "Values travel through the butterflies",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1728,
+          "h": 425,
+          "variance": 675
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 5,
+      "title": "Reconstruction, bin by bin",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1728,
+          "h": 313,
+          "variance": 689
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 6,
+      "title": "The full OFDM chain, with a locked reference",
+      "lab": null,
+      "canvases": 3,
+      "drawn": 3,
+      "geometry": [
+        {
+          "w": 561,
+          "h": 290,
+          "variance": 426
+        },
+        {
+          "w": 561,
+          "h": 290,
+          "variance": 510
+        },
+        {
+          "w": 561,
+          "h": 290,
+          "variance": 523
+        }
+      ],
+      "notes": true
+    }
+  ]
+}
