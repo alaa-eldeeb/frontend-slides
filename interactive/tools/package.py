@@ -11,7 +11,7 @@ OUT = I / "DSP_Interactive_Offline.zip"
 
 INCLUDE = [
     # interactive experience
-    "fft_lecture.html", "ifft_lecture.html", "prototype.html",
+    "index.html", "fft_lecture.html", "ifft_lecture.html", "prototype.html",
     "instructor_guide.html", "Instructor_Guide.pdf",
     "TECHNICAL_TEST_REPORT.md", "PROTOTYPE_REPORT.md",
     "lib/dsp.js", "lib/engine.js", "lib/viz.js", "lib/plots.js",
