@@ -19,7 +19,9 @@ INCLUDE = [
     "lib/style.css", "lib/artdir.css", "lib/lecture.css",
     "lib/scenes_fft.js", "lib/scenes_ifft.js",
     "assets/fonts.css", "assets/katex.css", "assets/katex.js",
-    # single-file deliverables + PDFs
+    # single-file deliverables + PDFs (self-contained: open anywhere)
+    "FFT_Interactive_Lecture.html", "IFFT_Interactive_Lecture.html",
+    "FFT_Interactive_Lecture.pdf", "IFFT_Interactive_Lecture.pdf",
     "dist/FFT_Interactive_Lecture.html", "dist/IFFT_Interactive_Lecture.html",
     "dist/FFT_Interactive_Lecture.pdf", "dist/IFFT_Interactive_Lecture.pdf",
     "dist/Instructor_Guide.pdf",
