@@ -15,94 +15,84 @@
       "drawn": 1,
       "geometry": [
         {
-          "w": 795,
-          "h": 230,
-          "variance": 628
+          "w": 1920,
+          "h": 1050,
+          "variance": 607
         }
       ],
       "notes": true
     },
     {
       "scene": 2,
-      "title": "What the sampler actually sees",
+      "title": "Sampling and aliasing",
       "lab": null,
       "canvases": 1,
       "drawn": 1,
       "geometry": [
         {
-          "w": 1728,
-          "h": 318,
-          "variance": 595
+          "w": 1450,
+          "h": 913,
+          "variance": 597
         }
       ],
       "notes": true
     },
     {
       "scene": 3,
-      "title": "One bin, many rotating vectors",
+      "title": "The DFT is a sum of rotating phasors",
       "lab": null,
       "canvases": 1,
       "drawn": 1,
       "geometry": [
         {
-          "w": 1728,
-          "h": 318,
-          "variance": 574
+          "w": 1450,
+          "h": 913,
+          "variance": 398
         }
       ],
       "notes": true
     },
     {
       "scene": 4,
-      "title": "Values travel through the butterflies",
+      "title": "The butterfly",
       "lab": null,
       "canvases": 1,
       "drawn": 1,
       "geometry": [
         {
-          "w": 1728,
-          "h": 425,
-          "variance": 675
+          "w": 1450,
+          "h": 913,
+          "variance": 453
         }
       ],
       "notes": true
     },
     {
       "scene": 5,
-      "title": "Reconstruction, bin by bin",
+      "title": "Reconstruction: bins become samples",
       "lab": null,
       "canvases": 1,
       "drawn": 1,
       "geometry": [
         {
-          "w": 1728,
-          "h": 313,
-          "variance": 689
+          "w": 930,
+          "h": 913,
+          "variance": 445
         }
       ],
       "notes": true
     },
     {
       "scene": 6,
-      "title": "The full OFDM chain, with a locked reference",
+      "title": "One OFDM symbol, end to end",
       "lab": null,
-      "canvases": 3,
-      "drawn": 3,
+      "canvases": 1,
+      "drawn": 1,
       "geometry": [
         {
-          "w": 561,
-          "h": 290,
-          "variance": 426
-        },
-        {
-          "w": 561,
-          "h": 290,
-          "variance": 510
-        },
-        {
-          "w": 561,
-          "h": 290,
-          "variance": 523
+          "w": 1450,
+          "h": 913,
+          "variance": 577
         }
       ],
       "notes": true

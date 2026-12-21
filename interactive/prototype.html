@@ -1,107 +1,90 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prototype — Interactive DSP Lecture Experience</title>
-<link rel="stylesheet" href="../build/node_modules/katex/dist/katex.min.css">
-<link rel="stylesheet" href="lib/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype — The Fast Fourier Transform — Art-directed lecture · DSP, Tanta University</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/katex.css">
+<link rel="stylesheet" href="lib/artdir.css">
 </head>
 <body>
-<script src="../build/node_modules/katex/dist/katex.min.js"></script>
+<script src="assets/katex.js"></script>
 <script src="lib/dsp.js"></script>
-<script src="lib/viz.js"></script>
+<script src="lib/labs3.js"></script>
 <script src="lib/engine.js"></script>
-<script src="lib/labs.js"></script>
-<script src="lib/labs2.js"></script>
 <script>
-window.addEventListener("DOMContentLoaded", () => {
-  const scenes = [
-    /* 1 — the FFT lecture cover */
+(function () {
+  var eqDFT = 'X[k] = \\sum_{n=0}^{N-1} x[n]\\, e^{-j 2\\pi k n / N}';
+  var eqIDFT = 'x[n] = \\frac{1}{N}\\sum_{k=0}^{N-1} X[k]\\, e^{\\,j 2\\pi k n / N}';
+  var SCENES = [
     {
-      cover: true, env: "paper", minutes: 2, section: "Cover", sectionNo: "00",
-      notes: "Prototype scene 1 of 6. The cover establishes the two-environment identity: editorial paper for theory, instrument-dark for labs. The right-hand strip is a live computed spectrum silhouette with a rotating phasor — both drawn from dsp.js, not decorative art.",
-      html: `
-      <div class="cover-wrap">
-        <div class="cover-eyebrow">Digital Signal Processing · Interactive Lecture · Prototype</div>
-        <div class="cover-title">The Fast<br>Fourier <span class="thin">Transform</span></div>
-        <div class="cover-uni">Tanta University · Faculty of Engineering<br>Electronics and Communications Engineering</div>
-        <div class="cover-meta">
-          <span>Lecture 1 of 2 · 110 minutes</span>
-          <span>Engineering convention · forward unscaled · inverse 1/N</span>
-          <span>Every figure computed — nothing decorative</span>
-        </div>
-        <div class="cover-strip">
-          <div class="b" style="flex:0 0 46%"><div class="n">Interactive laboratory</div>
-            <div class="v" style="height:230px;position:relative"><canvas data-fig="cover-art" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div></div>
-          <div class="b" style="flex:1"><div class="n">This prototype contains</div>
-            <div class="v">1 · sampling &amp; aliasing experiment<br>2 · rotating-phasor DFT geometry<br>3 · animated radix-2 butterfly (N = 8/16)<br>4 · spectrum-&gt;signal reconstruction<br>5 · full OFDM transmitter-receiver chain</div>
-            <div class="n" style="margin-top:16px">Transport</div>
-            <div class="v">P play/pause · . step · R reset · S speed · N notes · ? keys</div>
-          </div>
-        </div>
-      </div>`
+      env: "lab", cover: true, bare: true,
+      section: "", sectionNo: "", kicker: "", title: "The Fast Fourier Transform",
+      html:
+        '<div class="cover-wrap">' +
+          '<div class="cover-uni">Digital Signal Processing</div>' +
+          '<div class="cover-title">The Fast Fourier Transform</div>' +
+          '<div class="cover-meta"><span>Lecture 1</span></div>' +
+          '<div class="lab-root cover-strip"></div>' +
+        '</div>',
+      lab: "proto-cover",
+      notes: "Hold on this frame while the room settles. The ring behind the title is not decoration: it is the record x[n] of three tones at bins 3, 8 and 13, drawn as the vector sum of its phasors and recomputed live. Say only: every dot you see is a sample; the lecture is about how computers turn these dots into their frequencies and back. Do not explain the picture yet — it is the question."
     },
-
-    /* 2 — sampling & aliasing experiment */
     {
-      env: "lab", minutes: 8, section: "§1 Sampling", sectionNo: "§1",
-      lab: "aliasing", kicker: "Experiment · sampling and aliasing",
-      title: "What the sampler actually sees",
-      sub: "Move the tone and the sampling rate; the sampled spectrum is computed live. Above fₛ/2 the samples carry only the alias — the apparent frequency readout is exact, and it is not the tone you sent in.",
-      notes: "Prototype scene 2. Controls: tone f₀ and sampling fₛ. Readouts are computed from the sample stream, not hard-coded. Teaching beats: (a) f₀ = 3, fₛ = 32 — clean; (b) raise f₀ past fₛ/2 and watch fₐ fold; (c) the famous 100 Hz vs 900 Hz at 1 kHz. The alias frequency is computed by DSP.aliasFrequency and the sampled spectrum by direct DFT of the samples.",
-      html: `<div class="lab-root" style="height:100%;display:flex;flex-direction:column"></div>`
+      env: "lab", bare: true,
+      section: "1 · Sampling", sectionNo: "1", kicker: "Sampling",
+      title: "Sampling and aliasing",
+      sub: "the sampler cannot tell 620 Hz from its reflection",
+      html: '<div class="lab-root"></div>',
+      lab: "proto-aliasing",
+      notes: "Open with the amber trace only: one tone, 620 Hz. Then show the samples: the stems are all the machine ever receives. Ask the class to predict the cyan trace before revealing it — it is the slowest tone that passes through the same dots. Drive f0 past fs/2 live and let them watch the alias fold. Key line: aliasing is not noise; it is a wrong answer that looks perfectly clean. The fold rule in the readout follows f_alias = |f0 − round(f0/fs)·fs|."
     },
-
-    /* 3 — rotating-phasor DFT */
     {
-      env: "lab", minutes: 8, section: "§2 Geometry", sectionNo: "§2",
-      lab: "phasors", kicker: "Experiment · DFT geometry",
-      title: "One bin, many rotating vectors",
-      sub: "Each sample contributes x[n]·Wₙ^{kn}. The complex sum is X[k]. Change k and watch the vectors tune: at the matching bin they line up; elsewhere they cancel.",
-      notes: "Prototype scene 3. The record is x[n] = 0.35 cos(2πn/16) + 0.22 cos(6πn/16+0.7) — bins 1 and 3 carry energy. Ask the class to predict what happens at k = 1 vs k = 5 before moving the slider. The accumulated value is DSP.dftBin — the same definition as the board equation.",
-      html: `<div class="lab-root" style="height:100%;display:flex;flex-direction:column"></div>`
+      env: "lab", bare: true,
+      section: "2 · The transform", sectionNo: "2", kicker: "The transform",
+      title: "The DFT is a sum of rotating phasors",
+      sub: "X[k] = Σ x[n] e^(−j2πkn/N)",
+      html: '<div class="lab-root"></div>',
+      lab: "proto-phasors",
+      notes: "Let the accumulation run twice. First pass: each coloured edge is one sample x[n] rotated by −2πkn/N at the chosen bin k. Second pass: freeze at the end and name the amber arrow — that is X[k], nothing more and nothing less. Sweep k with the slider: at bin 3 the arrow is long; at bin 4 the same vectors refuse to line up and the arrow collapses. That collapse is orthogonality, and it is the entire engine of the transform. Ask: which number here is the rotation? (−2πk/N per sample.)"
     },
-
-    /* 4 — animated FFT butterfly */
     {
-      env: "lab", minutes: 12, section: "§3 Algorithm", sectionNo: "§3",
-      lab: "butterfly", kicker: "Experiment · radix-2 flow",
-      title: "Values travel through the butterflies",
-      sub: "N = 8 or 16, decimation in time or in frequency. Step butterfly by butterfly: the table shows every intermediate complex value, computed stage by stage and checked against the direct DFT.",
-      notes: "Prototype scene 4. Use the butterfly stepping buttons for fine control; the stage button jumps whole stages. The 'result check' readout compares the final stage against DSP.fft (which the test suite compares to the direct DFT). Do N = 8 with the ramp first, then the anchor input [2,0,−2,0] whose answer X = [0,4,0,4] the class knows.",
-      html: `<div class="lab-root" style="height:100%;display:flex;flex-direction:column"></div>`
+      env: "lab", bare: true,
+      section: "3 · The algorithm", sectionNo: "3", kicker: "The algorithm",
+      title: "The butterfly",
+      sub: "eight points, three stages, one answer",
+      html: '<div class="lab-root"></div>',
+      lab: "proto-butterfly",
+      notes: "Step the stages manually the first time. Stage 1 pairs samples half a record apart — that is the even/odd split arriving geometrically. Point at the small red dots on the diagonal wires: those are the twiddles W^m, and they are the only place any multiplication hides. The final column is X[k] in bit-reversed order; the lab verifies against dsp.fft before it draws anything (the readout says so). Arithmetic to say out loud: N = 8 needs 3 stages; each stage is N/2 butterflies; 12 butterflies against 64 direct products."
     },
-
-    /* 5 — IFFT reconstruction */
     {
-      env: "lab", minutes: 8, section: "§2′ Synthesis", sectionNo: "§2′",
-      lab: "reconstruct", kicker: "Experiment · spectrum → signal",
-      title: "Reconstruction, bin by bin",
-      sub: "Enable and disable bins, set magnitude and phase. The green record is the inverse transform of exactly the bins you built; the red stems appear the moment the record stops being real.",
-      notes: "Prototype scene 5. Teaching beats: (a) one bin → a complex exponential; (b) the pair k and N−k with conjugate phases → a real cosine; (c) disable half the pair and watch Im x[n] appear — the Hermitian lesson in 30 seconds. The inverse is DSP.ifft, carrying the 1/N.",
-      html: `<div class="lab-root" style="height:100%;display:flex;flex-direction:column"></div>`
+      env: "paper", lab: "proto-reconstruct",
+      section: "4 · The inverse", sectionNo: "4", kicker: "The inverse",
+      title: "Reconstruction: bins become samples",
+      sub: "the inverse is the same sum, rotated the other way",
+      html:
+        '<div class="eq-huge"><span class="mb">' + eqIDFT + '</span></div>' +
+        '<div class="lab-root"></div>',
+      notes: "Read the equation aloud once, then move the slider. One bin pair gives a single pure sinusoid; every pair you add is one more line of the sum, and the cyan curve walks toward the amber target. Stop at three pairs: the reconstruction is exact, because the signal was built from three tones. Tease the honesty: in general the partial sum is an approximation and the RMS readout tells you exactly how wrong it is. The transform pair is one idea used in two directions: " + eqDFT + " forward, this one back."
     },
-
-    /* 6 — OFDM chain */
     {
-      env: "lab", minutes: 12, section: "§9 OFDM", sectionNo: "§9",
-      lab: "ofdm", kicker: "Experiment · transmitter to receiver",
-      title: "The full OFDM chain, with a locked reference",
-      sub: "IFFT → cyclic prefix → multipath channel → CP removal → FFT → one-tap equalisation. The N = 4 case is locked to the verified reference: x = [0.5, −0.5j, 0.5, 0.5j], H = [1+0.5j, 1.5, 1−0.5j, 0.5], X̂ = X exactly.",
-      notes: "Prototype scene 6. The locked case recomputes the whole chain from DSP.ofdmReference on load — readouts show the verified values and EVM = 0. Then perturb: add channel tap Im, raise CP, add noise. The constellations plot transmitted (teal), received pre-equalisation (red) and equalised (green) — all from the same computation.",
-      html: `<div class="lab-root" style="height:100%;display:flex;flex-direction:column"></div>`
+      env: "lab", bare: true,
+      section: "5 · Transmission", sectionNo: "5", kicker: "Transmission",
+      title: "One OFDM symbol, end to end",
+      sub: "bits to QPSK to IFFT to channel to FFT to bits",
+      html: '<div class="lab-root"></div>',
+      lab: "proto-ofdm",
+      notes: "Walk the schematic left to right once with noise at zero: the constellations match exactly and the EVM readout is 0 — that is the verified N = 4 example when N is 4 and one carrier is active. Then turn the noise σ up slowly and watch the receive constellation bloom while the equaliser keeps the decision regions apart. Change N to 64 and the picture is the same idea at scale. The cyclic prefix is the quiet hero: without enough CP samples the channel's tail would wrap into the symbol and one-tap equalisation would be a lie."
     }
   ];
-
-  window.Engine.init({
-    scenes,
-    title: "DSP Interactive — Prototype",
+  Engine.init({
+    scenes: SCENES,
+    title: "DSP · The Fast Fourier Transform",
     lectureId: "proto",
-    other: null,
-    start: 0
+    other: { href: "fft_lecture.html", label: "Full lecture 1 ›" }
   });
-});
+})();
 </script>
 </body>
 </html>

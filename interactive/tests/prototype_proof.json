@@ -1,0 +1,101 @@
+{
+  "passed": 19,
+  "failed": 0,
+  "results": [
+    {
+      "name": "engine loads 6 prototype scenes",
+      "ok": true,
+      "detail": "scenes=6"
+    },
+    {
+      "name": "aliasing defaults",
+      "ok": true,
+      "detail": "620 Hz | 400 Hz | 180.0 Hz | f₀ − 2·fs = -180 Hz"
+    },
+    {
+      "name": "aliasing f0 slider recomputes alias",
+      "ok": true,
+      "detail": "1000 Hz | 400 Hz | 200.0 Hz | f₀ − 3·fs = -200 Hz"
+    },
+    {
+      "name": "aliasing fs slider recomputes alias",
+      "ok": true,
+      "detail": "1000 Hz | 800 Hz | 200.0 Hz | f₀ − 1·fs = 200 Hz"
+    },
+    {
+      "name": "phasors k=0 gives X[0]=sum x[n]=16",
+      "ok": true,
+      "detail": "0 | 16.00  … | 0.00  … | 16.00  (= fft truth 16.00)"
+    },
+    {
+      "name": "phasors k=3 gives |X[3]|=11.2 (computed vs fft truth shown)",
+      "ok": true,
+      "detail": "3 | 11.20  … | -0.00  … | 11.20  (= fft truth 11.20)"
+    },
+    {
+      "name": "butterfly self-checks against dsp.fft",
+      "ok": true,
+      "detail": "0 / 3 | yes | 3 | 12.0"
+    },
+    {
+      "name": "butterfly stage 3 exposes X[0]=12",
+      "ok": true,
+      "detail": "3 / 3 | yes | 3 | 12.0"
+    },
+    {
+      "name": "reconstruction with 1 bin pair is approximate",
+      "ok": true,
+      "detail": "1 | 0.8610 | 0.139 of 1.000"
+    },
+    {
+      "name": "reconstruction exact when the last tone's bin is included",
+      "ok": true,
+      "detail": "17 | 0 (exact) | 1.000 of 1.000"
+    },
+    {
+      "name": "ofdm sigma=0 recovers the constellation exactly (EVM 0)",
+      "ok": true,
+      "detail": "-0.71+0.71j,0.71−0.71j,-0.71+0.71j,0.71+0.71j | 0.00% | 10010010 → 10010010 | 1 of 1 requested"
+    },
+    {
+      "name": "ofdm noise sigma raises EVM",
+      "ok": true,
+      "detail": "evm 27.01% -> 112.55%"
+    },
+    {
+      "name": "ofdm new-random-bits changes the record",
+      "ok": true,
+      "detail": "10010010 → 10010101 -> 11000010 → 11000010"
+    },
+    {
+      "name": "ofdm runs at N=64",
+      "ok": true,
+      "detail": "-0.71−0.71j,0.71+0.71j,-0.71+0.71j,0.00,0.00,0.00,0.00,0.00, | 140.42% | 11000010 → 10000010 | 1 of 1 requested"
+    },
+    {
+      "name": "keyboard P starts playback (clock advances)",
+      "ok": true,
+      "detail": "clock 0 -> 0.52"
+    },
+    {
+      "name": "keyboard R resets the animation",
+      "ok": true,
+      "detail": "clock=0"
+    },
+    {
+      "name": "keyboard . steps the animation",
+      "ok": true,
+      "detail": "clock=0.33"
+    },
+    {
+      "name": "keyboard ArrowRight advances the scene",
+      "ok": true,
+      "detail": "current=2"
+    },
+    {
+      "name": "no console errors during the whole proof",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
