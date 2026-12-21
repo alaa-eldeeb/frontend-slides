@@ -19,8 +19,24 @@ const info = await page.evaluate(() => {
   const body = scene.querySelector(".scene-body");
   const lab = scene.querySelector(".lab-root");
   const figs = [...scene.querySelectorAll("figure.fig")].map(q);
+  const rows = [...scene.querySelectorAll(".lab-row")].map(q);
+  const panes = [...scene.querySelectorAll(".paper-pane")].map(q);
   const canvases = [...scene.querySelectorAll("canvas")].map(q);
-  return { scene: q(scene), body: q(body), lab: q(lab), figs, canvases };
+  const detail = [...scene.querySelectorAll("figure.fig, .lab-row")].map((el) => {
+    const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    return { tag: el.tagName, cls: el.className, parent: el.parentElement.className.toString().slice(0,30),
+      w: Math.round(r.width), h: Math.round(r.height), flex: cs.flex, minH: cs.minHeight,
+      firstChild: el.firstElementChild ? el.firstElementChild.tagName + "." + (el.firstElementChild.className||"").toString().slice(0,20) : null };
+  });
+  const svgs = [...scene.querySelectorAll("svg[data-plot]")].map((s) => {
+    const r = s.getBoundingClientRect();
+    return { plot: s.getAttribute("data-plot"), kids: s.childElementCount, done: s.dataset.done || null,
+      w: Math.round(r.width), h: Math.round(r.height), attrW: s.getAttribute("width"), attrH: s.getAttribute("height") };
+  });
+  return { scene: q(scene), body: q(body), lab: q(lab), detail, canvases, svgs,
+    bodyHTMLlen: (body ? body.innerHTML.length : -1),
+    bodyFirstChild: body && body.firstElementChild ? body.firstElementChild.outerHTML.slice(0, 200) : null,
+    sceneHTMLlen: scene.innerHTML.length };
 });
 console.log(JSON.stringify(info, null, 1));
 await browser.close();

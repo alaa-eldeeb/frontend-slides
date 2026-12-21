@@ -9,7 +9,7 @@ const OUTPUT = resolve(process.argv[3] || HTML.replace(/\.html$/, ".pdf"));
 const browser = await pw.launch({
   executablePath: await chromium.executablePath(),
   args: chromium.args,
-  env: { ...process.env, LD_LIBRARY_PATH: "/home/user/frontend-slides/build/nssbuild/dist/nspr/lib:/home/user/frontend-slides/build/nssbuild/dist/Release/lib" },
+  env: { ...process.env, LD_LIBRARY_PATH: "/tmp/al2lib/lib:/home/user/frontend-slides/build/nssbuild/dist/nspr/lib:/home/user/frontend-slides/build/nssbuild/dist/Release/lib:/tmp" },
 });
 const page = await browser.newPage();
 await page.goto("file://" + HTML, { waitUntil: "networkidle" });

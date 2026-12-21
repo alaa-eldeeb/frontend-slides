@@ -1,0 +1,424 @@
+{
+  "html": "fft_lecture.html",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "scenes": 39,
+  "errors": [],
+  "checks": [
+    {
+      "scene": 1,
+      "title": "cover",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 795,
+          "h": 230,
+          "variance": 520
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 2,
+      "title": "The fast algorithm computes the same DFT",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 3,
+      "title": "Plan of the lecture",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 4,
+      "title": "A vibration record in the time domain",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 5,
+      "title": "One-sided amplitude spectrum of the record",
+      "lab": null,
+      "canvases": 2,
+      "drawn": 2,
+      "geometry": [
+        {
+          "w": 815,
+          "h": 256,
+          "variance": 510
+        },
+        {
+          "w": 815,
+          "h": 256,
+          "variance": 521
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 6,
+      "title": "Two application examples: speech and machinery",
+      "lab": null,
+      "canvases": 3,
+      "drawn": 3,
+      "geometry": [
+        {
+          "w": 523,
+          "h": 255,
+          "variance": 420
+        },
+        {
+          "w": 523,
+          "h": 255,
+          "variance": 561
+        },
+        {
+          "w": 523,
+          "h": 255,
+          "variance": 318
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 7,
+      "title": "Sampling and the frequency grid",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1690,
+          "h": 271,
+          "variance": 529
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 8,
+      "title": "The DFT definition",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1690,
+          "h": 295,
+          "variance": 525
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 9,
+      "title": "Bin frequencies and negative frequencies",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 10,
+      "title": "Direct evaluation of the DFT and Parseval’s id",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 11,
+      "title": "The twiddle factor W_N",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 12,
+      "title": "Orthogonality of the complex exponentials",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 13,
+      "title": "Half-period and quarter-wave symmetry",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 14,
+      "title": "The radix-2 split",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 15,
+      "title": "The butterfly from the half-period identity",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 16,
+      "title": "Cost of one split",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 17,
+      "title": "Worked example: the split at N = 4",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 18,
+      "title": "Worked example: N = 8, the two halves",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 19,
+      "title": "Worked example: N = 8, the full spectrum",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 20,
+      "title": "Summary of the radix-2 decomposition",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 21,
+      "title": "The butterfly: rotate, add, subtract",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 22,
+      "title": "The complete N = 8 decimation-in-time graph",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1690,
+          "h": 220,
+          "variance": 553
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 23,
+      "title": "Twelve butterflies, four unique twiddles",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 24,
+      "title": "Bit reversal and in-place addressing",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 25,
+      "title": "Decimation in frequency",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 26,
+      "title": "The N = 8 DIF graph — natural in, bit-reversed",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 27,
+      "title": "Operation counts at N = 8 and N = 1 024",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 28,
+      "title": "Multiplier-free twiddles and real-operation co",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 29,
+      "title": "Complexity: N² versus N log₂ N",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 30,
+      "title": "From coefficients to physical amplitude",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 31,
+      "title": "Bin spacing is not resolving power",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 32,
+      "title": "Off-bin tone: leakage and scalloping",
+      "lab": null,
+      "canvases": 2,
+      "drawn": 2,
+      "geometry": [
+        {
+          "w": 815,
+          "h": 286,
+          "variance": 510
+        },
+        {
+          "w": 815,
+          "h": 286,
+          "variance": 524
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 33,
+      "title": "Windows: main-lobe width and sidelobe level",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 34,
+      "title": "Implementation: loops, real input, libraries",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 35,
+      "title": "Verification of an FFT implementation",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 36,
+      "title": "Exercises 1 – 3",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 37,
+      "title": "Exercises 4 – 6",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 38,
+      "title": "Summary: the essential results",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 39,
+      "title": "Appendix: verification status",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    }
+  ]
+}

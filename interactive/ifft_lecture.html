@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFFT — The Inverse Fast Fourier Transform — Interactive Lecture · DSP, Tanta University</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/katex.css">
+<link rel="stylesheet" href="lib/style.css">
+<link rel="stylesheet" href="lib/deckparts.css">
+</head>
+<body>
+<script src="assets/katex.js"></script>
+<script src="lib/plots.js"></script>
+<script src="lib/dsp.js"></script>
+<script src="lib/viz.js"></script>
+<script src="lib/labs.js"></script>
+<script src="lib/labs2.js"></script>
+<script src="lib/engine.js"></script>
+<script src="lib/scenes_ifft.js"></script>
+<script>
+(function () {
+  var M = window.SCENES_IFFT_META;
+  Engine.init({
+    scenes: window.SCENES_IFFT,
+    title: "DSP \u00b7 " + M.title,
+    lectureId: "ifft",
+    other: { href: M.other, label: "&lsaquo; Lecture 1 · FFT" }
+  });
+})();
+</script>
+</body>
+</html>

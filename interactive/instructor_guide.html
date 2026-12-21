@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Interactive Lectures — Instructor Guide</title>
+<style>
+  @page { size: A4; }
+  body { font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; color: #1a1a1a; max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 17pt; border-bottom: 2px solid #123; padding-bottom: 4mm; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; color: #123; border-bottom: 1px solid #9ab; padding-bottom: 1.5mm; margin: 6mm 0 2mm; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #234; margin: 3.5mm 0 1mm; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0 3mm; }
+  th, td { border: 1px solid #9ab; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eef2f6; }
+  .num { text-align: right; white-space: nowrap; }
+  .mono, code { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size: 8.8pt; }
+  .note { background: #f4f1e8; border-left: 3px solid #b58a2c; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .warn { background: #f8ecec; border-left: 3px solid #a33; padding: 2mm 3mm; margin: 2mm 0; font-size: 9.5pt; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm 5mm; padding: 0; }
+  li { margin: 0.7mm 0; }
+  .pagebreak { page-break-before: always; }
+  .meta { font-size: 9.5pt; color: #444; }
+</style></head>
+<body>
+
+<h1>Interactive DSP Lectures — Instructor Guide</h1>
+<p class="meta">Tanta University · Faculty of Engineering · Electronics &amp; Communications Engineering<br>
+Digital Signal Processing · two-lecture sequence · 110 minutes each<br>
+Deliverables: <span class="mono">FFT_Interactive_Lecture.html</span> (39 scenes) · <span class="mono">IFFT_Interactive_Lecture.html</span> (33 scenes) ·
+print companions <span class="mono">FFT_Interactive_Lecture.pdf</span> / <span class="mono">IFFT_Interactive_Lecture.pdf</span> ·
+offline bundle <span class="mono">DSP_Interactive_Offline.zip</span>. Every plotted or animated value is computed live by
+<span class="mono">lib/dsp.js</span>, whose 19 self-tests compare against direct DFT/IDFT (see <span class="mono">TECHNICAL_TEST_REPORT.md</span>).</p>
+
+<h2>1. What is interactive here</h2>
+<p>The HTML lectures are the primary teaching experience; the PDFs are print/share companions of the same scenes.
+Each scene presents the QA'd rev-2 content (equations, worked examples, tables, figures — unchanged) in the
+editorial “paper” environment; experiment scenes add a live laboratory panel on the same scene.
+Ten laboratories are embedded across the two lectures:</p>
+<table>
+<tr><th>#</th><th>laboratory</th><th>hosted at</th><th>what it computes live</th></tr>
+<tr><td class="num">A</td><td>signal generator + spectrum analyser</td><td>FFT scene 5, scene 32</td><td>multi-sinusoid record, windowed FFT, one-sided amplitudes, scalloping loss, ENBW, bin-of-tone readout</td></tr>
+<tr><td class="num">B</td><td>sampling &amp; aliasing</td><td>FFT scene 7</td><td>continuous reference + samples, sampled spectrum, apparent alias frequency fₐ</td></tr>
+<tr><td class="num">C</td><td>DFT geometry (rotating phasors)</td><td>FFT scene 8</td><td>x[n]·W_N^{kn} chain, complex sum X[k], live bin selector</td></tr>
+<tr><td class="num">D</td><td>radix-2 butterfly flow</td><td>FFT scene 22</td><td>N = 8/16, DIT &amp; DIF, per-butterfly stepping, every intermediate value, checked vs direct DFT</td></tr>
+<tr><td class="num">E</td><td>audio bench (offline)</td><td>FFT scene 6</td><td>built-in sample or microphone (explicit permission), waveform, spectrum, scrolling spectrogram</td></tr>
+<tr><td class="num">F</td><td>spectrum → signal reconstruction</td><td>IFFT scene 8</td><td>bin enable/magnitude/phase, contributions, IFFT record, PAPR, complex-vs-real detection</td></tr>
+<tr><td class="num">G</td><td>Hermitian symmetry</td><td>IFFT scene 17</td><td>conjugate pairs, symmetry break/restore, real vs complex output</td></tr>
+<tr><td class="num">H</td><td>circular vs linear convolution</td><td>IFFT scene 23</td><td>wrap-around animation, zero-padding effect, correct FFT length</td></tr>
+<tr><td class="num">I</td><td>overlap-add / overlap-save</td><td>IFFT scene 26</td><td>block boundaries, tails, kept regions, final assembled record</td></tr>
+<tr><td class="num">J</td><td>full OFDM chain</td><td>IFFT scene 29</td><td>bits→QPSK→IFFT→CP→multipath→FFT→equalisation, adjustable N/CP/channel/noise; N = 4 locked to the verified reference</td></tr>
+</table>
+<p class="note"><b>Locked reference (IFFT scene 29, “restore locked case”):</b>
+X = [1, −1, 1, 1] → x = [0.5, −0.5j, 0.5, 0.5j]; h = [1, 0.5j] → H = [1+0.5j, 1.5, 1−0.5j, 0.5];
+CP = last two samples; r = x ⊛₄ h = [0.25, −0.25j, 0.75, 0.75j]; Y = X ⊙ H = [1+0.5j, −1.5, 1−0.5j, 0.5]; X̂ = X exactly, EVM 0.</p>
+
+<h2>2. Presenter controls</h2>
+<table>
+<tr><th>key / button</th><th>action</th></tr>
+<tr><td class="mono">→ / space / PgDn</td><td>next scene</td></tr>
+<tr><td class="mono">← / PgUp</td><td>previous scene</td></tr>
+<tr><td class="mono">Home / End</td><td>first / last scene</td></tr>
+<tr><td class="mono">1–9</td><td>jump to decile positions of the lecture</td></tr>
+<tr><td class="mono">P</td><td>play / pause the scene clock (animations)</td></tr>
+<tr><td class="mono">. / ,</td><td>step forward / backward within the scene clock</td></tr>
+<tr><td class="mono">R</td><td>reset the scene clock</td></tr>
+<tr><td class="mono">S</td><td>cycle playback speed (0.5× – 2×)</td></tr>
+<tr><td class="mono">N</td><td>presenter notes for the current scene (each scene carries NOTES)</td></tr>
+<tr><td class="mono">M / ?</td><td>contents menu (with minute ranges) / keyboard help</td></tr>
+<tr><td class="mono">F</td><td>fullscreen</td></tr>
+</table>
+<p>The transport (bottom right) mirrors these actions; the top strip shows the 110-minute timeline with section
+labels and a “now” minute marker. The right-hand tab on Lecture&nbsp;1 jumps to Lecture&nbsp;2 and vice versa.
+Experiment controls appear only inside their host scene — the rest of the lecture stays uncluttered.</p>
+
+<h2>3. The 110-minute schedule — Lecture 1 (FFT, 39 scenes)</h2>
+<table>
+<tr><th>min</th><th>§</th><th>scenes</th><th>content and board work</th></tr>
+<tr><td class="num">0–10</td><td>§0</td><td>1–3</td><td>Frame: the definition costs N², the structure costs N log N. Conventions box.</td></tr>
+<tr><td class="num">10–25</td><td>§1</td><td>4–10</td><td>Record + spectrum (lab A/B as noted); sampling; DFT definition (lab C); bins; direct evaluation and Parseval. <b>Board:</b> X[1] of [1,2,3,4]; Parseval 30 = 120/4.</td></tr>
+<tr><td class="num">25–35</td><td>§2</td><td>11–13</td><td>Roots of unity; orthogonality; half-period/quarter-wave symmetry.</td></tr>
+<tr><td class="num">35–55</td><td>§3</td><td>14–20</td><td>Radix-2 split and butterfly; cost of one split; worked N = 4 and N = 8 chains.</td></tr>
+<tr><td class="num">55–70</td><td>§4</td><td>21–24</td><td>The general butterfly; the N = 8 flow graph (lab D); occurrence counts; bit reversal.</td></tr>
+<tr><td class="num">70–78</td><td>§5</td><td>25–26</td><td>Decimation in frequency; the N = 8 DIF graph.</td></tr>
+<tr><td class="num">78–90</td><td>§6</td><td>27–29</td><td>Operation counts N = 8 / N = 1 024; multiplier-free twiddles; N² vs N log₂ N.</td></tr>
+<tr><td class="num">90–102</td><td>§7</td><td>30–33</td><td>Amplitudes; resolution vs bin spacing; the 27.5 Hz worked example (lab A); windows.</td></tr>
+<tr><td class="num">102–108</td><td>§8–§9</td><td>34–35</td><td>Implementation; the verification hierarchy.</td></tr>
+<tr><td class="num">108–110</td><td>—</td><td>36–39</td><td>Exercises, summary, verification appendix (office hours, not class time).</td></tr>
+</table>
+
+<h2>4. The 110-minute schedule — Lecture 2 (IFFT, 33 scenes)</h2>
+<table>
+<tr><th>min</th><th>§</th><th>scenes</th><th>content and board work</th></tr>
+<tr><td class="num">0–8</td><td>§0–§1</td><td>1–5</td><td>Orientation; the transform pair; the DSP round trip; analysis vs synthesis.</td></tr>
+<tr><td class="num">8–24</td><td>§2</td><td>6–10</td><td>Inverse derived from orthogonality; the inverse as a sum of complex exponentials (lab F); worked 4-point reconstruction.</td></tr>
+<tr><td class="num">24–33</td><td>§3</td><td>11–13</td><td>Matrix form; normalisation; symptoms of scale mistakes.</td></tr>
+<tr><td class="num">33–42</td><td>§4</td><td>14–16</td><td>IFFT from a forward FFT; cost of the three routes; the conjugate trick on the anchor spectrum.</td></tr>
+<tr><td class="num">42–56</td><td>§5</td><td>17–20</td><td>Hermitian symmetry (lab G); degrees of freedom; breaking symmetry; editing rules.</td></tr>
+<tr><td class="num">56–66</td><td>§6</td><td>21–22</td><td>Spectral masks and ringing; magnitude vs phase.</td></tr>
+<tr><td class="num">66–80</td><td>§7</td><td>23–25</td><td>Circular vs linear convolution (lab H); worked wrap example; zero padding.</td></tr>
+<tr><td class="num">80–88</td><td>§8</td><td>26–27</td><td>Overlap-add/save (lab I); costs and latency.</td></tr>
+<tr><td class="num">88–103</td><td>§9</td><td>28–30</td><td>OFDM transmitter (lab J); worked N = 4 example; numerology and costs of synthesis.</td></tr>
+<tr><td class="num">103–110</td><td>§10–§11</td><td>31–33</td><td>Exercises; verification ledger appendix.</td></tr>
+</table>
+<p class="small">The per-scene minute budgets in the timeline come from these tables (distributed within each range);
+the NOTES panel of each scene repeats its own timing hint from the rev-2 decks.</p>
+
+<h2>5. Teaching with the laboratories</h2>
+<ul>
+<li><b>DFT geometry (lab C):</b> set k on the record's bin (1 of 16) and let the vectors align; then move k off and let them cancel. The readout X[k] is the direct DFT value.</li>
+<li><b>Butterfly (lab D):</b> step butterfly-by-butterfly; the state table shows every intermediate complex value and the “matches direct DFT” check. Switch DIT/DIF and N = 8/16 live.</li>
+<li><b>27.5 Hz worked example (lab A, scene 32):</b> set the tone to 27.5 Hz, rectangular window: bins 5/6 read ≈ 0.64 of true amplitude (measured 0.606/0.664; deck states ≈5%, measured 4.8% image shift — flagged). Then switch to Hann and read ENBW 1.5.</li>
+<li><b>Reconstruction (lab F):</b> enable bins 1 and 7 only — a real cosine; add bin 2 alone and watch the imaginary record appear in red. PAPR readout updates live.</li>
+<li><b>OFDM (lab J):</b> start from the locked case; then change CP length (watch ISI when CP &lt; channel memory), add noise (EVM grows), change the channel tap (constellation rotates).</li>
+</ul>
+
+<h2>6. Microphone &amp; offline policy</h2>
+<p class="note">Everything runs locally in the browser; no network requests. The audio bench uses a built-in sample by
+default. The microphone is only requested after an explicit click on the control; if permission is refused or
+unavailable, the built-in sample (and the generated synthetic records) cover every teaching step. The offline
+bundle <span class="mono">DSP_Interactive_Offline.zip</span> contains both lectures as single self-contained HTML files
+(fonts and KaTeX embedded), the PDF companions, this guide, and the technical test report.</p>
+
+<h2>7. Values to state on the board (verified)</h2>
+<ul>
+<li>Machine record: fs 5 120 Hz, N 1 024, T 200 ms, Δf 5 Hz; tones 25/65/90/115/250 Hz at 0.30/0.09/0.36/0.09/0.12 g.</li>
+<li>Operation counts: N = 8 → 12 butterflies, 24 complex adds, 10 free twiddle multiplications, 2 genuine;
+N = 1 024 → 5 120 butterflies, 10 240 adds, 1 534 free, 3 586 genuine, 51 200 real ops. Direct DFT 8 386 560.</li>
+<li>Windows (periodic, measured): sidelobles −13.3/−31.5/−44.1/−58.1 dB; ENBW 1.00/1.50/1.36/1.73;
+scalloping −3.92/−1.42/−1.78/−1.10 dB; main lobes 2/4/4/6 bins.</li>
+<li>Convolution demo: x = [1,2,3,4] ⊛₄ [1,−1] = [−3,1,1,1]; linear = [1,1,1,1,−4]; with zero padding the wrap disappears.</li>
+<li>FFT1 exercise: x = [2,0,−2,0] → X = [0,4,0,4].</li>
+</ul>
+
+<h2>8. Open verification flags (appendix material, never presented as resolved)</h2>
+<p class="warn">Keep the standing flags visible in the ledger scenes: the 27.5 Hz “about 5%” image (measured 4.8% at zero
+phase); √(log N) error growth; B4 ringing; LTE vs 3GPP TS 36.211 numerology; PAPR 8–10 dB; ε order-only statements;
+the 1-bin/2-bin rules of thumb; split-radix generality; Cooley–Tukey “&lt; 2N log₂ N”; Gauss/MIT numbering;
+“fft() is a DIT variant”; web links unchecked. These are documented in
+<span class="mono">DSP_Technical_Verification_and_References.pdf</span> and the verification ledger scenes
+(FFT scene 39, IFFT scene 33).</p>
+
+<h2>9. Source map</h2>
+<ul>
+<li><span class="mono">interactive/lib/dsp.js</span> — FFT/IFFT/direct DFT/circular convolution/OFDM chain/window metrics; 19 self-tests.</li>
+<li><span class="mono">interactive/lib/labs.js, labs2.js</span> — the ten laboratories; every displayed value flows from dsp.js.</li>
+<li><span class="mono">interactive/lib/engine.js, viz.js, plots.js, style.css, deckparts.css</span> — presentation engine, canvas instruments, the 21 verified static figures (SVG), design system.</li>
+<li><span class="mono">interactive/tools/</span> — scene extraction from the rev-2 decks, asset preparation, single-file assembly, PDF export.</li>
+<li><span class="mono">reproducibility/</span> — machine record and the 8 verification scripts (all passing) behind every locked value.</li>
+</ul>
+
+</body></html>

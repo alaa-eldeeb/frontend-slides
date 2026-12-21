@@ -1,0 +1,10 @@
+{
+  "name": "dsp-lecture-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "^1.49.0",
+    "@sparticuz/chromium": "^131.0.0",
+    "katex": "^0.16.11"
+  }
+}

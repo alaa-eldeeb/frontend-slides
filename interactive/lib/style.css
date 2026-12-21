@@ -128,8 +128,9 @@ body {
 .lab-root > .rack, .lab-root > .readout, .lab-root > .qa, .lab-root > .kv { flex: 0 0 auto; }
 .lab-root > figure.fig { flex: 1 1 0; min-height: 0; }
 .lab-root > .tblwrap { flex: 0 1 26%; min-height: 0; overflow: auto; }
-.lab-row { display: flex; gap: 22px; flex: 1 1 auto; min-height: 0; }
+.lab-row { display: flex; gap: 22px; flex: 1 1 0; min-height: 140px; }
 .lab-row > figure.fig { flex: 1 1 0; min-height: 0; }
+.lab-root > figure.fig:not(:has(.canvas-wrap)) { flex: 0 0 auto; }
 .col { min-width: 0; overflow: auto; padding-right: 6px; }
 .col::-webkit-scrollbar { width: 5px; }
 .col::-webkit-scrollbar-thumb { background: var(--rule); }
@@ -197,7 +198,7 @@ table.tbl tr.hi td { background: rgba(122, 92, 196, .09); }
 .note-blue .t { color: var(--q-phase); }
 
 /* figure frames */
-figure.fig { margin: 0; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+figure.fig { margin: 0; display: flex; flex-direction: column; min-height: 0; }
 figure.fig .canvas-wrap { flex: 1; min-height: 0; position: relative; }
 figure.fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 figure.fig figcaption {
@@ -313,6 +314,40 @@ button.btn:disabled { opacity: .45; cursor: default; }
 /* SVG-free iconography for transport */
 .tt { font-family: var(--mono); }
 
+/* ============ content pane + lab split (lecture scenes) ============ */
+.scene-body.lab-split { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+.paper-pane {
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--rule); padding: 18px 30px 22px;
+  overflow: auto; min-height: 0; flex: 0 0 38%;
+  font-family: var(--serif); font-size: 17px; line-height: 1.42;
+}
+.scene-body.lab-split > .lab-root { flex: 1 1 0; min-height: 0; }
+.paper-pane::-webkit-scrollbar { width: 8px; }
+.paper-pane::-webkit-scrollbar-thumb { background: #c9c0aa; border-radius: 0; }
+.paper-pane .s-foot, .paper-pane .kicker, .paper-pane .s-head { display: none; }
+.scene-body.g-1col { overflow: auto; padding-bottom: 16px; }
+.scene-body.g-1col::-webkit-scrollbar { width: 8px; }
+.scene-body.g-1col::-webkit-scrollbar-thumb { background: rgba(128,128,128,.35); }
+
+/* reveal-on-activate for authored .reveal blocks */
+.scene.active .reveal { animation: revealUp .55s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes revealUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ============ pdf companion mode (?pdf=1) ============ */
+.pdf-mode #chrome, .pdf-mode #transport, .pdf-mode .overlay, .pdf-mode #timelineWrap { display: none !important; }
+.pdf-mode .scene { padding: 56px 96px 46px; height: 1080px; box-sizing: border-box; }
+.pdf-mode .scene-body.lab-split { display: block; }
+.pdf-mode .paper-pane {
+  border: none; background: transparent; padding: 0; overflow: visible;
+  font-family: var(--serif);
+}
+.pdf-mode .lab-root, .pdf-mode .rack, .pdf-mode .readout, .pdf-mode .qa, .pdf-mode .tblwrap { display: none !important; }
+.pdf-mode .env-lab { background: var(--paper); color: var(--ink); }
+.pdf-mode .env-lab .scene-foot { color: var(--ink-2); border-top-color: var(--rule); }
+.pdf-mode .scene.active .reveal { animation: none; opacity: 1 !important; transform: none !important; visibility: visible !important; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .scene.active .reveal { animation: none !important; }
 }

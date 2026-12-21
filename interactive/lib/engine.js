@@ -19,6 +19,41 @@
   };
 
   /* ---------------- boot ---------------- */
+  function bootExtras() {
+    if (typeof location !== "undefined" && /[?&]pdf=1/.test(location.search)) {
+      document.body.classList.add("pdf-mode");
+    }
+    const K = root.katex;
+    if (K) {
+      document.querySelectorAll(".m").forEach(function (el) {
+        if (el.dataset.kx || el.querySelector(".katex")) return;
+        try { K.render(el.textContent, el, { throwOnError: false, displayMode: false }); el.dataset.kx = "1"; } catch (e) {}
+      });
+      document.querySelectorAll(".mb").forEach(function (el) {
+        if (el.dataset.kx || el.querySelector(".katex")) return;
+        try { K.render(el.textContent, el, { throwOnError: false, displayMode: true }); el.dataset.kx = "1"; } catch (e) {}
+      });
+    }
+    if (root.hydratePlots) { try { root.hydratePlots(document); } catch (e) { console.error(e); } }
+    // draw every scene's canvas figures once so static capture sees them
+    Engine.scenes.forEach(function (s) {
+      if (!s._figs) return;
+      s._figs.forEach(function (f) {
+        const cv = f.cv;
+        const w = cv.clientWidth || cv.parentElement.clientWidth, h = cv.clientHeight || cv.parentElement.clientHeight;
+        if (!w || !h) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+        const ctx = cv.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const fn = root.FIGS && root.FIGS[f.name];
+        if (fn) fn(ctx, w, h, 1, s.env === "lab" ? "lab" : "paper", f.arg);
+      });
+    });
+    if (root.hydratePlots) { try { root.hydratePlots(document); } catch (e) {} }
+  }
+
   Engine.init = function (opts) {
     Engine.scenes = opts.scenes;
     Engine.title = opts.title || "DSP";
@@ -31,7 +66,7 @@
     buildScenes();
     buildTransport();
     buildOverlays();
-    katexBoot();
+    bootExtras();
 
     Engine.goTo(opts.start || 0, true);
     Engine.ready = true;
@@ -85,14 +120,14 @@
     let acc = 0, lastSec = null;
     Engine.scenes.forEach((s, i) => {
       const p0 = acc / totalMinutes; acc += s.minutes || 0;
-      const tick = el("div", "tick" + (s.section !== lastSec ? " sec" : ""));
+      const tick = el("div", "tick" + (s.sectionNo !== lastSec ? " sec" : ""));
       tick.style.left = (p0 * 100) + "%";
       tl.appendChild(tick);
-      if (s.section !== lastSec && s.section) {
-        const lab = el("div", "seclab", s.section);
+      if (s.sectionNo && s.sectionNo !== lastSec) {
+        const lab = el("div", "seclab", (s.sectionNo || s.section || "").split(" · ")[0]);
         lab.style.left = (p0 * 100) + "%";
         tl.appendChild(lab);
-        lastSec = s.section;
+        lastSec = s.sectionNo;
       }
       tick.style.cursor = "pointer";
       tick.onclick = () => Engine.goTo(i);
@@ -129,8 +164,8 @@
       } else {
         const head = `<div class="scene-head"><div class="kicker"><span class="sec">${s.sectionNo || ""}</span><span>${s.kicker || ""}</span></div>
           <h1 class="h-title">${s.title || ""}</h1>${s.sub ? `<div class="h-sub">${s.sub}</div>` : ""}${(s.bare || s.lab) ? "" : '<div class="rule"></div>'}</div>`;
-        const bodyHtml = (s.bare || s.lab) ? s.html : s.html;
-        const gridCls = (s.bare || s.lab) ? "bare-wrap" : (s.grid || "g-6040");
+        const bodyHtml = s.html;
+        const gridCls = (s.bare || (s.lab && !s.grid)) ? "bare-wrap" : (s.grid || "g-6040");
         inner = head + `<div class="scene-body ${gridCls}">${bodyHtml}</div>`;
       }
       inner += `<div class="scene-foot"><span>${Engine.title}</span><span class="mid">${s.section || ""}</span><span>${i + 1} / ${Engine.scenes.length}</span></div>`;

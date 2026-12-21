@@ -1,0 +1,63 @@
+name: Build and test NSPR
+description: Configure and build NSPR out of tree, and optionally build or run pr/tests.
+
+inputs:
+  cc:
+    description: Compiler to use; empty lets configure pick one.
+    default: ""
+  cflags:
+    description: CFLAGS for the build.
+    default: ""
+  cxxflags:
+    description: CXXFLAGS for the build.
+    default: ""
+  ldflags:
+    description: LDFLAGS for the build.
+    default: ""
+  configure-args:
+    description: Extra configure arguments; --prefix is always passed.
+    default: ""
+  enable-64bit:
+    description: Whether to pass --enable-64bit.
+    default: "true"
+  coverage:
+    description: Whether to instrument the build for coverage.
+    default: "false"
+  tests:
+    description: Whether to build pr/tests.
+    default: "true"
+  run-tests:
+    description: Whether to run pr/tests after building them.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    # Exported so the caller's own build steps, such as lib/tests, inherit them too.
+    - name: Set build environment
+      shell: bash
+      env:
+        CC: ${{ inputs.cc }}
+        CFLAGS: ${{ inputs.cflags }}
+        CXXFLAGS: ${{ inputs.cxxflags }}
+        LDFLAGS: ${{ inputs.ldflags }}
+      run: |
+        {
+          echo "CC=$CC"
+          echo "CFLAGS=$CFLAGS"
+          echo "CXXFLAGS=$CXXFLAGS"
+          echo "LDFLAGS=$LDFLAGS"
+        } >> "$GITHUB_ENV"
+
+    - name: Configure, build and test
+      shell: bash
+      env:
+        CONFIGURE_ARGS: ${{ inputs.configure-args }}
+        NSPR_COVERAGE: ${{ inputs.coverage == 'true' && '1' || '' }}
+        NSPR_32BIT: ${{ inputs.enable-64bit == 'false' && '1' || '' }}
+        NSPR_SKIP_TESTS: ${{ inputs.tests == 'false' && '1' || '' }}
+        NSPR_SKIP_RUN_TESTS: ${{ inputs.run-tests == 'false' && '1' || '' }}
+      run: |
+        # Word splitting of $CONFIGURE_ARGS is intended.
+        # shellcheck disable=SC2086
+        .github/scripts/build-and-test.sh $CONFIGURE_ARGS

@@ -36,3 +36,18 @@ reproducibility/ — verification suite (run: cd reproducibility && python3 run_
 Deck QC: qa.mjs 0 errors / 0 overflow / notes on all slides; every slide visually inspected (72/72).
 Unresolved claims (PAPR 8-10 dB, LTE vs 3GPP TS 36.211, sqrt(log N), fft() variant claims, 27.5 Hz 5% image)
 remain FLAGGED — see DSP_Technical_Verification_and_References.pdf and the decks’ appendix slides.
+
+=== REV-3 · INTERACTIVE LECTURES (this session) ===
+interactive/dist/FFT_Interactive_Lecture.html   single-file interactive lecture (39 scenes, offline)
+interactive/dist/IFFT_Interactive_Lecture.html   single-file interactive lecture (33 scenes, offline)
+interactive/dist/FFT_Interactive_Lecture.pdf     print companion (39 pages)
+interactive/dist/IFFT_Interactive_Lecture.pdf    print companion (33 pages)
+interactive/dist/Instructor_Guide.pdf            instructor guide (timings + interaction)
+interactive/instructor_guide.html                instructor guide (source)
+interactive/TECHNICAL_TEST_REPORT.md             test report (numerical + render + correction log)
+interactive/DSP_Interactive_Offline.zip          offline package (lectures + PDFs + guide + report + sources)
+interactive/prototype.html                       stage-1 working prototype (6 scenes)
+interactive/lib/                                 dsp.js (19 self-tests), engine, viz, plots, labs, scenes, css
+interactive/tools/                               extract_scenes.py, build_deckparts.py, prep_assets.py,
+                                                 assemble.py, export_pdf.mjs
+interactive/tests/                               render.mjs, probe.mjs, launch.mjs, plots_audit.mjs + reports

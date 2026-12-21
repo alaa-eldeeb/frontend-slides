@@ -96,13 +96,15 @@
         drawOn(cv2, (ctx, w, hh) => {
           const V = VIZ(), theme = "lab";
           const A = { x: 44, y: 16, w: w - 60, h: hh - 42 };
-          V.axes(ctx, A, { theme, grid: true, gridX: 10, gridY: 4, xLabel: "f (Hz)", yLabel: "A (g)" });
-          const fMax = fs / 2;
-          const maxA = Math.max(0.4, ...spec) * 1.15;
-          V.trace(ctx, A, spec, { theme, color: V.T[theme].ph, lw: 1.4, scale: A.h * 0.80 / maxA, zeroFrac: 0.88 });
+          const fMax = Math.min(fs / 2, Math.max(100, 4 * Math.max(...st.tones.map((tt) => tt.f), 25)));
+          V.axes(ctx, A, { theme, grid: true, gridX: 10, gridY: 4, xLabel: `f (Hz) — band 0–${fMax}`, yLabel: "A (g)" });
+          const nPts = Math.max(2, Math.round((spec.length - 1) * fMax / (fs / 2)) + 1);
+          const specVis = spec.slice(0, nPts);
+          const maxA = Math.max(0.4, ...specVis) * 1.15;
+          V.trace(ctx, A, specVis, { theme, color: V.T[theme].ph, lw: 1.4, scale: A.h * 0.80 / maxA, zeroFrac: 0.88 });
           // bin grid
           ctx.strokeStyle = V.T[theme].grid; ctx.lineWidth = 0.6;
-          const binsShown = Math.min(32, N / 2);
+          const binsShown = Math.min(48, Math.ceil(fMax / df));
           for (let k = 0; k <= binsShown; k++) {
             const px = A.x + A.w * (k * df) / fMax;
             ctx.beginPath(); ctx.moveTo(px, A.y); ctx.lineTo(px, A.y + A.h); ctx.stroke();

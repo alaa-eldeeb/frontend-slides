@@ -1,0 +1,7 @@
+*~
+*OPT.OBJ/*
+*DBG.OBJ/*
+*DBG.OBJD/*
+Debug/
+Release/
+/bench/build/

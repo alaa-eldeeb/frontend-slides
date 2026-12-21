@@ -22,7 +22,7 @@ const server = createServer((req, res) => {
 const port = await new Promise((r) => server.listen(0, () => r(server.address().port)));
 
 const exec = await chromium.executablePath();
-const env = { ...process.env, LD_LIBRARY_PATH: "/home/user/frontend-slides/build/nssbuild/dist/nspr/lib:/home/user/frontend-slides/build/nssbuild/dist/Release/lib" };
+const env = { ...process.env, LD_LIBRARY_PATH: "/tmp/al2lib/lib:/home/user/frontend-slides/build/nssbuild/dist/nspr/lib:/home/user/frontend-slides/build/nssbuild/dist/Release/lib:/tmp" };
 
 const browser = await pw.launch({ executablePath: exec, args: chromium.args, env });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });

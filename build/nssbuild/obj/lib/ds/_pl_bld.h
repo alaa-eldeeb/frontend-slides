@@ -1,0 +1,3 @@
+#define _BUILD_STRING "2026-12-21 00:14:35"
+#define _BUILD_TIME 1797812075000000LL
+#define _PRODUCTION "libplds4.so"

@@ -1,0 +1,354 @@
+{
+  "html": "ifft_lecture.html",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "scenes": 33,
+  "errors": [],
+  "checks": [
+    {
+      "scene": 1,
+      "title": "cover",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 795,
+          "h": 230,
+          "variance": 520
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 2,
+      "title": "Orientation and learning outcomes",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 3,
+      "title": "The transform pair and its conventions",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 4,
+      "title": "Where analysis and synthesis appear in a DSP c",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 5,
+      "title": "Two readings of one record",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 6,
+      "title": "Orthogonality of the basis records",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 7,
+      "title": "Derivation of the inverse DFT",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 8,
+      "title": "The inverse as a sum of complex exponentials",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1690,
+          "h": 255,
+          "variance": 425
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 9,
+      "title": "The 4-point inverse, term by term",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 10,
+      "title": "Summary of the derivation",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 11,
+      "title": "The inverse is the conjugate transpose over N",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 12,
+      "title": "Normalisation conventions",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 13,
+      "title": "Symptoms of a scale mistake",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 14,
+      "title": "Computing the IFFT with a forward FFT",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 15,
+      "title": "Cost of the three routes",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 16,
+      "title": "The conjugate trick on the anchor spectrum",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 17,
+      "title": "A record is real if and only if its spectrum i",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1690,
+          "h": 265,
+          "variance": 421
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 18,
+      "title": "Counting the real-valued degrees of freedom",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 19,
+      "title": "Zeroing one bin: a real record turns complex",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 20,
+      "title": "Editing a spectrum consistently",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 21,
+      "title": "Spectral masks and time-domain ringing",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 22,
+      "title": "The magnitude spectrum is not the signal",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 23,
+      "title": "Multiplying spectra convolves on the circle",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1690,
+          "h": 255,
+          "variance": 414
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 24,
+      "title": "x = [1, 2, 3, 4], h = [1, −1] — the wrap, writ",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 25,
+      "title": "Zero padding removes the wrap",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 26,
+      "title": "Overlap-add and overlap-save",
+      "lab": null,
+      "canvases": 1,
+      "drawn": 1,
+      "geometry": [
+        {
+          "w": 1690,
+          "h": 295,
+          "variance": 510
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 27,
+      "title": "Cost of block convolution in the frequency dom",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 28,
+      "title": "The inverse transform as a transmitter",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 29,
+      "title": "Worked example: N = 4 OFDM through one channel",
+      "lab": null,
+      "canvases": 3,
+      "drawn": 3,
+      "geometry": [
+        {
+          "w": 523,
+          "h": 215,
+          "variance": 426
+        },
+        {
+          "w": 523,
+          "h": 215,
+          "variance": 413
+        },
+        {
+          "w": 523,
+          "h": 215,
+          "variance": 521
+        }
+      ],
+      "notes": true
+    },
+    {
+      "scene": 30,
+      "title": "OFDM numerology and the costs of synthesis",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 31,
+      "title": "Problems 1–6 · derivation and reconstruction",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 32,
+      "title": "Problems 7–11 · convolution, blocks and OFDM",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    },
+    {
+      "scene": 33,
+      "title": "Appendix: verification status",
+      "lab": null,
+      "canvases": 0,
+      "drawn": 0,
+      "geometry": [],
+      "notes": true
+    }
+  ]
+}
